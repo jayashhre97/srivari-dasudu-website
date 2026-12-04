@@ -50,7 +50,7 @@ export default function GosevaAbout({ isEn, onScrollTo }) {
                 className="btn primary"
                 onClick={() => onScrollTo('goseva-monthly-pooja')}
               >
-                {isEn ? 'Participate in Monthly Go Pooja →' : 'మాసిక గోపూజలో పాల్గొనండి →'}
+                {isEn ? 'Participate in Monthly Go Pooja →' : 'నెలవారీ గోపూజలో పాల్గొనండి →'}
               </button>
             </div>
           </div>

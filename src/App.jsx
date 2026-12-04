@@ -19,6 +19,8 @@ import GosevaPage from './pages/GosevaPage';
 import VedicSchoolPage from './pages/VedicSchoolPage';
 import ContactPage from './pages/ContactPage';
 import AdminPage from './pages/AdminPage';
+import KynkaraPage from './pages/KynkaraPage';
+import SpiritualActivitiesPage from './pages/SpiritualActivitiesPage';
 
 const VALID_PAGES = [
   'home',
@@ -32,6 +34,8 @@ const VALID_PAGES = [
   'smarta-seva',
   'kamyamu',
   'kamayamu',
+  'kynkara',
+  'spiritual-activities',
   'remedies',
   'vedic-school',
   'vedicschool',
@@ -177,6 +181,8 @@ export default function App() {
       case 'kamayamu':
       case 'events':
         return <KamyamuPage onNavigate={navigateTo} onBook={handleOpenBooking} />;
+      case 'kynkara':
+        return <KynkaraPage onNavigate={navigateTo} />;
       case 'vedic-school':
       case 'vedicschool':
       case 'vedic':
@@ -185,6 +191,8 @@ export default function App() {
       case 'goseva':
       case 'gouseva':
         return <GosevaPage onNavigate={navigateTo} onBook={handleOpenBooking} />;
+      case 'spiritual-activities':
+        return <SpiritualActivitiesPage onNavigate={navigateTo} />;
       case 'contact':
         return <ContactPage onNavigate={navigateTo} onBook={handleOpenBooking} />;
       case 'admin':

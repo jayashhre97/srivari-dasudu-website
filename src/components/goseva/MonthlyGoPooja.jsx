@@ -79,7 +79,7 @@ export default function MonthlyGoPooja({ isEn }) {
           <div className="goseva-monthly-content">
             <div className="goseva-sec-eyebrow goseva-sec-eyebrow--gold">
               <span aria-hidden="true">✦</span>
-              <span>{isEn ? 'FEATURED MONTHLY SEVA' : 'ప్రత్యేక మాసిక సేవ'}</span>
+              <span>{isEn ? 'FEATURED MONTHLY SEVA' : 'ప్రత్యేక నెలవారీ సేవ'}</span>
               <span aria-hidden="true">✦</span>
             </div>
 
@@ -93,7 +93,7 @@ export default function MonthlyGoPooja({ isEn }) {
 
             <div className="goseva-monthly-fee-pill">
               <span className="fee-label">
-                {isEn ? 'Sacred Monthly Offering:' : 'మాసిక సేవా సమర్పణ:'}
+                {isEn ? 'Sacred Monthly Offering:' : 'నెలవారీ సేవా సమర్పణ:'}
               </span>
               <strong className="fee-amount">₹501 / Month</strong>
             </div>
@@ -118,7 +118,7 @@ export default function MonthlyGoPooja({ isEn }) {
                   ? formOpen
                     ? 'Registration Form Open Below ↓'
                     : 'Book Monthly Pooja'
-                  : 'మాసిక గోపూజ బుక్ చేయండి'}
+                  : 'నెలవారీ గోపూజ బుక్ చేయండి'}
               </button>
             </div>
           </div>
@@ -139,7 +139,7 @@ export default function MonthlyGoPooja({ isEn }) {
                 <h3>
                   {isEn
                     ? 'Monthly Go Pooja Registration Form'
-                    : 'మాసిక గోపూజ నమోదు ఫారం'}
+                    : 'నెలవారీ గోపూజ నమోదు ఫారం'}
                 </h3>
               </div>
               <button
@@ -232,26 +232,26 @@ export default function MonthlyGoPooja({ isEn }) {
                   <p>
                     {isEn
                       ? `Monthly Contribution: ₹501 (Single manual registration per booking — automatic recurring auto-debit is disabled unless explicitly configured). ${GOSEVA_CONTACT_INFO.paymentGatewayPlaceholderEn}`
-                      : `మాసిక విరాళం: ₹501 (ఆటో-డెబిట్ అమలులో లేదు). ${GOSEVA_CONTACT_INFO.paymentGatewayPlaceholderTe}`}
+                      : `నెలవారీ విరాళం: ₹501 (ఆటో-డెబిట్ అమలులో లేదు). ${GOSEVA_CONTACT_INFO.paymentGatewayPlaceholderTe}`}
                   </p>
                 </div>
 
                 <button type="submit" className="btn primary form-submit-btn">
                   {isEn
                     ? 'Confirm Monthly Go Pooja Booking (₹501 / Month)'
-                    : 'మాసిక గోపూజ బుకింగ్ నిర్ధారించండి (₹501 / నెల)'}
+                    : 'నెలవారీ గోపూజ బుకింగ్ నిర్ధారించండి (₹501 / నెల)'}
                 </button>
               </form>
             ) : (
               <div className="form-success-box">
                 <div className="success-icon" aria-hidden="true">✓</div>
                 <h4 className="success-heading">
-                  {isEn ? 'Monthly Go Pooja Request Recorded' : 'మాసిక గోపూజ నమోదు సిద్ధమైంది'}
+                  {isEn ? 'Monthly Go Pooja Request Recorded' : 'నెలవారీ గోపూజ నమోదు సిద్ధమైంది'}
                 </h4>
                 <p className="success-para">
                   {isEn
                     ? `Namaskaram ${bookedRecord.name}. Your Monthly Go Pooja registration (₹501 / Month, non-recurring) has been prepared.`
-                    : `నమస్కారం ${bookedRecord.name}. మీ ₹501 మాసిక గోపూజ నమోదు వివరాలు సిద్ధంగా ఉన్నాయి.`}
+                    : `నమస్కారం ${bookedRecord.name}. మీ ₹501 నెలవారీ గోపూజ నమోదు వివరాలు సిద్ధంగా ఉన్నాయి.`}
                 </p>
                 <div className="success-actions">
                   <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn primary">

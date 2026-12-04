@@ -7,6 +7,7 @@ const translations = {
     'nav.remedies': 'Remedies',
     'nav.vedicSchool': 'Vedic School',
     'nav.goseva': 'Gouseva',
+    'nav.spiritualActivities': 'Spiritual Activities',
     'nav.contact': 'Contact',
     'nav.quickBooking': 'Quick Booking',
     'nav.muhurtham': 'Muhurtham',
@@ -14,6 +15,7 @@ const translations = {
     'nav.smartam': 'Smartam',
     'nav.smartaSeva': 'Samuhika Havanalu',
     'nav.kamyamu': 'Kamyamu',
+    'nav.kynkara': 'Kynkara',
     'nav.bookSeva': 'Book Seva',
 
     // Common
@@ -545,6 +547,7 @@ const translations = {
     'nav.remedies': 'పరిహారాలు',
     'nav.vedicSchool': 'వేద పాఠశాల',
     'nav.goseva': 'గోసేవ',
+    'nav.spiritualActivities': 'ఆధ్యాత్మిక కార్యక్రమాలు',
     'nav.contact': 'సంప్రదింపు',
     'nav.quickBooking': 'త్వరిత బుకింగ్',
     'nav.muhurtham': 'ముహూర్తం',
@@ -552,6 +555,7 @@ const translations = {
     'nav.smartam': 'స్మార్తం',
     'nav.smartaSeva': 'సామూహిక హవనాలు',
     'nav.kamyamu': 'కామ్యము',
+    'nav.kynkara': 'కైంకర్య',
     'nav.bookSeva': 'సేవ బుక్ చేయండి',
 
     'common.backHome': '← హోమ్ పేజీకి వెళ్లండి',

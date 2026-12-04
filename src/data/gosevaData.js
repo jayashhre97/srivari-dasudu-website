@@ -1,6 +1,6 @@
 export const GOSEVA_NAV_SECTIONS = [
   { id: 'goseva-about', labelEn: 'About Gouseva', labelTe: 'గోసేవ గురించి' },
-  { id: 'goseva-monthly-pooja', labelEn: 'Monthly Go Pooja', labelTe: 'మాసిక గోపూజ' },
+  { id: 'goseva-monthly-pooja', labelEn: 'Monthly Go Pooja', labelTe: 'నెలవారీ గోపూజ' },
   { id: 'goseva-products', labelEn: 'Go Products', labelTe: 'గో ఉత్పత్తులు' },
   { id: 'goseva-activities', labelEn: 'Activities', labelTe: 'సేవా కార్యక్రమాలు' },
   { id: 'goseva-donate', labelEn: 'Donate', labelTe: 'విరాళాలు' },
@@ -31,7 +31,7 @@ export const GOSEVA_HIGHLIGHTS = [
     titleEn: 'Spiritual Service',
     titleTe: 'ఆధ్యాత్మిక సేవ',
     descEn: 'Traditional daily worship and monthly Go Pooja preserving Sanatana Dharma.',
-    descTe: 'సనాతన ధర్మాన్ని కాపాడే నిత్య గోపూజ మరియు మాసిక గోపూజ సేవలు.'
+    descTe: 'సనాతన ధర్మాన్ని కాపాడే నిత్య గోపూజ మరియు నెలవారీ గోపూజ సేవలు.'
   }
 ];
 
@@ -44,7 +44,7 @@ export const DONATION_AMOUNTS = [
 
 export const MONTHLY_GO_POOJA = {
   headingEn: 'Monthly Go Pooja',
-  headingTe: 'మాసిక గోపూజ',
+  headingTe: 'నెలవారీ గోపూజ',
   descriptionEn:
     'Participate in the sacred worship of Gomatha every month. Be a part of this spiritual service and support our Gouseva mission.',
   descriptionTe:
@@ -59,8 +59,8 @@ export const MONTHLY_GO_POOJA = {
   ],
   poojaInfoTe: [
     'ప్రతి నెల పవిత్ర దినాలలో (పౌర్ణమి / ఏకాదశి) పసుపు, కుంకుమ, పూలమాల మరియు హారతితో సంప్రదాయ గోపూజ నిర్వహించబడుతుంది.',
-    'భక్తుల పేరు మరియు గోత్రంతో మాసిక సంకల్పం చెప్పబడుతుంది.',
-    'మాసిక విరాళం నెలకు ₹501. ఆటోమేటిక్ రికరింగ్ పేమెంట్ (ఆటో-డెబిట్) అమలులో లేదు — ప్రతి నెలా భక్తుల అంగీకారంతోనే నమోదు చేయబడుతుంది.'
+    'భక్తుల పేరు మరియు గోత్రంతో నెలవారీ సంకల్పం చెప్పబడుతుంది.',
+    'నెలవారీ విరాళం నెలకు ₹501. ఆటోమేటిక్ రికరింగ్ పేమెంట్ (ఆటో-డెబిట్) అమలులో లేదు — ప్రతి నెలా భక్తుల అంగీకారంతోనే నమోదు చేయబడుతుంది.'
   ]
 };
 
@@ -215,9 +215,9 @@ export const GOSEVA_GALLERY = [
     id: 'gal-pooja',
     category: 'Pooja',
     titleEn: 'Monthly Go Pooja',
-    titleTe: 'మాసిక గోపూజ',
+    titleTe: 'నెలవారీ గోపూజ',
     captionEn: 'Devotees offering garlands, kumkum, and camphor aarti during Monthly Go Pooja.',
-    captionTe: 'మాసిక గోపూజలో పూలమాల, కుంకుమ మరియు కర్పూర హారతి సేవ.',
+    captionTe: 'నెలవారీ గోపూజలో పూలమాల, కుంకుమ మరియు కర్పూర హారతి సేవ.',
     image: '/images/goseva/monthly-go-pooja.jpg'
   },
   {

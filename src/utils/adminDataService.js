@@ -23,6 +23,7 @@ import {
 // ─── Collection Names ────────────────────────────────────
 const COLLECTIONS = {
   recentActivities: 'recentActivities',
+  spiritualActivities: 'spiritualActivities',
   kamyamuHomams: 'kamyamuHomams',
   smartamFunctions: 'smartamFunctions',
   smartaSevaHavanalu: 'smartaSevaHavanalu',
@@ -175,6 +176,11 @@ export async function deleteImage(path) {
 export const getRecentActivities = () => getAllDocs(COLLECTIONS.recentActivities);
 export const saveRecentActivity = (id, data) => saveDoc(COLLECTIONS.recentActivities, id, data);
 export const deleteRecentActivity = (id) => removeDoc(COLLECTIONS.recentActivities, id);
+
+// Spiritual Activities
+export const getSpiritualActivities = () => getAllDocs(COLLECTIONS.spiritualActivities);
+export const saveSpiritualActivity = (id, data) => saveDoc(COLLECTIONS.spiritualActivities, id, data);
+export const deleteSpiritualActivity = (id) => removeDoc(COLLECTIONS.spiritualActivities, id);
 
 // Kamyamu Homams
 export const getKamyamuHomams = () => getAllDocs(COLLECTIONS.kamyamuHomams);

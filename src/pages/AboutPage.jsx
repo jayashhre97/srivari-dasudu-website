@@ -190,7 +190,7 @@ export default function AboutPage({ onNavigate }) {
             <div className="about-bio-portrait-wrap">
               <div className="about-bio-frame">
                 <img
-                  src="/images/acharyulu-mission.jpg"
+                  src="/images/spirtual_mission.jpeg"
                   alt="Sri N. V. Ram Kishore Acharyulu (Srivari Dasudu) - Spiritual Message & Mission"
                   className="about-founder-full-img"
                 />

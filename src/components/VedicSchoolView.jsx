@@ -13,12 +13,17 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
 
   const [formData, setFormData] = useState({
     studentName: '',
+    studentAadhaar: '',
     studentAge: '',
+    parentRelation: 'father',
+    parentName: '',
+    parentAadhaar: '',
     gothram: '',
-    fatherName: '',
-    motherName: '',
     selectedVeda: isEn ? 'Smartham (Starting Track)' : 'స్మార్తం (ప్రారంభ విభాగం)',
     phone: '',
+    archakaInFamily: 'no',
+    archakaVedam: '',
+    archakaPlace: '',
     nativePlace: '',
     notes: ''
   });
@@ -75,6 +80,13 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
       errors.studentName = t('vedic.errName');
     }
 
+    const stuAadhaarClean = formData.studentAadhaar.replace(/\D/g, '');
+    if (!stuAadhaarClean) {
+      errors.studentAadhaar = isEn ? 'Student Aadhaar number is required' : 'విద్యార్థి ఆధార్ నంబర్ తప్పనిసరి';
+    } else if (stuAadhaarClean.length !== 12) {
+      errors.studentAadhaar = isEn ? 'Enter a valid 12-digit Aadhaar number' : 'సరైన 12 అంకెల ఆధార్ నంబర్ నమోదు చేయండి';
+    }
+
     const ageNum = parseInt(formData.studentAge, 10);
     if (!formData.studentAge) {
       errors.studentAge = t('vedic.errAgeReq');
@@ -82,16 +94,19 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
       errors.studentAge = t('vedic.errAgeRange');
     }
 
+    if (!formData.parentName.trim()) {
+      errors.parentName = isEn ? 'Parent name is required' : 'తల్లిదండ్రుల పేరు తప్పనిసరి';
+    }
+
+    const parAadhaarClean = formData.parentAadhaar.replace(/\D/g, '');
+    if (!parAadhaarClean) {
+      errors.parentAadhaar = isEn ? 'Parent Aadhaar number is required' : 'తల్లిదండ్రుల ఆధార్ నంబర్ తప్పనిసరి';
+    } else if (parAadhaarClean.length !== 12) {
+      errors.parentAadhaar = isEn ? 'Enter a valid 12-digit Aadhaar number' : 'సరైన 12 అంకెల ఆధార్ నంబర్ నమోదు చేయండి';
+    }
+
     if (!formData.gothram.trim()) {
       errors.gothram = t('vedic.errGothram');
-    }
-
-    if (!formData.fatherName.trim()) {
-      errors.fatherName = t('vedic.errFather');
-    }
-
-    if (!formData.motherName.trim()) {
-      errors.motherName = t('vedic.errMother');
     }
 
     if (!formData.selectedVeda) {
@@ -103,6 +118,15 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
       errors.phone = t('vedic.errPhoneReq');
     } else if (phoneClean.length < 10) {
       errors.phone = t('vedic.errPhoneValid');
+    }
+
+    if (formData.archakaInFamily === 'yes') {
+      if (!formData.archakaVedam.trim()) {
+        errors.archakaVedam = isEn ? 'Please select or enter the Vedam' : 'దయచేసి వేదం పేరు నమోదు చేయండి';
+      }
+      if (!formData.archakaPlace.trim()) {
+        errors.archakaPlace = isEn ? 'Please enter the place' : 'దయచేసి ప్రదేశం పేరు నమోదు చేయండి';
+      }
     }
 
     return errors;
@@ -176,12 +200,17 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
     setSubmittedData(null);
     setFormData({
       studentName: '',
+      studentAadhaar: '',
       studentAge: '',
+      parentRelation: 'father',
+      parentName: '',
+      parentAadhaar: '',
       gothram: '',
-      fatherName: '',
-      motherName: '',
       selectedVeda: isEn ? 'Smartham (Starting Track)' : 'స్మార్తం (ప్రారంభ విభాగం)',
       phone: '',
+      archakaInFamily: 'no',
+      archakaVedam: '',
+      archakaPlace: '',
       nativePlace: '',
       notes: ''
     });
@@ -201,6 +230,29 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
             <div className="vedic-hero-telugu">{t('vedic.telugu')}</div>
             <p className="vedic-hero-subtitle">{t('vedic.subtitle')}</p>
           </div>
+        </div>
+      </section>
+
+      {/* 2027 Admissions Announcement Banner */}
+      <section className="wrap vedic-announcement-wrap" aria-label="2027 Admissions Announcement">
+        <div className="vedic-announcement-bar">
+          <div className="vedic-announcement-left">
+            <span className="vedic-announcement-pill">
+              ✦ {isEn ? 'ANNOUNCEMENT' : 'ప్రకటన'} ✦
+            </span>
+            <span className="vedic-announcement-text">
+              {isEn
+                ? 'Admissions Open for April – May 2027 Batch'
+                : 'ఏప్రిల్ – మే 2027 బ్యాచ్ ప్రవేశాలు ప్రారంభమయ్యాయి'}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="btn primary vedic-announcement-btn"
+            onClick={() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
+            {isEn ? 'Enroll Now ↓' : 'ఇప్పుడే నమోదు చేయండి ↓'}
+          </button>
         </div>
       </section>
 
@@ -453,6 +505,10 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
 
             <h2 className="vedic-form-title">{t('vedic.formTitle')}</h2>
 
+            <div className="vedic-form-session-tag">
+              {isEn ? 'Admissions Open: April – May 2027' : 'ప్రవేశాలు ప్రారంభం: ఏప్రిల్ – మే 2027'}
+            </div>
+
             <p className="vedic-form-desc">{t('vedic.formDesc')}</p>
           </div>
 
@@ -470,14 +526,23 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
                     <strong>{t('vedic.lblStudent')}</strong> {submittedData.studentName} ({submittedData.studentAge} {t('vedic.yrs')})
                   </div>
                   <div>
-                    <strong>{t('vedic.lblVeda')}</strong> {submittedData.selectedVeda}
+                    <strong>{isEn ? 'Student Aadhaar:' : 'విద్యార్థి ఆధార్:'}</strong> {submittedData.studentAadhaar}
+                  </div>
+                  <div>
+                    <strong>{submittedData.parentRelation === 'mother' ? (isEn ? 'Mother:' : 'తల్లి:') : (isEn ? 'Father:' : 'తండ్రి:')}</strong>{' '}
+                    {submittedData.parentName} ({isEn ? 'Aadhaar:' : 'ఆధార్:'} {submittedData.parentAadhaar})
                   </div>
                   <div>
                     <strong>{t('vedic.lblGothram')}</strong> {submittedData.gothram}
                   </div>
                   <div>
-                    <strong>{t('vedic.lblFather')}</strong> {submittedData.fatherName} |{' '}
-                    <strong>{t('vedic.lblMother')}</strong> {submittedData.motherName}
+                    <strong>{t('vedic.lblVeda')}</strong> {submittedData.selectedVeda}
+                  </div>
+                  <div>
+                    <strong>{isEn ? 'Archaka in Family:' : 'కుటుంబంలో అర్చకులు:'}</strong>{' '}
+                    {submittedData.archakaInFamily === 'yes'
+                      ? `${isEn ? 'Yes' : 'అవును'} — ${submittedData.archakaVedam} (${submittedData.archakaPlace})`
+                      : isEn ? 'No' : 'లేదు'}
                   </div>
                   <div>
                     <strong>{t('vedic.lblPhone')}</strong> {submittedData.phone}
@@ -494,10 +559,12 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
                       ? `*Vedic School Enrollment Application*\n` +
                         `*Ref No:* ${submittedData.enrollmentId}\n` +
                         `*Student:* ${submittedData.studentName} (Age: ${submittedData.studentAge})\n` +
+                        `*Student Aadhaar:* ${submittedData.studentAadhaar}\n` +
+                        `*Parent (${submittedData.parentRelation === 'mother' ? 'Mother' : 'Father'}):* ${submittedData.parentName}\n` +
+                        `*Parent Aadhaar:* ${submittedData.parentAadhaar}\n` +
+                        `*Gotram:* ${submittedData.gothram}\n` +
                         `*Veda Chosen:* ${submittedData.selectedVeda}\n` +
-                        `*Gothram:* ${submittedData.gothram}\n` +
-                        `*Father:* ${submittedData.fatherName}\n` +
-                        `*Mother:* ${submittedData.motherName}\n` +
+                        `*Archaka in Family:* ${submittedData.archakaInFamily === 'yes' ? `Yes (${submittedData.archakaVedam}, ${submittedData.archakaPlace})` : 'No'}\n` +
                         `*Phone:* ${submittedData.phone}\n` +
                         (submittedData.nativePlace ? `*Native Place:* ${submittedData.nativePlace}\n` : '') +
                         (submittedData.notes ? `*Notes:* ${submittedData.notes}\n` : '') +
@@ -505,10 +572,12 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
                       : `*వేద పాఠశాల ప్రవేశ దరఖాస్తు*\n` +
                         `*సంఖ్య:* ${submittedData.enrollmentId}\n` +
                         `*విద్యార్థి:* ${submittedData.studentName} (వయస్సు: ${submittedData.studentAge})\n` +
-                        `*వేదం:* ${submittedData.selectedVeda}\n` +
+                        `*విద్యార్థి ఆధార్:* ${submittedData.studentAadhaar}\n` +
+                        `*తల్లి/తండ్రి (${submittedData.parentRelation === 'mother' ? 'తల్లి' : 'తండ్రి'}):* ${submittedData.parentName}\n` +
+                        `*తల్లి/తండ్రి ఆధార్:* ${submittedData.parentAadhaar}\n` +
                         `*గోత్రం:* ${submittedData.gothram}\n` +
-                        `*తండ్రి:* ${submittedData.fatherName}\n` +
-                        `*తల్లి:* ${submittedData.motherName}\n` +
+                        `*వేదం:* ${submittedData.selectedVeda}\n` +
+                        `*కుటుంబంలో అర్చకులు:* ${submittedData.archakaInFamily === 'yes' ? `అవును (${submittedData.archakaVedam}, ${submittedData.archakaPlace})` : 'లేదు'}\n` +
                         `*ఫోన్:* ${submittedData.phone}\n` +
                         (submittedData.nativePlace ? `*స్వస్థలం:* ${submittedData.nativePlace}\n` : '') +
                         (submittedData.notes ? `*గమనికలు:* ${submittedData.notes}\n` : '') +
@@ -533,6 +602,7 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
             </div>
           ) : (
             <form className="vedic-admission-form" onSubmit={handleSubmit} noValidate>
+              {/* Row 1: Student Name & Student Aadhaar */}
               <div className="form-grid-two">
                 <div className="form-field-group">
                   <label htmlFor="studentName" className="field-label">
@@ -554,6 +624,30 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
                 </div>
 
                 <div className="form-field-group">
+                  <label htmlFor="studentAadhaar" className="field-label">
+                    {isEn ? 'Student Aadhaar Number' : 'విద్యార్థి ఆధార్ నంబర్'} <span className="req">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="studentAadhaar"
+                    name="studentAadhaar"
+                    inputMode="numeric"
+                    maxLength={14}
+                    className={`form-input ${formErrors.studentAadhaar ? 'input-error' : ''}`}
+                    placeholder={isEn ? '12-digit Aadhaar Number' : '12 అంకెల ఆధార్ నంబర్'}
+                    value={formData.studentAadhaar}
+                    onChange={handleInputChange}
+                    required
+                  />
+                  {formErrors.studentAadhaar && (
+                    <span className="error-text">{formErrors.studentAadhaar}</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Row 2: Student Age & Preferred Veda */}
+              <div className="form-grid-two">
+                <div className="form-field-group">
                   <label htmlFor="studentAge" className="field-label">
                     {t('vedic.lblStudentAge')} <span className="req">*</span>
                   </label>
@@ -571,27 +665,6 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
                   />
                   {formErrors.studentAge && (
                     <span className="error-text">{formErrors.studentAge}</span>
-                  )}
-                </div>
-              </div>
-
-              <div className="form-grid-two">
-                <div className="form-field-group">
-                  <label htmlFor="gothram" className="field-label">
-                    {t('vedic.lblGothramField')} <span className="req">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    id="gothram"
-                    name="gothram"
-                    className={`form-input ${formErrors.gothram ? 'input-error' : ''}`}
-                    placeholder={t('vedic.phGothram')}
-                    value={formData.gothram}
-                    onChange={handleInputChange}
-                    required
-                  />
-                  {formErrors.gothram && (
-                    <span className="error-text">{formErrors.gothram}</span>
                   )}
                 </div>
 
@@ -617,46 +690,96 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
                 </div>
               </div>
 
+              {/* Row 3: Parent Relation (Mother / Father) & Parent Name */}
               <div className="form-grid-two">
                 <div className="form-field-group">
-                  <label htmlFor="fatherName" className="field-label">
-                    {t('vedic.lblFatherName')} <span className="req">*</span>
+                  <label htmlFor="parentRelation" className="field-label">
+                    {isEn ? 'Parent Relation' : 'సంబంధం (తల్లి / తండ్రి)'} <span className="req">*</span>
                   </label>
-                  <input
-                    type="text"
-                    id="fatherName"
-                    name="fatherName"
-                    className={`form-input ${formErrors.fatherName ? 'input-error' : ''}`}
-                    placeholder={t('vedic.phFather')}
-                    value={formData.fatherName}
+                  <select
+                    id="parentRelation"
+                    name="parentRelation"
+                    className="form-select"
+                    value={formData.parentRelation}
                     onChange={handleInputChange}
                     required
-                  />
-                  {formErrors.fatherName && (
-                    <span className="error-text">{formErrors.fatherName}</span>
-                  )}
+                  >
+                    <option value="father">{isEn ? 'Father' : 'తండ్రి'}</option>
+                    <option value="mother">{isEn ? 'Mother' : 'తల్లి'}</option>
+                  </select>
                 </div>
 
                 <div className="form-field-group">
-                  <label htmlFor="motherName" className="field-label">
-                    {t('vedic.lblMotherName')} <span className="req">*</span>
+                  <label htmlFor="parentName" className="field-label">
+                    {formData.parentRelation === 'mother'
+                      ? (isEn ? "Mother's Name" : 'తల్లి పేరు')
+                      : (isEn ? "Father's Name" : 'తండ్రి పేరు')}{' '}
+                    <span className="req">*</span>
                   </label>
                   <input
                     type="text"
-                    id="motherName"
-                    name="motherName"
-                    className={`form-input ${formErrors.motherName ? 'input-error' : ''}`}
-                    placeholder={t('vedic.phMother')}
-                    value={formData.motherName}
+                    id="parentName"
+                    name="parentName"
+                    className={`form-input ${formErrors.parentName ? 'input-error' : ''}`}
+                    placeholder={
+                      formData.parentRelation === 'mother'
+                        ? (isEn ? "Enter Mother's full name" : 'తల్లి పూర్తి పేరు')
+                        : (isEn ? "Enter Father's full name" : 'తండ్రి పూర్తి పేరు')
+                    }
+                    value={formData.parentName}
                     onChange={handleInputChange}
                     required
                   />
-                  {formErrors.motherName && (
-                    <span className="error-text">{formErrors.motherName}</span>
+                  {formErrors.parentName && (
+                    <span className="error-text">{formErrors.parentName}</span>
                   )}
                 </div>
               </div>
 
+              {/* Row 4: Parent Aadhaar & Gotram */}
+              <div className="form-grid-two">
+                <div className="form-field-group">
+                  <label htmlFor="parentAadhaar" className="field-label">
+                    {isEn ? 'Parent Aadhaar Number' : 'తల్లి/తండ్రి ఆధార్ నంబర్'} <span className="req">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="parentAadhaar"
+                    name="parentAadhaar"
+                    inputMode="numeric"
+                    maxLength={14}
+                    className={`form-input ${formErrors.parentAadhaar ? 'input-error' : ''}`}
+                    placeholder={isEn ? '12-digit Aadhaar Number' : '12 అంకెల ఆధార్ నంబర్'}
+                    value={formData.parentAadhaar}
+                    onChange={handleInputChange}
+                    required
+                  />
+                  {formErrors.parentAadhaar && (
+                    <span className="error-text">{formErrors.parentAadhaar}</span>
+                  )}
+                </div>
+
+                <div className="form-field-group">
+                  <label htmlFor="gothram" className="field-label">
+                    {t('vedic.lblGothramField')} <span className="req">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="gothram"
+                    name="gothram"
+                    className={`form-input ${formErrors.gothram ? 'input-error' : ''}`}
+                    placeholder={t('vedic.phGothram')}
+                    value={formData.gothram}
+                    onChange={handleInputChange}
+                    required
+                  />
+                  {formErrors.gothram && (
+                    <span className="error-text">{formErrors.gothram}</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Row 5: Phone & Native Place */}
               <div className="form-grid-two">
                 <div className="form-field-group">
                   <label htmlFor="phone" className="field-label">
@@ -692,6 +815,71 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
                   />
                 </div>
               </div>
+
+              {/* Row 6: Any Archaka in Family? (Yes / No) */}
+              <div className="form-field-group form-field-group--spaced">
+                <label htmlFor="archakaInFamily" className="field-label">
+                  {isEn ? 'Any Archaka in Family?' : 'కుటుంబంలో ఎవరైనా అర్చకులు ఉన్నారా?'} <span className="req">*</span>
+                </label>
+                <select
+                  id="archakaInFamily"
+                  name="archakaInFamily"
+                  className="form-select"
+                  value={formData.archakaInFamily}
+                  onChange={handleInputChange}
+                >
+                  <option value="no">{isEn ? 'No' : 'లేదు'}</option>
+                  <option value="yes">{isEn ? 'Yes' : 'అవును'}</option>
+                </select>
+              </div>
+
+              {/* Conditional Row: If Yes -> Which Vedam & Which Place */}
+              {formData.archakaInFamily === 'yes' && (
+                <div className="form-grid-two">
+                  <div className="form-field-group">
+                    <label htmlFor="archakaVedam" className="field-label">
+                      {isEn ? 'Which Vedam?' : 'ఏ వేదం?'} <span className="req">*</span>
+                    </label>
+                    <select
+                      id="archakaVedam"
+                      name="archakaVedam"
+                      className={`form-select ${formErrors.archakaVedam ? 'input-error' : ''}`}
+                      value={formData.archakaVedam}
+                      onChange={handleInputChange}
+                      required
+                    >
+                      <option value="">{isEn ? '-- Select Vedam --' : '-- వేదం ఎంచుకోండి --'}</option>
+                      <option value="Rigveda">{isEn ? 'Rigveda' : 'ఋగ్వేదం'}</option>
+                      <option value="Yajurveda">{isEn ? 'Yajurveda' : 'యజుర్వేదం'}</option>
+                      <option value="Samaveda">{isEn ? 'Samaveda' : 'సామవేదం'}</option>
+                      <option value="Atharvaveda">{isEn ? 'Atharvaveda' : 'అథర్వవేదం'}</option>
+                      <option value="Smartham / Agama">{isEn ? 'Smartham / Agama' : 'స్మార్తం / ఆగమం'}</option>
+                    </select>
+                    {formErrors.archakaVedam && (
+                      <span className="error-text">{formErrors.archakaVedam}</span>
+                    )}
+                  </div>
+
+                  <div className="form-field-group">
+                    <label htmlFor="archakaPlace" className="field-label">
+                      {isEn ? 'Which Place?' : 'ఏ ప్రదేశం?'} <span className="req">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="archakaPlace"
+                      name="archakaPlace"
+                      className={`form-input ${formErrors.archakaPlace ? 'input-error' : ''}`}
+                      placeholder={isEn ? 'Temple / Village / City' : 'దేవాలయం / గ్రామం / పట్టణం'}
+                      value={formData.archakaPlace}
+                      onChange={handleInputChange}
+                      required
+                    />
+                    {formErrors.archakaPlace && (
+                      <span className="error-text">{formErrors.archakaPlace}</span>
+                    )}
+                  </div>
+                </div>
+              )}
 
               <div className="form-field-group form-field-group--spaced">
                 <label htmlFor="notes" className="field-label">

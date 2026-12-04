@@ -1,0 +1,199 @@
+import React, { useState, useMemo } from 'react';
+import { KYNKARA_CATEGORIES } from '../data/kynkaraData';
+import { useLanguage } from '../context/LanguageContext';
+
+export default function KynkaraPage() {
+  const { isEn } = useLanguage();
+  const [activeTab, setActiveTab] = useState('all');
+  const [playingId, setPlayingId] = useState(null);
+
+  const totalCount = useMemo(
+    () => KYNKARA_CATEGORIES.reduce((sum, cat) => sum + cat.items.length, 0),
+    []
+  );
+
+  const visibleCategories =
+    activeTab === 'all'
+      ? KYNKARA_CATEGORIES
+      : KYNKARA_CATEGORIES.filter((cat) => cat.id === activeTab);
+
+  return (
+    <div className="page-wrapper remedies-page-wrapper kynkara-page">
+      <section className="remedies-hero-header" aria-label="Kynkara Hero">
+        <div className="remedies-hero-bg-overlay" aria-hidden="true" />
+        <div className="remedies-hero-mandala-left" aria-hidden="true" />
+        <div className="remedies-hero-mandala-right" aria-hidden="true" />
+
+        <div className="remedies-hero-corner corner-tl" aria-hidden="true" />
+        <div className="remedies-hero-corner corner-tr" aria-hidden="true" />
+        <div className="remedies-hero-corner corner-bl" aria-hidden="true" />
+        <div className="remedies-hero-corner corner-br" aria-hidden="true" />
+
+        <div className="remedies-container remedies-hero-content">
+          <h1 className="remedies-hero-title">
+            {isEn ? 'Kynkara — Temple Prasadam & Kainkaryam' : 'కైంకర్య — ఆలయ ప్రసాదాలు & కైంకర్యం'}
+          </h1>
+          <p className="remedies-hero-desc">
+            {isEn
+              ? 'Traditional temple-style Naivedyam, Prasadam recipes, and sacred Kainkaryam video guides.'
+              : 'ఆలయ సాంప్రదాయ నైవేద్యం, ప్రసాదాల తయారీ విధానాలు మరియు పవిత్ర కైంకర్య వీడియో మార్గదర్శకాలు.'}
+          </p>
+        </div>
+      </section>
+
+      <section className="remedies-intro-section" aria-label="Kynkara Video Categories">
+        <div className="remedies-container">
+          {/* Category Filter Tabs */}
+          <div className="remedies-tabs-container">
+            <div className="remedies-tabs-scroll" role="tablist" aria-label="Kynkara Categories">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'all'}
+                className={`remedy-tab-pill ${activeTab === 'all' ? 'active' : ''}`}
+                onClick={() => setActiveTab('all')}
+              >
+                <span>{isEn ? 'All Categories' : 'అన్ని వర్గాలు'}</span>
+                <span className="tab-badge">({totalCount})</span>
+              </button>
+
+              {KYNKARA_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === cat.id}
+                  className={`remedy-tab-pill ${activeTab === cat.id ? 'active' : ''}`}
+                  onClick={() => setActiveTab(cat.id)}
+                >
+                  <span>{isEn ? cat.titleEn : cat.titleTe}</span>
+                  <span className="tab-badge">({cat.items.length})</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {visibleCategories.map((cat) => (
+            <div key={cat.id} style={{ marginBottom: '44px' }}>
+              <div className="remedy-items-section-head" style={{ marginBottom: '20px' }}>
+                <h2>{isEn ? cat.titleEn : cat.titleTe}</h2>
+                <p>{isEn ? cat.descEn : cat.descTe}</p>
+              </div>
+
+              <div className="remedies-cards-grid" aria-live="polite">
+                {cat.items.map((item) => {
+                  const isPlaying = playingId === item.youtubeId;
+                  return (
+                    <article key={item.youtubeId} className="remedy-devotional-card">
+                      <span className="card-corner corner-tl" aria-hidden="true" />
+                      <span className="card-corner corner-tr" aria-hidden="true" />
+                      <span className="card-corner corner-bl" aria-hidden="true" />
+                      <span className="card-corner corner-br" aria-hidden="true" />
+
+                      <div
+                        className="remedy-card-image-wrap is-clickable"
+                        style={{ background: '#000', position: 'relative' }}
+                        onClick={() => !isPlaying && setPlayingId(item.youtubeId)}
+                      >
+                        {isPlaying ? (
+                          <iframe
+                            src={`https://www.youtube.com/embed/${item.youtubeId}?autoplay=1`}
+                            title={item.title}
+                            style={{ width: '100%', height: '100%', border: 0 }}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                          />
+                        ) : (
+                          <>
+                            <img
+                              src={`https://img.youtube.com/vi/${item.youtubeId}/hqdefault.jpg`}
+                              alt={item.title}
+                              className="remedy-card-img"
+                              loading="lazy"
+                            />
+                            <div className="remedy-img-gradient" aria-hidden="true" />
+                            <span
+                              style={{
+                                position: 'absolute',
+                                top: '50%',
+                                left: '50%',
+                                transform: 'translate(-50%, -50%)',
+                                width: '54px',
+                                height: '54px',
+                                borderRadius: '50%',
+                                background: 'rgba(201, 151, 45, 0.92)',
+                                color: '#073B2A',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontSize: '20px',
+                                fontWeight: 'bold',
+                                boxShadow: '0 4px 14px rgba(0,0,0,0.4)'
+                              }}
+                              aria-hidden="true"
+                            >
+                              ▶
+                            </span>
+                            {item.duration && (
+                              <span
+                                style={{
+                                  position: 'absolute',
+                                  bottom: '10px',
+                                  right: '10px',
+                                  background: 'rgba(0,0,0,0.78)',
+                                  color: '#fff',
+                                  padding: '2px 8px',
+                                  borderRadius: '4px',
+                                  fontSize: '0.78rem',
+                                  fontWeight: 600
+                                }}
+                              >
+                                {item.duration}
+                              </span>
+                            )}
+                          </>
+                        )}
+                      </div>
+
+                      <div className="remedy-card-content">
+                        <div className="remedy-title-group">
+                          <h3
+                            className="remedy-card-heading is-clickable"
+                            onClick={() => setPlayingId(item.youtubeId)}
+                          >
+                            {item.title}
+                          </h3>
+                        </div>
+
+                        <div className="remedy-card-divider" aria-hidden="true" />
+
+                        <div className="remedy-card-actions" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            className="btn primary remedy-view-action-btn"
+                            onClick={() => setPlayingId(item.youtubeId)}
+                          >
+                            <span>▶ {isEn ? 'Watch Video' : 'వీడియో చూడండి'}</span>
+                          </button>
+                          <a
+                            href={item.youtubeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn ghost"
+                            style={{ fontSize: '0.85rem' }}
+                          >
+                            YouTube ↗
+                          </a>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

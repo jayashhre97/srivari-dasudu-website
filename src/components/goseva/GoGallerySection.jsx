@@ -6,7 +6,7 @@ import { useEscapeKey } from './gosevaHelpers';
 const GALLERY_FILTERS = [
   { id: 'All', labelEn: 'All Moments', labelTe: 'అన్నీ' },
   { id: 'Feeding', labelEn: 'Cow Feeding', labelTe: 'ఆహార సేవ' },
-  { id: 'Pooja', labelEn: 'Monthly Go Pooja', labelTe: 'మాసిక గోపూజ' },
+  { id: 'Pooja', labelEn: 'Monthly Go Pooja', labelTe: 'నెలవారీ గోపూజ' },
   { id: 'Healthcare', labelEn: 'Cow Healthcare', labelTe: 'వైద్య సేవ' },
   { id: 'Volunteers & Events', labelEn: 'Volunteers & Events', labelTe: 'సేవకులు & కార్యక్రమాలు' }
 ];
@@ -42,7 +42,7 @@ export default function GoGallerySection({ isEn }) {
           <p className="goseva-sec-sub">
             {isEn
               ? 'Glimpses of daily cow feeding, Monthly Go Pooja, cow healthcare, dedicated volunteers, and sacred community Go Seva events.'
-              : 'నిత్య గోఆహార సేవ, మాసిక గోపూజ, వైద్య సంరక్షణ, స్వచ్ఛంద సేవకులు మరియు గోసేవ కార్యక్రమాల చిత్రమాలిక.'}
+              : 'నిత్య గోఆహార సేవ, నెలవారీ గోపూజ, వైద్య సంరక్షణ, స్వచ్ఛంద సేవకులు మరియు గోసేవ కార్యక్రమాల చిత్రమాలిక.'}
           </p>
         </div>
 

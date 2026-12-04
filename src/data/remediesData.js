@@ -66,6 +66,44 @@ export const REMEDIES_DATA = [
     book: 'Financial Problems, Debts and Wealth Remedy Guidance',
     items: [
       {
+        no: 9,
+        title: 'కమలా స్తోత్రం — ధనాకర్షణ స్తోత్రం (KAMALA STOTRAM)',
+        duration: '17:21',
+        youtubeId: 'nr-KPhYe5ng',
+        youtubeUrl: 'https://youtu.be/nr-KPhYe5ng',
+        description:
+          'Kamala Stotram is a sacred hymn associated with Goddess Lakshmi for attracting virtuous prosperity. Practice this stotra with purity and devotion to invite abundance, financial growth, and graceful flow of wealth.'
+      },
+      {
+        no: 4,
+        title: 'ఋణ విమోచక అంగారక స్తోత్రం (Runa Vimochaka Angaaraka Stotram)',
+        duration: '13:27',
+        youtubeId: '0jrV0bNXNe8',
+        youtubeUrl: 'https://youtu.be/0jrV0bNXNe8',
+        description:
+          'A powerful Angaaraka (Mars) stotram traditionally recited for Runa Vimochana — liberation from debts. Regular chanting with devotion is believed to reduce financial pressure and support timely debt clearance under divine protection.'
+      },
+      {
+        no: 7,
+        title: 'Path to Clear Debts (అప్పులు తీరే మార్గం)',
+        titleEn: 'Path to Clear Debts',
+        titleTe: 'అప్పులు తీరే మార్గం',
+        duration: '11:49',
+        youtubeId: 'CALMcXVTSh8',
+        youtubeUrl: 'https://youtu.be/CALMcXVTSh8?si=KC83VrTrDGRQsNpO',
+        description:
+          'Faith-centered Runa Vimochana guidance emphasizing trust, consistency, and sacred discipline. When remedies are performed with true belief, spiritual support can help dissolve debt obstacles and restore financial peace.'
+      },
+      {
+        no: 6,
+        title: 'అప్పులకు పరిహారాలు || Appulu Remedies',
+        duration: '8:24',
+        youtubeId: 'ju868zRVEyg',
+        youtubeUrl: 'https://youtu.be/ju868zRVEyg',
+        description:
+          'A focused collection of traditional remedies for debt-related challenges. Follow these sacred practices with sincerity to seek relief from financial stress and invite stability through Vedic guidance.'
+      },
+      {
         no: 1,
         title: 'దరిద్రం పోవలసిందే || Remedy for Wealth',
         youtubeId: 'KQNU9mrIK4k',
@@ -90,14 +128,6 @@ export const REMEDIES_DATA = [
           'Guidance for recovering money that was lent but not returned. This remedy highlights traditional spiritual methods to restore rightful balance, encourage recovery of dues, and strengthen confidence through divine support.'
       },
       {
-        no: 4,
-        title: 'Runa Vimochaka Angaaraka Stotram',
-        youtubeId: '0jrV0bNXNe8',
-        youtubeUrl: 'https://youtu.be/0jrV0bNXNe8',
-        description:
-          'A powerful Angaaraka (Mars) stotram traditionally recited for Runa Vimochana — liberation from debts. Regular chanting with devotion is believed to reduce financial pressure and support timely debt clearance under divine protection.'
-      },
-      {
         no: 5,
         title: 'అప్పులు ఎందుకు తీరవు?',
         youtubeId: 'cvEeeJN2VWA',
@@ -106,36 +136,12 @@ export const REMEDIES_DATA = [
           'An insightful explanation of why debts persist despite effort. Understand spiritual, astrological, and practical reasons behind prolonged financial burden, and discover corrective remedies rooted in Sanatana Dharma.'
       },
       {
-        no: 6,
-        title: 'అప్పులకు పరిహారాలు || Appulu Remedies',
-        youtubeId: 'ju868zRVEyg',
-        youtubeUrl: 'https://youtu.be/ju868zRVEyg',
-        description:
-          'A focused collection of traditional remedies for debt-related challenges. Follow these sacred practices with sincerity to seek relief from financial stress and invite stability through Vedic guidance.'
-      },
-      {
-        no: 7,
-        title: 'నమ్మకంగా చేస్తే అప్పులు తీరుతాయి || ఋణ విమోచనం',
-        youtubeId: 'CALMcXVTSh8',
-        youtubeUrl: 'https://youtu.be/CALMcXVTSh8',
-        description:
-          'Faith-centered Runa Vimochana guidance emphasizing trust, consistency, and sacred discipline. When remedies are performed with true belief, spiritual support can help dissolve debt obstacles and restore financial peace.'
-      },
-      {
         no: 8,
         title: 'ధనం నిలకడ కోసం పసుపు పరిహారం',
         youtubeId: 'UegGsc6neOk',
         youtubeUrl: 'https://youtu.be/UegGsc6neOk',
         description:
           'A traditional turmeric-based remedy aimed at wealth retention and financial steadiness. Learn this simple yet powerful home practice used to protect earnings and encourage lasting Lakshmi kataksham in the household.'
-      },
-      {
-        no: 9,
-        title: 'KAMALA STOTRAM || MONEY ATTRACTION STOTRA',
-        youtubeId: '',
-        youtubeUrl: '',
-        description:
-          'Kamala Stotram is a sacred hymn associated with Goddess Lakshmi for attracting virtuous prosperity. Practice this stotra with purity and devotion to invite abundance, financial growth, and graceful flow of wealth. Video link will be added soon.'
       },
       {
         no: 10,
@@ -163,6 +169,70 @@ export const REMEDIES_DATA = [
     book: 'Marriage and Family Problems Remedy Guidance',
     items: [
       {
+        no: 17,
+        title: 'For Love Between Spouses (దంపతుల అనురాగం కోసం)',
+        titleEn: 'For Love Between Spouses',
+        titleTe: 'దంపతుల అనురాగం కోసం',
+        duration: '9:05',
+        youtubeId: 'cWR7Kg2IL9U',
+        youtubeUrl: 'https://youtu.be/cWR7Kg2IL9U',
+        description:
+          'A sacred remedy to deepen love and affection between spouses. Traditional guidance helps strengthen anuragam, emotional bonding, and lasting warmth in married life through sincere prayer and disciplined spiritual practice.'
+      },
+      {
+        no: 14,
+        title: 'Marriage Remedy for Ladies & Gents',
+        titleEn: 'Marriage Remedy for Ladies & Gents',
+        titleTe: 'స్త్రీ పురుషులకు వివాహ పరిహారం',
+        duration: '8:35',
+        youtubeId: 'SCnrTzlIwas',
+        youtubeUrl: 'https://youtu.be/SCnrTzlIwas',
+        description:
+          'Marriage remedies tailored for both ladies and gents. Understand gender-specific traditional practices that help reduce vivaha dosha influences and strengthen readiness for a blessed marital union under divine grace.'
+      },
+      {
+        no: 19,
+        title: 'Sarpa Dosha, Naaga Dosha, Kuja Dosha',
+        duration: '7:43',
+        youtubeId: 'yMUmXTaJZTI',
+        youtubeUrl: 'https://youtu.be/yMUmXTaJZTI',
+        description:
+          'Clear explanation of Sarpa Dosha, Naaga Dosha, and Kuja Dosha and their impact on marriage and family life. Learn how these planetary and ancestral influences are traditionally understood and approached through Vedic remedies.'
+      },
+      {
+        no: 15,
+        title: 'For Mutual Marital Harmony (అన్యోన్య దాంపత్యం కొరకు)',
+        titleEn: 'For Mutual Marital Harmony',
+        titleTe: 'అన్యోన్య దాంపత్యం కొరకు',
+        duration: '5:51',
+        youtubeId: 'psh85et5WwI',
+        youtubeUrl: 'https://youtu.be/psh85et5WwI',
+        description:
+          'Remedial guidance for mutual harmony in married life (Anyonya Dampatyam). These sacred practices support understanding, emotional balance, and peaceful companionship between husband and wife through devotion and shared sankalpam.'
+      },
+      {
+        no: 20,
+        title: 'Kuja Dosha Remedies || కుజ దోష నివారణ కొరకు',
+        titleEn: 'Kuja Dosha Remedies',
+        titleTe: 'కుజ దోష నివారణ కొరకు',
+        duration: '5:29',
+        youtubeId: 'iMIXi9jeGwo',
+        youtubeUrl: 'https://youtu.be/iMIXi9jeGwo',
+        description:
+          'Dedicated Kuja Dosha (Manglik) nivarana remedies for marriage obstacles. Follow these traditional practices with devotion to seek relief from Mars-related delays and invite peaceful progress toward a stable marital alliance.'
+      },
+      {
+        no: 18,
+        title: 'Very Important for Those Seeking Marriage (వివాహం కావలసిన వారికి చాలా ముఖ్యం)',
+        titleEn: 'Very Important for Those Seeking Marriage',
+        titleTe: 'వివాహం కావలసిన వారికి చాలా ముఖ్యం',
+        duration: '4:52',
+        youtubeId: 'c4PBjKMKFXo',
+        youtubeUrl: 'https://youtu.be/c4PBjKMKFXo',
+        description:
+          'Essential spiritual guidance for those sincerely seeking marriage. This remedy highlights important traditional steps, sankalpam discipline, and faith-based practices that support vivaha siddhi.'
+      },
+      {
         no: 11,
         title: 'Remedie for Marriage || శీఘ్ర వివాహం కొరకు',
         youtubeId: '8wLTwP5dg4w',
@@ -187,60 +257,12 @@ export const REMEDIES_DATA = [
           'A comprehensive overview of marriage-related Vedic remedies. This guidance covers essential spiritual steps for those facing delays, obstacles, or uncertainty in marriage, with emphasis on devotion, purity, and consistent practice.'
       },
       {
-        no: 14,
-        title: 'Marriage Remidie for Ladies & Gents',
-        youtubeId: 'SCnrTzlIwas',
-        youtubeUrl: 'https://youtu.be/SCnrTzlIwas',
-        description:
-          'Marriage remedies tailored for both ladies and gents. Understand gender-specific traditional practices that help reduce vivaha dosha influences and strengthen readiness for a blessed marital union under divine grace.'
-      },
-      {
-        no: 15,
-        title: 'అన్యోన్య దాంపత్యం కొరకు',
-        youtubeId: 'psh85et5WwI',
-        youtubeUrl: 'https://youtu.be/psh85et5WwI',
-        description:
-          'Remedial guidance for mutual harmony in married life (Anyonya Dampatyam). These sacred practices support understanding, emotional balance, and peaceful companionship between husband and wife through devotion and shared sankalpam.'
-      },
-      {
         no: 16,
         title: 'నిర్లక్ష్యం చేసే భర్త మార్పుకు',
         youtubeId: 'c9_9t-xBJ6s',
         youtubeUrl: 'https://youtu.be/c9_9t-xBJ6s',
         description:
           'Spiritual remedies intended to transform neglectful behavior in a husband and restore care within the household. Practice with patience and faith to invite positive change, mutual respect, and renewed marital responsibility.'
-      },
-      {
-        no: 17,
-        title: 'దంపతుల అనురాగం కోసం',
-        youtubeId: 'cWR7Kg2IL9U',
-        youtubeUrl: 'https://youtu.be/cWR7Kg2IL9U',
-        description:
-          'A sacred remedy to deepen love and affection between spouses. Traditional guidance helps strengthen anuragam, emotional bonding, and lasting warmth in married life through sincere prayer and disciplined spiritual practice.'
-      },
-      {
-        no: 18,
-        title: 'వివాహం కావలసిన వారికి చాలా ముఖ్యం',
-        youtubeId: '',
-        youtubeUrl: '',
-        description:
-          'Essential spiritual guidance for those sincerely seeking marriage. This remedy highlights important traditional steps, sankalpam discipline, and faith-based practices that support vivaha siddhi. Video link will be added soon.'
-      },
-      {
-        no: 19,
-        title: 'Sarpa Dosha, Naaga Dosha, Kuja Dosha',
-        youtubeId: 'yMUmXTaJZTI',
-        youtubeUrl: 'https://youtu.be/yMUmXTaJZTI',
-        description:
-          'Clear explanation of Sarpa Dosha, Naaga Dosha, and Kuja Dosha and their impact on marriage and family life. Learn how these planetary and ancestral influences are traditionally understood and approached through Vedic remedies.'
-      },
-      {
-        no: 20,
-        title: 'Kuja Dosha Remedies || కుజ దోష నివారణ కొరకు',
-        youtubeId: 'lpVwYJr036w',
-        youtubeUrl: 'https://youtu.be/lpVwYJr036w',
-        description:
-          'Dedicated Kuja Dosha (Manglik) nivarana remedies for marriage obstacles. Follow these traditional practices with devotion to seek relief from Mars-related delays and invite peaceful progress toward a stable marital alliance.'
       },
       {
         no: 21,
@@ -268,24 +290,11 @@ export const REMEDIES_DATA = [
     book: 'Job and Career Problems Remedy Guidance',
     items: [
       {
-        no: 22,
-        title: 'ఉద్యోగం పొందుట కొరకు || Remedie for Gain Job',
-        youtubeId: '9W8R8CIION0',
-        youtubeUrl: 'https://youtu.be/9W8R8CIION0',
-        description:
-          'Sacred guidance for gaining employment through traditional Vedic remedies. This practice supports udyoga siddhi with devotion, disciplined sankalpam, and divine blessings for timely job opportunities.'
-      },
-      {
-        no: 23,
-        title: 'ఉద్యోగం కొరకు 2nd Video || Job Remedies',
-        youtubeId: 'hkz29kQSef4',
-        youtubeUrl: 'https://youtu.be/hkz29kQSef4',
-        description:
-          'A second powerful set of job remedies for career seekers. Continue these faith-based practices to strengthen confidence, remove career obstacles, and invite favorable employment outcomes.'
-      },
-      {
         no: 24,
-        title: 'ఉద్యోగం కొరకు || Powerful Remedie',
+        title: 'Powerful Job Remedy (ఉద్యోగం కొరకు || POWERFUL REMEDIE)',
+        titleEn: 'Powerful Job Remedy',
+        titleTe: 'ఉద్యోగం కొరకు || శక్తివంతమైన పరిహారం',
+        duration: '20:55',
         youtubeId: 'kTLJ1_KPBxQ',
         youtubeUrl: 'https://youtu.be/kTLJ1_KPBxQ',
         description:
@@ -293,35 +302,87 @@ export const REMEDIES_DATA = [
       },
       {
         no: 25,
-        title: 'ఉద్యోగం కొరకు',
+        title: 'For Employment (ఉద్యోగం కొరకు)',
+        titleEn: 'For Employment',
+        titleTe: 'ఉద్యోగం కొరకు',
+        duration: '16:18',
         youtubeId: 'Tho1sLr7L84',
         youtubeUrl: 'https://youtu.be/Tho1sLr7L84',
         description:
           'Traditional spiritual guidance for those seeking employment. This remedy emphasizes consistent practice, purity of intention, and sankalpam for fruitful career openings.'
       },
       {
-        no: 26,
-        title: 'చదువు బాగా రావడానికి',
-        youtubeId: 'fUdH24sCT54',
-        youtubeUrl: 'https://youtu.be/fUdH24sCT54',
+        no: 29,
+        title: 'హయగ్రీవ సంపదా స్తోత్రం || Hayagreeva Sampadhaa Stotram (For Better Studies)',
+        titleEn: 'Hayagreeva Sampadhaa Stotram (For Better Studies)',
+        titleTe: 'హయగ్రీవ సంపదా స్తోత్రం (చదువు & జ్ఞాపకశక్తి కొరకు)',
+        duration: '9:46',
+        youtubeId: 'BfWpCEDObaY',
+        youtubeUrl: 'https://youtu.be/BfWpCEDObaY',
         description:
-          'Remedial practices to improve studies, focus, and academic success. Ideal for students seeking clarity, memory strength, and divine grace for better educational results.'
+          'Sacred Hayagreeva Sampadhaa Stotram dedicated to studies, concentration, and memory power. Regular chanting with devotion supports academic clarity and excellence.'
+      },
+      {
+        no: 28,
+        title: 'Remedy for Travel Abroad (Remidie for travel to abroad)',
+        titleEn: 'Remedy for Travel Abroad',
+        titleTe: 'విదేశీ ప్రయాణం కొరకు పరిహారం',
+        duration: '8:30',
+        youtubeId: 'xKwQBrzBEbQ',
+        youtubeUrl: 'https://youtu.be/xKwQBrzBEbQ',
+        description:
+          'Guidance for safe and successful travel abroad. These sacred practices support foreign journeys, resettlement confidence, and divine protection throughout the process.'
+      },
+      {
+        no: 23,
+        title: 'Job Remedies (ఉద్యోగం కొరకు 2nd Video || Job Remedies)',
+        titleEn: 'Job Remedies (2nd Video)',
+        titleTe: 'ఉద్యోగం కొరకు 2nd Video || ఉద్యోగ పరిహారాలు',
+        duration: '8:14',
+        youtubeId: 'hkz29kQSef4',
+        youtubeUrl: 'https://youtu.be/hkz29kQSef4',
+        description:
+          'A second powerful set of job remedies for career seekers. Continue these faith-based practices to strengthen confidence, remove career obstacles, and invite favorable employment outcomes.'
+      },
+      {
+        no: 30,
+        title: 'Hayagreeva Sampadhaa Stotram (For Studies & Memory)',
+        titleEn: 'Hayagreeva Sampadhaa Stotram (For Studies & Memory)',
+        titleTe: 'హయగ్రీవ సంపదా స్తోత్రం (చదువు కొరకు)',
+        duration: '5:17',
+        youtubeId: 'VvRgZt04qlo',
+        youtubeUrl: 'https://youtu.be/VvRgZt04qlo',
+        description:
+          'Hayagreeva Sampadhaa Stotram for students seeking sharp intellect, focus, and divine grace in education.'
       },
       {
         no: 27,
-        title: 'ఇతర దేశ వీసా కొరకు',
+        title: 'For Foreign Visa (ఇతర దేశ వీసా కొరకు)',
+        titleEn: 'For Foreign Visa',
+        titleTe: 'ఇతర దేశ వీసా కొరకు',
+        duration: '2:53',
         youtubeId: 'MIJgnjzmBJU',
         youtubeUrl: 'https://youtu.be/MIJgnjzmBJU',
         description:
           'Spiritual remedies traditionally followed for overseas visa success. Approach with faith and discipline to seek blessings for travel approvals and smooth foreign opportunities.'
       },
       {
-        no: 28,
-        title: 'Remedie for Travel to Abroad',
-        youtubeId: 'xKwQBrzBEbQ',
-        youtubeUrl: 'https://youtu.be/xKwQBrzBEbQ',
+        no: 26,
+        title: 'చదువు బాగా రావడానికి',
+        duration: '1:01',
+        youtubeId: 'fUdH24sCT54',
+        youtubeUrl: 'https://youtu.be/fUdH24sCT54',
         description:
-          'Guidance for safe and successful travel abroad. These sacred practices support foreign journeys, resettlement confidence, and divine protection throughout the process.'
+          'Remedial practices to improve studies, focus, and academic success. Ideal for students seeking clarity, memory strength, and divine grace for better educational results.'
+      },
+      {
+        no: 22,
+        title: 'ఉద్యోగం పొందుట కొరకు || Remedie for Gain Job',
+        duration: '0:58',
+        youtubeId: '9W8R8CIION0',
+        youtubeUrl: 'https://youtu.be/9W8R8CIION0',
+        description:
+          'Sacred guidance for gaining employment through traditional Vedic remedies. This practice supports udyoga siddhi with devotion, disciplined sankalpam, and divine blessings for timely job opportunities.'
       }
     ]
   },
@@ -341,6 +402,28 @@ export const REMEDIES_DATA = [
     book: 'Business, Property and Legal Problems Remedy Guidance',
     items: [
       {
+        no: 32,
+        title: 'Remedy for Own House and Land (సొంత గృహ మరియు భూ ప్రాప్తికి పరిహారం)',
+        titleEn: 'Remedy for Own House and Land',
+        titleTe: 'సొంత గృహ మరియు భూ ప్రాప్తికి పరిహారం',
+        duration: '10:04',
+        youtubeId: 'RbYHtc7toGg',
+        youtubeUrl: 'https://youtu.be/RbYHtc7toGg',
+        description:
+          'A focused remedy for attaining own house and land. Practice with sincerity to seek divine blessings for home ownership, land acquisition, and stable family settlement.'
+      },
+      {
+        no: 30,
+        title: 'For Business Development (ప్రతీ చిన్న, పెద్దా వ్యాపార అభివృద్ధి కొరకు)',
+        titleEn: 'For Business Development',
+        titleTe: 'ప్రతీ చిన్న, పెద్దా వ్యాపార అభివృద్ధి కొరకు',
+        duration: '9:34',
+        youtubeId: 'LKP7JMJ6bsQ',
+        youtubeUrl: 'https://youtu.be/LKP7JMJ6bsQ',
+        description:
+          'Additional guidance for expanding business and strengthening enterprise stability. Perform these remedies with devotion to support profits, partnerships, and long-term success.'
+      },
+      {
         no: 29,
         title: 'వ్యాపారం కొరకు || Business Development',
         youtubeId: '3Fktvd9n67c',
@@ -349,36 +432,21 @@ export const REMEDIES_DATA = [
           'Vedic remedies for business development and commercial growth. Learn traditional practices that invite Lakshmi kataksham, customer flow, and steady progress in vyapara.'
       },
       {
-        no: 30,
-        title: 'For Business Development',
-        youtubeId: 'LKP7JMJ6bsQ',
-        youtubeUrl: 'https://youtu.be/LKP7JMJ6bsQ',
-        description:
-          'Additional guidance for expanding business and strengthening enterprise stability. Perform these remedies with devotion to support profits, partnerships, and long-term success.'
-      },
-      {
-        no: 31,
-        title: 'Real Estate / Site Problems',
-        youtubeId: 'boeLiXY0a_Q',
-        youtubeUrl: 'https://youtu.be/boeLiXY0a_Q',
-        description:
-          'Spiritual remedies for real estate and site-related difficulties. Traditional guidance helps address property delays, disputes, and obstacles with faith and sacred discipline.'
-      },
-      {
-        no: 32,
-        title: 'సొంత గృహ మరియు భూ ప్రాప్తికి పరిహారం',
-        youtubeId: 'RbYHtc7toGg',
-        youtubeUrl: 'https://youtu.be/RbYHtc7toGg',
-        description:
-          'A focused remedy for attaining own house and land. Practice with sincerity to seek divine blessings for home ownership, land acquisition, and stable family settlement.'
-      },
-      {
         no: 33,
         title: 'COURT CASE REMEDIE',
         youtubeId: 'J3JCRGrsBHU',
         youtubeUrl: 'https://youtu.be/J3JCRGrsBHU',
         description:
           'Sacred remedial guidance for court cases and legal challenges. These traditional practices support mental strength, clarity, and divine protection during legal proceedings.'
+      },
+      {
+        no: 31,
+        title: 'Real Estate / Site Problems',
+        duration: '1:01',
+        youtubeId: 'boeLiXY0a_Q',
+        youtubeUrl: 'https://youtu.be/boeLiXY0a_Q',
+        description:
+          'Spiritual remedies for real estate and site-related difficulties. Traditional guidance helps address property delays, disputes, and obstacles with faith and sacred discipline.'
       }
     ]
   },
@@ -398,72 +466,9 @@ export const REMEDIES_DATA = [
     book: 'Health and Personal Problems Remedy Guidance',
     items: [
       {
-        no: 35,
-        title: 'మంచి ఆరోగ్యం కొరకు ఈ అభిషేకం చేసుకోండి',
-        youtubeId: '3rM_8vVZhHg',
-        youtubeUrl: 'https://youtu.be/3rM_8vVZhHg',
-        description:
-          'Guidance on a sacred abhishekam practice for good health. Perform with devotion to invite healing energy, physical well-being, and divine protection for the body and mind.'
-      },
-      {
-        no: 36,
-        title: 'నిత్య ఆరోగ్యం కొరకు',
-        youtubeId: 'ySxQAQ7iQ10',
-        youtubeUrl: 'https://youtu.be/ySxQAQ7iQ10',
-        description:
-          'Daily health remedies rooted in Sanatana Dharma. These practices support nitya arogyam — consistent vitality, balance, and spiritual care for everyday wellness.'
-      },
-      {
-        no: 37,
-        title: 'For Good Health',
-        youtubeId: 'l5arPk-sy_c',
-        youtubeUrl: 'https://youtu.be/l5arPk-sy_c',
-        description:
-          'A professional overview of traditional remedies for good health. Follow with faith to strengthen immunity of spirit, encourage recovery, and maintain holistic well-being.'
-      },
-      {
-        no: 38,
-        title: 'తల నొప్పి తగ్గుటకొరకు మన ఋషుల సలహాలు',
-        youtubeId: 'Q4gSNNFZBUw',
-        youtubeUrl: 'https://youtu.be/Q4gSNNFZBUw',
-        description:
-          'Rishi-inspired advice and remedies for reducing headaches. Learn simple traditional methods shared for relief, calm, and restored comfort through disciplined practice.'
-      },
-      {
-        no: 39,
-        title: 'ఒంటి దుర్వాసన తొలగుటకు',
-        youtubeId: '_gksHGj3VeY',
-        youtubeUrl: 'https://youtu.be/_gksHGj3VeY',
-        description:
-          'Traditional guidance to address body odor concerns with sacred and practical care. Approach with cleanliness, faith, and consistency for personal comfort and confidence.'
-      },
-      {
-        no: 40,
-        title: 'కంటి కింద నలుపు పోవాలంటే',
-        youtubeId: 'GVJmWOIuon4',
-        youtubeUrl: 'https://youtu.be/GVJmWOIuon4',
-        description:
-          'Remedial tips for reducing dark circles under the eyes. This guidance blends traditional wisdom with disciplined self-care for a fresher and healthier appearance.'
-      },
-      {
-        no: 41,
-        title: 'నిద్ర రావడం లేదా?',
-        youtubeId: 'Rz5wioLO-rQ',
-        youtubeUrl: 'https://youtu.be/Rz5wioLO-rQ',
-        description:
-          'Spiritual and traditional remedies for sleeplessness. Practice these methods to invite calm, restful sleep, and peaceful nights through faith and gentle discipline.'
-      },
-      {
-        no: 42,
-        title: 'విష కీటకాల కు మందు',
-        youtubeId: 'wPT7kSpBLz8',
-        youtubeUrl: 'https://youtu.be/wPT7kSpBLz8',
-        description:
-          'Traditional remedy guidance related to poisonous insects. Learn protective practices rooted in ancestral wisdom; always combine spiritual care with proper medical attention when needed.'
-      },
-      {
         no: 43,
         title: 'మృత్యుంజయ మంత్రం || Mrutyunjaya Mantram',
+        duration: '9:27',
         youtubeId: 'vEyBbxKhBMw',
         youtubeUrl: 'https://youtu.be/vEyBbxKhBMw',
         description:
@@ -472,10 +477,83 @@ export const REMEDIES_DATA = [
       {
         no: 44,
         title: 'Surya Arogya Stotram || సూర్య ఆరోగ్య స్తోత్రం',
+        duration: '5:10',
         youtubeId: 'hMWrwbNX6oc',
         youtubeUrl: 'https://youtu.be/hMWrwbNX6oc',
         description:
           'Surya Arogya Stotram for vitality and radiant health under Surya Bhagavan’s grace. Regular recitation supports energy, clarity, and overall physical well-being.'
+      },
+      {
+        no: 36,
+        title: 'నిత్య ఆరోగ్యం కొరకు',
+        duration: '1:01',
+        youtubeId: 'ySxQAQ7iQ10',
+        youtubeUrl: 'https://youtu.be/ySxQAQ7iQ10',
+        description:
+          'Daily health remedies rooted in Sanatana Dharma. These practices support nitya arogyam — consistent vitality, balance, and spiritual care for everyday wellness.'
+      },
+      {
+        no: 37,
+        title: 'For Good Health',
+        duration: '1:01',
+        youtubeId: 'XalCGm6TlvI',
+        youtubeUrl: 'https://youtu.be/XalCGm6TlvI',
+        description:
+          'A professional overview of traditional remedies for good health. Follow with faith to strengthen immunity of spirit, encourage recovery, and maintain holistic well-being.'
+      },
+      {
+        no: 35,
+        title: 'మంచి ఆరోగ్యం కొరకు ఈ అభిషేకం చేసుకోండి',
+        duration: '1:00',
+        youtubeId: '3rM_8vVZhHg',
+        youtubeUrl: 'https://youtu.be/3rM_8vVZhHg',
+        description:
+          'Guidance on a sacred abhishekam practice for good health. Perform with devotion to invite healing energy, physical well-being, and divine protection for the body and mind.'
+      },
+      {
+        no: 38,
+        title: 'తల నొప్పి తగ్గుటకొరకు మన ఋషుల సలహాలు',
+        duration: '1:00',
+        youtubeId: 'Q4gSNNFZBUw',
+        youtubeUrl: 'https://youtu.be/Q4gSNNFZBUw',
+        description:
+          'Rishi-inspired advice and remedies for reducing headaches. Learn simple traditional methods shared for relief, calm, and restored comfort through disciplined practice.'
+      },
+      {
+        no: 39,
+        title: 'ఒంటి దుర్వాసన తొలగుటకు',
+        duration: '1:00',
+        youtubeId: '_gksHGj3VeY',
+        youtubeUrl: 'https://youtu.be/_gksHGj3VeY',
+        description:
+          'Traditional guidance to address body odor concerns with sacred and practical care. Approach with cleanliness, faith, and consistency for personal comfort and confidence.'
+      },
+      {
+        no: 41,
+        title: 'నిద్ర రావడం లేదా?',
+        duration: '0:59',
+        youtubeId: 'Rz5wioLO-rQ',
+        youtubeUrl: 'https://youtu.be/Rz5wioLO-rQ',
+        description:
+          'Spiritual and traditional remedies for sleeplessness. Practice these methods to invite calm, restful sleep, and peaceful nights through faith and gentle discipline.'
+      },
+      {
+        no: 40,
+        title: 'కంటి కింద నలుపు పోవాలంటే',
+        duration: 'Short',
+        youtubeId: 'GVJmWOIuon4',
+        youtubeUrl: 'https://youtu.be/GVJmWOIuon4',
+        description:
+          'Remedial tips for reducing dark circles under the eyes. This guidance blends traditional wisdom with disciplined self-care for a fresher and healthier appearance.'
+      },
+      {
+        no: 42,
+        title: 'విష కీటకాల కు మందు',
+        duration: 'Short',
+        youtubeId: 'wPT7kSpBLz8',
+        youtubeUrl: 'https://youtu.be/wPT7kSpBLz8',
+        description:
+          'Traditional remedy guidance related to poisonous insects. Learn protective practices rooted in ancestral wisdom; always combine spiritual care with proper medical attention when needed.'
       }
     ]
   },
@@ -495,60 +573,85 @@ export const REMEDIES_DATA = [
     book: 'Children and Pregnancy Problems Remedy Guidance',
     items: [
       {
-        no: 45,
-        title: 'గర్భవతులు ఇలా చేయండి',
-        youtubeId: '0qKSVVTJc-c',
-        youtubeUrl: 'https://youtu.be/0qKSVVTJc-c',
+        no: 51,
+        title: 'Santhaana Venugopaala Vratham || సంతాన వేణుగోపాల వ్రతం',
+        duration: '17:40',
+        youtubeId: '7-IzTAs1KQs',
+        youtubeUrl: 'https://youtu.be/7-IzTAs1KQs',
         description:
-          'Sacred guidance for expectant mothers. These traditional practices support garbha shanti, emotional calm, and divine blessings for a peaceful pregnancy journey.'
-      },
-      {
-        no: 46,
-        title: 'Hayagreeva Sampadha Stotram – పిల్లల మేధా శక్తికి',
-        youtubeId: 'sSm0wx202Kc',
-        youtubeUrl: 'https://youtu.be/sSm0wx202Kc',
-        description:
-          'Hayagreeva Sampadha Stotram for children’s intellect and learning power. Recite with devotion to seek medha shakti, focus, and academic grace for young minds.'
-      },
-      {
-        no: 47,
-        title: 'పిల్లల మతిమరుపు పోవుటకు',
-        youtubeId: 'OPNv1v3YlAA',
-        youtubeUrl: 'https://youtu.be/OPNv1v3YlAA',
-        description:
-          'Remedial practices to reduce forgetfulness in children. Traditional guidance supports sharper memory, study confidence, and steady mental clarity with faith.'
-      },
-      {
-        no: 48,
-        title: 'Garbha Raksha, Sukha Prasava, Abortion Nivarana Slokalu',
-        youtubeId: 'Q-iu0gOKqss',
-        youtubeUrl: 'https://youtu.be/Q-iu0gOKqss',
-        description:
-          'Powerful slokas for garbha raksha, sukha prasava, and protection during pregnancy challenges. Chant with reverence and seek priest guidance for personalized sankalpam.'
-      },
-      {
-        no: 49,
-        title: 'పిల్లలు మీ మాట వినాలంటే',
-        youtubeId: 'EjONtHfz3iI',
-        youtubeUrl: 'https://youtu.be/EjONtHfz3iI',
-        description:
-          'Spiritual remedies to improve children’s listening and discipline with love. Practice patiently to invite harmony, respect, and positive behavior at home.'
+          'Santhaana Venugopaala Vratham guidance for progeny blessings. This sacred vrata supports santana prapti through devotion to Lord Venugopala and traditional observance.'
       },
       {
         no: 50,
         title: 'SANTHANAM KORAKU || సంతానం కొరకు',
+        duration: '11:10',
         youtubeId: '9pkaDaxnXTQ',
         youtubeUrl: 'https://youtu.be/9pkaDaxnXTQ',
         description:
           'Dedicated santanam remedies for couples seeking the blessing of children. Perform with faith, purity, and consistent sankalpam under divine grace.'
       },
       {
-        no: 51,
-        title: 'Santhaana Venugopaala Vratham || సంతాన వేణుగోపాల వ్రతం',
-        youtubeId: '7-IzTAs1KQs',
-        youtubeUrl: 'https://youtu.be/7-IzTAs1KQs',
+        no: 46,
+        title: 'హయగ్రీవ సంపదా స్తోత్రం || Hayagreeva Sampadhaa Stotram',
+        duration: '9:46',
+        youtubeId: 'BfWpCEDObaY',
+        youtubeUrl: 'https://youtu.be/BfWpCEDObaY',
         description:
-          'Santhaana Venugopaala Vratham guidance for progeny blessings. This sacred vrata supports santana prapti through devotion to Lord Venugopala and traditional observance.'
+          'Hayagreeva Sampadha Stotram for children’s intellect and learning power. Recite with devotion to seek medha shakti, focus, and academic grace for young minds.'
+      },
+      {
+        no: 48,
+        title: 'Garbha Raksha, Sukha Prasava, Abortion Nivarana Slokalu',
+        duration: '7:42',
+        youtubeId: 'Q-iu0gOKqss',
+        youtubeUrl: 'https://youtu.be/Q-iu0gOKqss',
+        description:
+          'Powerful slokas for garbha raksha, sukha prasava, and protection during pregnancy challenges. Chant with reverence and seek priest guidance for personalized sankalpam.'
+      },
+      {
+        no: 52,
+        title: 'Hayagreeva Sampadhaa Stotram (For Children\'s Intellect)',
+        duration: '5:17',
+        youtubeId: 'VvRgZt04qlo',
+        youtubeUrl: 'https://youtu.be/VvRgZt04qlo',
+        description:
+          'Hayagreeva Sampadha Stotram for children’s intellect, concentration, and educational blessings.'
+      },
+      {
+        no: 45,
+        title: 'గర్భవతులు ఇలా చేయండి || For pregnant ladies',
+        duration: '1:01',
+        youtubeId: '0qKSVVTJc-c',
+        youtubeUrl: 'https://youtu.be/0qKSVVTJc-c',
+        description:
+          'Sacred guidance for expectant mothers. These traditional practices support garbha shanti, emotional calm, and divine blessings for a peaceful pregnancy journey.'
+      },
+      {
+        no: 53,
+        title: 'నా గర్భిణీ తల్లుల కొరకు || For Pregnant Ladies',
+        duration: '1:01',
+        youtubeId: 'xhpBrp-bSws',
+        youtubeUrl: 'https://youtu.be/xhpBrp-bSws',
+        description:
+          'Devotional blessings and traditional guidance for pregnant mothers seeking peace, strength, and divine protection.'
+      },
+      {
+        no: 47,
+        title: 'పిల్లల మతిమరుపు పోవుటకు || Amnesia',
+        duration: '1:01',
+        youtubeId: 'OPNv1v3YlAA',
+        youtubeUrl: 'https://youtu.be/OPNv1v3YlAA',
+        description:
+          'Remedial practices to reduce forgetfulness in children. Traditional guidance supports sharper memory, study confidence, and steady mental clarity with faith.'
+      },
+      {
+        no: 49,
+        title: 'పిల్లలు మాట వినట్లేదు, అల్లరి తగ్గాలి',
+        duration: '1:01',
+        youtubeId: 'qwSaZzGdu4Y',
+        youtubeUrl: 'https://youtu.be/qwSaZzGdu4Y',
+        description:
+          'Spiritual remedies to improve children’s listening and discipline with love. Practice patiently to invite harmony, respect, and positive behavior at home.'
       }
     ]
   },

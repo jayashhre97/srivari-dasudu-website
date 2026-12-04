@@ -21,7 +21,7 @@ export default function HomeIntroduction({ onNavigate }) {
                 <div className="emblem-gold-ring ring-middle" />
                 <div className="emblem-image-holder">
                   <img
-                    src="/images/logo.jpg"
+                    src="/images/Srivari Dasudu Devotional Logo.png"
                     alt="Srivari Dasudu Consecrated Emblem"
                     className="emblem-photo"
                   />

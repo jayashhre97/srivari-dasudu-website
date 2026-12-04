@@ -9,6 +9,7 @@ import {
   getKamyamuAmount
 } from '../data/kamyamuPricing';
 import { bookHavanamSlot, getHavanamSlotInfo } from '../utils/havanamSlots';
+import { getKamyamuSamagri } from '../data/kamyamuSamagriData';
 
 const SAMAGRI_MODES = [
   {
@@ -112,6 +113,10 @@ export default function BookingModal({
   );
   const amountLabel = formatInr(amount);
   const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID || '';
+  const kamyamuSamagri = useMemo(
+    () => (isKamyamu ? getKamyamuSamagri(serviceName) : null),
+    [isKamyamu, serviceName]
+  );
 
   const activeSamagri = SAMAGRI_MODES.find((s) => s.id === formData.samagriMode) || SAMAGRI_MODES[0];
 
@@ -244,15 +249,29 @@ export default function BookingModal({
     }
   };
 
-  const handleShareSamagri = () => {
-    const listText = REQUIRED_SAMAGRI_ITEMS.map(
+  const buildSamagriListText = () => {
+    if (isKamyamu && kamyamuSamagri) {
+      const formatGroup = (heading, list) =>
+        [`*${heading}*`, ...list.map((i, idx) => `${idx + 1}. ${isEn ? `${i.nameEn} (${i.nameTe})` : i.nameTe} - ${i.qty}`)].join('\n');
+      return [
+        formatGroup(isEn ? '1. Main Pooja & Homa Items' : '1. ప్రధాన పూజా & హోమ సామగ్రి', kamyamuSamagri.main),
+        '',
+        formatGroup(isEn ? '2. Fresh Items (తాజా వస్తువులు)' : '2. తాజా వస్తువులు', kamyamuSamagri.fresh),
+        '',
+        formatGroup(isEn ? '3. Items to Arrange at Home (ఇంట్లో సమకూర్చేవి)' : '3. ఇంట్లో సమకూర్చేవి', kamyamuSamagri.home)
+      ].join('\n');
+    }
+    return REQUIRED_SAMAGRI_ITEMS.map(
       (i, idx) => `${idx + 1}. ${i.itemEn} - ${i.qty}`
     ).join('\n');
+  };
+
+  const handleShareSamagri = () => {
+    const listText = buildSamagriListText();
     const shareMessage = [
-      `*🚩 Sri Vari Dasudu - Required Pooja Samagri List*`,
+      `*🚩 Srivari Dasudu - Required Pooja Samagri List*`,
       `*Ceremony:* ${serviceName || 'Sacred Homam'}`,
       '',
-      '*Items to Arrange:*',
       listText,
       '',
       '*(Note: Acharyulu Garu will provide copper homa kundam, kalasam, and primary puja vessels)*',
@@ -761,15 +780,70 @@ export default function BookingModal({
                   : `${serviceName || 'పవిత్ర హోమం'} కొరకు కావలసిన సంప్రదాయ పూజా సామగ్రి. దయచేసి పూజా ప్రారంభానికి ముందే వీటిని సిద్ధం చేసుకోగలరు:`}
               </p>
 
-              <ul className="samagri-items-checklist">
-                {REQUIRED_SAMAGRI_ITEMS.map((item, idx) => (
-                  <li key={idx} className="samagri-item-row">
-                    <span className="samagri-item-bullet" aria-hidden="true">✦</span>
-                    <span className="samagri-item-name">{item.itemEn}</span>
-                    <span className="samagri-item-qty">{item.qty}</span>
-                  </li>
-                ))}
-              </ul>
+              {isKamyamu && kamyamuSamagri ? (
+                <div className="samagri-pdf-sections">
+                  <div className="samagri-pdf-group">
+                    <h5 style={{ margin: '8px 0', color: '#073B2A', fontSize: '0.95rem' }}>
+                      {isEn ? '1. Main Pooja & Homa Items' : '1. ప్రధాన పూజా & హోమ సామగ్రి'}
+                    </h5>
+                    <ul className="samagri-items-checklist">
+                      {kamyamuSamagri.main.map((item, idx) => (
+                        <li key={`m-${idx}`} className="samagri-item-row">
+                          <span className="samagri-item-bullet" aria-hidden="true">✦</span>
+                          <span className="samagri-item-name">
+                            {isEn ? `${item.nameEn} (${item.nameTe})` : item.nameTe}
+                          </span>
+                          <span className="samagri-item-qty">{item.qty}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="samagri-pdf-group">
+                    <h5 style={{ margin: '14px 0 8px', color: '#073B2A', fontSize: '0.95rem' }}>
+                      {isEn ? '2. Fresh Items (తాజా వస్తువులు)' : '2. తాజా వస్తువులు'}
+                    </h5>
+                    <ul className="samagri-items-checklist">
+                      {kamyamuSamagri.fresh.map((item, idx) => (
+                        <li key={`f-${idx}`} className="samagri-item-row">
+                          <span className="samagri-item-bullet" aria-hidden="true">✦</span>
+                          <span className="samagri-item-name">
+                            {isEn ? `${item.nameEn} (${item.nameTe})` : item.nameTe}
+                          </span>
+                          <span className="samagri-item-qty">{item.qty}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="samagri-pdf-group">
+                    <h5 style={{ margin: '14px 0 8px', color: '#073B2A', fontSize: '0.95rem' }}>
+                      {isEn ? '3. Items to Arrange at Home (ఇంట్లో సమకూర్చేవి)' : '3. ఇంట్లో సమకూర్చేవి'}
+                    </h5>
+                    <ul className="samagri-items-checklist">
+                      {kamyamuSamagri.home.map((item, idx) => (
+                        <li key={`h-${idx}`} className="samagri-item-row">
+                          <span className="samagri-item-bullet" aria-hidden="true">✦</span>
+                          <span className="samagri-item-name">
+                            {isEn ? `${item.nameEn} (${item.nameTe})` : item.nameTe}
+                          </span>
+                          <span className="samagri-item-qty">{item.qty}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ) : (
+                <ul className="samagri-items-checklist">
+                  {REQUIRED_SAMAGRI_ITEMS.map((item, idx) => (
+                    <li key={idx} className="samagri-item-row">
+                      <span className="samagri-item-bullet" aria-hidden="true">✦</span>
+                      <span className="samagri-item-name">{item.itemEn}</span>
+                      <span className="samagri-item-qty">{item.qty}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               <div className="samagri-popup-note">
                 <span aria-hidden="true">ℹ️</span>
@@ -787,9 +861,7 @@ export default function BookingModal({
                   type="button"
                   className="btn ghost samagri-copy-btn"
                   onClick={() => {
-                    const listText = REQUIRED_SAMAGRI_ITEMS.map(
-                      (i, idx) => `${idx + 1}. ${i.itemEn} - ${i.qty}`
-                    ).join('\n');
+                    const listText = buildSamagriListText();
                     navigator.clipboard?.writeText(listText);
                     setCopied('samagri');
                     setTimeout(() => setCopied(''), 2500);

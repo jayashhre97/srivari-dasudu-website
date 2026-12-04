@@ -137,14 +137,15 @@ export default function Header({ activeTab, onSelectTab, onOpenQuickBooking }) {
   }, []);
 
   const sevaSubItems = [
-    { id: 'muhurtham', titleKey: 'nav.muhurtham' },
+    { id: 'smarta-seva', titleKey: 'nav.smartaSeva' },
+    { id: 'kamyamu', titleKey: 'nav.kamyamu' },
     { id: 'pitru-seva', titleKey: 'nav.pitruSeva' },
     { id: 'smartam', titleKey: 'nav.smartam' },
-    { id: 'smarta-seva', titleKey: 'nav.smartaSeva' },
-    { id: 'kamyamu', titleKey: 'nav.kamyamu' }
+    { id: 'muhurtham', titleKey: 'nav.muhurtham' },
+    { id: 'kynkara', titleKey: 'nav.kynkara' }
   ];
 
-  const isSevaActive = ['muhurtham', 'pitru-seva', 'smartam', 'smarta-seva', 'kamyamu', 'kamayamu'].includes(activeTab);
+  const isSevaActive = ['muhurtham', 'pitru-seva', 'smartam', 'smarta-seva', 'kamyamu', 'kamayamu', 'kynkara'].includes(activeTab);
 
   const handleNavClick = (id) => {
     onSelectTab(id);
@@ -175,7 +176,7 @@ export default function Header({ activeTab, onSelectTab, onOpenQuickBooking }) {
           : 'పూజా సామగ్రి లేకుండా (భక్తుడే ఏర్పాటు చేస్తారు)';
 
     const msg =
-      `*🪔 Sri Vari Dasudu Adyatmika Kuteer - Quick Seva Booking*\n` +
+      `*🪔 Srivari Dasudu Adyatmika Kuteer - Quick Seva Booking*\n` +
       `-----------------------------------------\n` +
       `*Seva / సేవ:* ${qbFormData.seva}\n` +
       `*Devotee Name / పేరు:* ${qbFormData.name}\n` +
@@ -405,17 +406,17 @@ export default function Header({ activeTab, onSelectTab, onOpenQuickBooking }) {
           onKeyDown={(e) => e.key === 'Enter' && handleNavClick('home')}
         >
           <img
-            src="/images/logo.jpg"
+            src="/images/Srivari Dasudu Devotional Logo.png"
             alt={
               isEn
-                ? 'Sri Vari Dasudu Adyatmika Kuteer Logo'
-                : 'శ్రీ వారి దాసుడు ఆధ్యాత్మిక కుటీరం లోగో'
+                ? 'Srivari Dasudu Adyatmika Kuteer Logo'
+                : 'శ్రీవారి దాసుడు ఆధ్యాత్మిక కుటీరం లోగో'
             }
             className="brand-logo-img"
           />
           <div className="brand-text">
             <span className="brand-title">
-              {isEn ? 'Sri Vari Dasudu' : 'శ్రీ వారి దాసుడు'}
+              {isEn ? 'Srivari Dasudu' : 'శ్రీవారి దాసుడు'}
             </span>
             <span className="brand-subtitle">
               {isEn ? 'Adyatmika Kuteer' : 'ఆధ్యాత్మిక కుటీరం'}
@@ -509,6 +510,16 @@ export default function Header({ activeTab, onSelectTab, onOpenQuickBooking }) {
                 onClick={() => handleNavClick('goseva')}
               >
                 {t('nav.goseva')}
+              </button>
+            </li>
+
+            <li>
+              <button
+                type="button"
+                className={`nav-link ${activeTab === 'spiritual-activities' ? 'active' : ''}`}
+                onClick={() => handleNavClick('spiritual-activities')}
+              >
+                {t('nav.spiritualActivities')}
               </button>
             </li>
 

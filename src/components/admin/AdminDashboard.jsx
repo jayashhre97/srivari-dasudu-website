@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { signOut } from 'firebase/auth';
 import { auth } from '../../firebase/config';
 import AdminRecentActivities from './AdminRecentActivities';
+import AdminSpiritualActivities from './AdminSpiritualActivities';
 import AdminKamyamu from './AdminKamyamu';
 import AdminSmartam from './AdminSmartam';
 import AdminSmartaSeva from './AdminSmartaSeva';
@@ -12,6 +13,7 @@ import AdminContact from './AdminContact';
 
 const ADMIN_SECTIONS = [
   { id: 'recent-activities', label: 'Recent Activities', icon: '🏠' },
+  { id: 'spiritual-activities', label: 'Spiritual Activities', icon: '🕉️' },
   { id: 'kamyamu', label: 'Kamyamu Homams', icon: '🔥' },
   { id: 'smartam', label: 'Smartam Functions', icon: '📿' },
   { id: 'smarta-seva', label: 'Smarta Seva', icon: '🪔' },
@@ -37,6 +39,7 @@ export default function AdminDashboard({ user }) {
   const renderSection = () => {
     switch (activeSection) {
       case 'recent-activities': return <AdminRecentActivities />;
+      case 'spiritual-activities': return <AdminSpiritualActivities />;
       case 'kamyamu': return <AdminKamyamu />;
       case 'smartam': return <AdminSmartam />;
       case 'smarta-seva': return <AdminSmartaSeva />;

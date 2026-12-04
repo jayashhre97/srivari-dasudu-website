@@ -77,7 +77,7 @@ export default function Footer({ onNavigate, pageMode }) {
             <div>
               <div className="footer-brand-row">
                 <img
-                  src="/images/logo.jpg"
+                  src="/images/Srivari Dasudu Devotional Logo.png"
                   alt={
                     isEn
                       ? 'Sri Vari Dasudu Adyatmika Kuteer'
@@ -156,7 +156,7 @@ export default function Footer({ onNavigate, pageMode }) {
           <div>
             <div className="footer-brand-row">
               <img
-                src="/images/logo.jpg"
+                src="/images/Srivari Dasudu Devotional Logo.png"
                 alt={
                   isEn
                     ? 'Sri Vari Dasudu Adyatmika Kuteer'

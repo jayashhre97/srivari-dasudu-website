@@ -19,12 +19,36 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
   const { isEn } = useLanguage();
   const [slotsById, setSlotsById] = useState(readAllSlotInfo);
   const [copied, setCopied] = useState(false);
+  const [mapShared, setMapShared] = useState(false);
 
   const handleCopyAddress = () => {
     if (navigator?.clipboard?.writeText) {
       navigator.clipboard.writeText(VENUE_FULL_ADDRESS);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
+    }
+  };
+
+  const handleShareMap = async () => {
+    const shareText = `${VENUE_FULL_ADDRESS}\n${GOOGLE_MAPS_LOCATION_URL}`;
+    if (navigator?.share) {
+      try {
+        await navigator.share({
+          title: isEn
+            ? 'Bilva Patra Trust – Samuhika Havanam Venue'
+            : 'బిల్వ పత్ర ట్రస్ట్ – సామూహిక హవన వేదిక',
+          text: VENUE_FULL_ADDRESS,
+          url: GOOGLE_MAPS_LOCATION_URL
+        });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(shareText);
+      setMapShared(true);
+      setTimeout(() => setMapShared(false), 2500);
     }
   };
 
@@ -81,7 +105,7 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
             <h2 className="temple-sec-title">
               {isEn
                 ? 'Monthly Samuhika Havanalu & Homams'
-                : 'ప్రతి మాసం నిర్వహించబడే సామూహిక హవనాలు'}
+                : 'ప్రతి నెల నిర్వహించబడే సామూహిక హవనాలు'}
             </h2>
           </div>
         </div>
@@ -278,6 +302,22 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
                     : isEn
                       ? 'Copy Full Address'
                       : 'చిరునామా కాపీ చేయండి'}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={handleShareMap}
+                className={`btn secondary samuhika-copy-btn samuhika-share-btn ${mapShared ? 'is-copied' : ''}`}
+              >
+                <span>{mapShared ? '✓' : '🔗'}</span>
+                <span>
+                  {mapShared
+                    ? isEn
+                      ? 'Map Link Copied!'
+                      : 'మ్యాప్ లింక్ కాపీ అయింది!'
+                    : isEn
+                      ? 'Share Map Address'
+                      : 'మ్యాప్ చిరునామా షేర్ చేయండి'}
                 </span>
               </button>
             </div>
