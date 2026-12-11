@@ -1,7 +1,9 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { KAMYAMU_PAYMENT, buildUpiPayLink, formatInr } from '../data/kamyamuPricing';
+import { getServicePrice, syncServicePricesFromCloud } from '../utils/servicePricing';
 
-const WHATSAPP_BASE = 'https://wa.me/919876543210?text=';
+const WHATSAPP_BASE = 'https://wa.me/919014159790?text=';
 
 const CEREMONIES = [
   {
@@ -97,6 +99,25 @@ export default function MuhurthamPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [formStep, setFormStep] = useState('details'); // 'details' | 'payment'
+  const [paymentMethod, setPaymentMethod] = useState('upi');
+  const [paymentRef, setPaymentRef] = useState('');
+  const [paymentDoneChecked, setPaymentDoneChecked] = useState(false);
+  const [copiedKey, setCopiedKey] = useState('');
+  const [payingRazorpay, setPayingRazorpay] = useState(false);
+  const [razorpayError, setRazorpayError] = useState('');
+  const [, setPriceTick] = useState(0);
+
+  useEffect(() => {
+    syncServicePricesFromCloud();
+    const onPriceChange = () => setPriceTick((n) => n + 1);
+    window.addEventListener('srivari-prices-updated', onPriceChange);
+    return () => window.removeEventListener('srivari-prices-updated', onPriceChange);
+  }, []);
+
+  const selectedAmount = getServicePrice('muhurtham', form.ceremonyType || 'default', 500);
+  const selectedAmountLabel = formatInr(selectedAmount);
+  const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID || '';
 
   const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
@@ -177,17 +198,12 @@ export default function MuhurthamPage() {
     };
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSubmitError('');
-    if (!validate()) return;
-
+  const submitRequestAfterPayment = async (paymentNote) => {
     setIsSubmitting(true);
+    setSubmitError('');
     const payload = buildPayload();
 
     try {
-      // Integration-ready payload for future backend endpoint:
-      // await fetch('/api/muhurtham-request.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const lines = [
         'Namaskaram Acharyulu Garu,',
         'I would like to request an auspicious Muhurtham.',
@@ -201,7 +217,9 @@ export default function MuhurthamPage() {
         `Devotee Location: ${payload.location}`,
         payload.gotram ? `Gotram: ${payload.gotram}` : null,
         payload.nakshatram ? `Nakshatram: ${payload.nakshatram}` : null,
-        payload.specialSankalpam ? `Special Sankalpam: ${payload.specialSankalpam}` : null
+        payload.specialSankalpam ? `Special Sankalpam: ${payload.specialSankalpam}` : null,
+        `Fee Paid: ${selectedAmountLabel}`,
+        `Payment Details: ${paymentNote}`
       ].filter(Boolean);
 
       const url = `${WHATSAPP_BASE}${encodeURIComponent(lines.join('\n'))}`;
@@ -214,6 +232,7 @@ export default function MuhurthamPage() {
         );
       }
       setSubmitted(true);
+      setFormStep('details');
     } catch (err) {
       setSubmitError(
         err?.message ||
@@ -224,6 +243,88 @@ export default function MuhurthamPage() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setSubmitError('');
+    if (!validate()) return;
+    setRazorpayError('');
+    setPaymentDoneChecked(false);
+    setPaymentRef('');
+    setFormStep('payment');
+  };
+
+  const handleCopyPay = async (key, val) => {
+    try {
+      await navigator.clipboard.writeText(val);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(''), 1800);
+    } catch {
+      setCopiedKey('');
+    }
+  };
+
+  const handleMuhurthamUpi = () => {
+    const ceremony = CEREMONIES.find((c) => c.id === form.ceremonyType);
+    const link = buildUpiPayLink({
+      amount: selectedAmount,
+      note: `Muhurtham: ${ceremony ? ceremony.titleEn : 'Request'} - ${form.fullName}`
+    });
+    window.location.href = link;
+  };
+
+  const handleMuhurthamRazorpay = async () => {
+    setRazorpayError('');
+    if (!razorpayKey) {
+      setRazorpayError(
+        isEn
+          ? 'Razorpay key not configured. Please pay via UPI or Bank Transfer below.'
+          : 'Razorpay కీ సెట్ కాలేదు. దయచేసి UPI లేదా బ్యాంక్ బదిలీ ద్వారా చెల్లించండి.'
+      );
+      return;
+    }
+    setPayingRazorpay(true);
+    try {
+      if (!window.Razorpay) {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          s.onload = resolve;
+          s.onerror = reject;
+          document.body.appendChild(s);
+        });
+      }
+      const ceremony = CEREMONIES.find((c) => c.id === form.ceremonyType);
+      const rzp = new window.Razorpay({
+        key: razorpayKey,
+        amount: selectedAmount * 100,
+        currency: 'INR',
+        name: KAMYAMU_PAYMENT.merchantName,
+        description: `Muhurtham: ${ceremony ? ceremony.titleEn : 'Consultation'}`,
+        prefill: { name: form.fullName, contact: form.phone },
+        theme: { color: '#073B2A' },
+        handler: (resp) => {
+          const pid = resp?.razorpay_payment_id ? ` (${resp.razorpay_payment_id})` : '';
+          submitRequestAfterPayment(`Razorpay Paid ${selectedAmountLabel}${pid}`);
+        },
+        modal: { ondismiss: () => setPayingRazorpay(false) }
+      });
+      rzp.open();
+    } catch {
+      setRazorpayError(isEn ? 'Unable to load Razorpay. Use UPI or Bank Transfer.' : 'Razorpay లోడ్ కాలేదు. UPI ఉపయోగించండి.');
+    } finally {
+      setPayingRazorpay(false);
+    }
+  };
+
+  const handleConfirmManualPayment = () => {
+    const refPart = paymentRef.trim() ? ` | Ref: ${paymentRef.trim()}` : '';
+    const note =
+      paymentMethod === 'upi'
+        ? `UPI ${selectedAmountLabel} (Completed${refPart})`
+        : `Bank Transfer ${selectedAmountLabel} (Completed${refPart})`;
+    submitRequestAfterPayment(note);
   };
 
   return (
@@ -268,7 +369,10 @@ export default function MuhurthamPage() {
         </div>
 
         <div className="muh-services-grid">
-          {CEREMONIES.map((item) => (
+          {CEREMONIES.map((item) => {
+            const itemPrice = getServicePrice('muhurtham', item.id, 500);
+            const priceLabel = formatInr(itemPrice);
+            return (
             <article
               key={item.id}
               className={`muh-service-card ${form.ceremonyType === item.id ? 'is-selected' : ''}`}
@@ -284,16 +388,23 @@ export default function MuhurthamPage() {
               <div className="muh-service-body">
                 <h3 className="muh-service-title">{ceremonyLabel(item)}</h3>
                 <p className="muh-service-desc">{ceremonyDesc(item)}</p>
+                <div className="service-price-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, padding: '6px 10px', background: '#FFF8E9', border: '1px solid #DCCB9B', borderRadius: 8 }}>
+                  <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#4F6354' }}>
+                    {isEn ? 'Muhurtham Fee' : 'ముహూర్త రుసుము'}
+                  </span>
+                  <strong style={{ fontSize: '1.05rem', color: '#073B2A' }}>{priceLabel}</strong>
+                </div>
                 <button
                   type="button"
                   className="btn primary muh-service-btn"
                   onClick={() => selectCeremony(item.id)}
                 >
-                  {isEn ? 'Select & Request' : 'ఎంచుకుని అభ్యర్థించండి'} →
+                  {isEn ? `Select & Request (${priceLabel})` : `ఎంచుకుని అభ్యర్థించండి (${priceLabel})`}
                 </button>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -355,6 +466,153 @@ export default function MuhurthamPage() {
               >
                 {isEn ? 'Submit Another Request' : 'మరో అభ్యర్థన పంపండి'}
               </button>
+            </div>
+          ) : formStep === 'payment' ? (
+            <div className="muh-form" style={{ padding: 24 }}>
+              <div className="booking-order-card" style={{ marginBottom: 18 }}>
+                <div className="booking-order-row">
+                  <span>{isEn ? 'Ceremony' : 'కార్యక్రమం'}</span>
+                  <strong>{CEREMONIES.find((c) => c.id === form.ceremonyType)?.titleEn || form.ceremonyType}</strong>
+                </div>
+                <div className="booking-order-row">
+                  <span>{isEn ? 'Devotee Name' : 'భక్తుని పేరు'}</span>
+                  <strong>{form.fullName}</strong>
+                </div>
+                <div className="booking-order-row booking-order-total">
+                  <span>{isEn ? 'Muhurtham Consultation Fee' : 'ముహూర్త రుసుము'}</span>
+                  <strong>{selectedAmountLabel}</strong>
+                </div>
+              </div>
+
+              <div className="booking-pay-methods" role="tablist">
+                {[
+                  { id: 'upi', label: 'UPI' },
+                  { id: 'card', label: isEn ? 'Card / Netbanking' : 'కార్డు / నెట్‌బ్యాంకింగ్' },
+                  { id: 'bank', label: isEn ? 'Bank Transfer' : 'బ్యాంక్ బదిలీ' }
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={paymentMethod === m.id}
+                    className={`booking-pay-chip ${paymentMethod === m.id ? 'is-active' : ''}`}
+                    onClick={() => setPaymentMethod(m.id)}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+
+              {paymentMethod === 'upi' && (
+                <div className="booking-pay-panel">
+                  <p className="booking-pay-lead">
+                    {isEn ? 'Pay instantly using any UPI app (GPay, PhonePe, Paytm, BHIM).' : 'GPay, PhonePe, Paytm, BHIM వంటి UPI యాప్‌తో చెల్లించండి.'}
+                  </p>
+                  <div className="booking-upi-box">
+                    <div>
+                      <span className="detail-title">UPI ID</span>
+                      <div className="detail-value">{KAMYAMU_PAYMENT.upiId}</div>
+                    </div>
+                    <button type="button" className="contact-copy-btn" onClick={() => handleCopyPay('upi', KAMYAMU_PAYMENT.upiId)}>
+                      {copiedKey === 'upi' ? (isEn ? 'Copied' : 'కాపీ అయింది') : (isEn ? 'Copy' : 'కాపీ')}
+                    </button>
+                  </div>
+                  <div className="booking-amount-hero">{selectedAmountLabel}</div>
+                  <button type="button" className="btn primary btn-full" onClick={handleMuhurthamUpi}>
+                    {isEn ? 'Pay with UPI App' : 'UPI యాప్‌తో చెల్లించండి'}
+                  </button>
+                </div>
+              )}
+
+              {paymentMethod === 'card' && (
+                <div className="booking-pay-panel">
+                  <p className="booking-pay-lead">
+                    {isEn ? 'Pay securely with debit/credit card or netbanking via Razorpay.' : 'Razorpay ద్వారా కార్డు లేదా నెట్‌బ్యాంకింగ్‌తో చెల్లించండి.'}
+                  </p>
+                  <div className="booking-amount-hero">{selectedAmountLabel}</div>
+                  <button type="button" className="btn primary btn-full" disabled={payingRazorpay} onClick={handleMuhurthamRazorpay}>
+                    {payingRazorpay ? (isEn ? 'Loading...' : 'లోడ్ అవుతోంది...') : (isEn ? `Pay ${selectedAmountLabel} with Razorpay` : `Razorpayతో ${selectedAmountLabel} చెల్లించండి`)}
+                  </button>
+                  {razorpayError && <p className="booking-pay-warn">{razorpayError}</p>}
+                </div>
+              )}
+
+              {paymentMethod === 'bank' && (
+                <div className="booking-pay-panel">
+                  <div className="booking-bank-list">
+                    {[
+                      { k: 'name', label: isEn ? 'Account Name' : 'ఖాతా పేరు', v: KAMYAMU_PAYMENT.bank.accountName },
+                      { k: 'bank', label: isEn ? 'Bank Name' : 'బ్యాంక్ పేరు', v: KAMYAMU_PAYMENT.bank.bankName },
+                      { k: 'ac', label: isEn ? 'Account No.' : 'ఖాతా నంబర్', v: KAMYAMU_PAYMENT.bank.accountNumber },
+                      { k: 'ifsc', label: 'IFSC', v: KAMYAMU_PAYMENT.bank.ifsc }
+                    ].map((row) => (
+                      <div className="booking-upi-box" key={row.k}>
+                        <div>
+                          <span className="detail-title">{row.label}</span>
+                          <div className="detail-value">{row.v}</div>
+                        </div>
+                        <button type="button" className="contact-copy-btn" onClick={() => handleCopyPay(row.k, row.v)}>
+                          {copiedKey === row.k ? (isEn ? 'Copied' : 'కాపీ') : (isEn ? 'Copy' : 'కాపీ')}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="booking-amount-hero">{selectedAmountLabel}</div>
+                </div>
+              )}
+
+              {paymentMethod !== 'card' && (
+                <div style={{ marginTop: 14, padding: 14, background: '#FFFDF8', border: '1px solid #DCCB9B', borderRadius: 10 }}>
+                  <label style={{ display: 'block', marginBottom: 10, fontSize: '0.9rem', fontWeight: 600, color: '#073B2A' }}>
+                    {isEn ? 'Transaction ID / UTR (Optional)' : 'లావాదేవీ ID / UTR (ఐచ్ఛికం)'}
+                    <input
+                      type="text"
+                      className="muh-input"
+                      value={paymentRef}
+                      onChange={(e) => setPaymentRef(e.target.value)}
+                      placeholder={isEn ? 'Enter UPI / Bank reference number' : 'UPI / బ్యాంక్ రిఫరెన్స్ నంబర్'}
+                      style={{ marginTop: 6 }}
+                    />
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.92rem', fontWeight: 600, color: '#073B2A' }}>
+                    <input
+                      type="checkbox"
+                      checked={paymentDoneChecked}
+                      onChange={(e) => setPaymentDoneChecked(e.target.checked)}
+                      style={{ width: 16, height: 16 }}
+                    />
+                    <span>
+                      {isEn
+                        ? `I have completed the ${selectedAmountLabel} payment`
+                        : `నేను ${selectedAmountLabel} చెల్లింపు పూర్తి చేశాను`}
+                    </span>
+                  </label>
+                </div>
+              )}
+
+              {submitError && (
+                <div className="muh-error-banner" role="alert" style={{ marginTop: 12 }}>
+                  {submitError}
+                </div>
+              )}
+
+              <div className="booking-pay-actions" style={{ marginTop: 16 }}>
+                <button type="button" className="btn ghost" onClick={() => setFormStep('details')}>
+                  {isEn ? 'Back to Details' : 'వివరాలకు తిరిగి వెళ్లండి'}
+                </button>
+                {paymentMethod !== 'card' && (
+                  <button
+                    type="button"
+                    className="btn primary"
+                    disabled={!paymentDoneChecked || isSubmitting}
+                    onClick={handleConfirmManualPayment}
+                  >
+                    {isSubmitting
+                      ? isEn ? 'Submitting...' : 'సమర్పిస్తున్నాం...'
+                      : isEn ? 'I Have Paid – Submit Request ✓' : 'చెల్లించాను – అభ్యర్థన పంపండి ✓'}
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <form className="muh-form" onSubmit={handleSubmit} noValidate>
@@ -604,23 +862,26 @@ export default function MuhurthamPage() {
                 </div>
               )}
 
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', marginBottom: 14, background: '#FFF8E9', border: '1px solid #DCCB9B', borderRadius: 10 }}>
+                <span style={{ fontWeight: 600, color: '#4F6354' }}>
+                  {isEn ? 'Muhurtham Consultation Fee' : 'ముహూర్త రుసుము'}
+                </span>
+                <strong style={{ fontSize: '1.15rem', color: '#073B2A' }}>{selectedAmountLabel}</strong>
+              </div>
+
               <button
                 type="submit"
                 className="btn primary btn-full muh-submit-btn"
                 disabled={isSubmitting}
               >
-                {isSubmitting
-                  ? isEn
-                    ? 'Submitting...'
-                    : 'సమర్పిస్తున్నాం...'
-                  : isEn
-                    ? 'Submit Muhurtham Request via WhatsApp →'
-                    : 'WhatsApp ద్వారా ముహూర్త అభ్యర్థన పంపండి →'}
+                {isEn
+                  ? `Proceed to Payment (${selectedAmountLabel})`
+                  : `చెల్లింపుకు వెళ్లండి (${selectedAmountLabel})`}
               </button>
               <p className="muh-form-footnote">
                 {isEn
-                  ? 'Your request opens on WhatsApp for priest confirmation. Backend API endpoint can be connected later at /api/muhurtham-request.'
-                  : 'మీ అభ్యర్థన ఆచార్యుల నిర్ధారణ కోసం WhatsAppలో తెరవబడుతుంది. తర్వాత /api/muhurtham-request బ్యాకెండ్‌కు కనెక్ట్ చేయవచ్చు.'}
+                  ? 'After payment is completed, your Muhurtham request opens on WhatsApp for priest confirmation.'
+                  : 'చెల్లింపు పూర్తయిన తర్వాత మీ ముహూర్త అభ్యర్థన ఆచార్యుల నిర్ధారణ కోసం WhatsAppలో తెరవబడుతుంది.'}
               </p>
             </form>
           )}

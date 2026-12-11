@@ -53,6 +53,7 @@ export default function App() {
     isOpen: false,
     serviceName: '',
     pricingType: null,
+    fixedAmount: 0,
     havanamId: null,
     onBooked: null,
   });
@@ -121,6 +122,7 @@ export default function App() {
         isOpen: true,
         serviceName: serviceNameOrOptions.serviceName || '',
         pricingType: serviceNameOrOptions.pricingType || null,
+        fixedAmount: Number(serviceNameOrOptions.amount || 0),
         havanamId: serviceNameOrOptions.havanamId || null,
         onBooked: serviceNameOrOptions.onBooked || null,
       });
@@ -130,6 +132,7 @@ export default function App() {
       isOpen: true,
       serviceName: serviceNameOrOptions || '',
       pricingType: null,
+      fixedAmount: 0,
       havanamId: null,
       onBooked: null,
     });
@@ -140,6 +143,7 @@ export default function App() {
       isOpen: false,
       serviceName: '',
       pricingType: null,
+      fixedAmount: 0,
       havanamId: null,
       onBooked: null,
     });
@@ -233,12 +237,27 @@ export default function App() {
       {/* 8. Footer */}
       {!isAdmin && <Footer onNavigate={navigateTo} pageMode={currentPage} />}
 
+      {/* Floating WhatsApp Button (All Public Pages) */}
+      {!isAdmin && (
+        <a
+          href="https://wa.me/919014159790?text=Namaskaram%20Acharyulu%20Garu%2C%20I%20would%20like%20to%20enquire%20about%20sevas."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="floating-whatsapp-btn"
+          aria-label="Chat on WhatsApp"
+          title="WhatsApp: +91 90141 59790"
+        >
+          <img src="/images/whatsapp-icon.png" alt="WhatsApp" />
+        </a>
+      )}
+
       {/* Booking Modal Dialog */}
       {!isAdmin && (
         <BookingModal
           isOpen={modalState.isOpen}
           serviceName={modalState.serviceName}
           pricingType={modalState.pricingType}
+          fixedAmount={modalState.fixedAmount}
           havanamId={modalState.havanamId}
           onBooked={modalState.onBooked}
           onClose={handleCloseBooking}

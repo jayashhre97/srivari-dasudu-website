@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 
-const PHONE_DISPLAY = '+91 98765 43210';
-const PHONE_DIGITS = '919876543210';
+const PHONE_DISPLAY = '+91 90141 59790';
+const PHONE_DIGITS = '919014159790';
 const EMAIL = 'seva@srivaridasudu.org';
 const WHATSAPP_BASE = `https://wa.me/${PHONE_DIGITS}?text=`;
 
@@ -341,7 +341,7 @@ export default function ContactView({ onBook }) {
                       type="tel"
                       inputMode="numeric"
                       autoComplete="tel"
-                      placeholder="9876543210"
+                      placeholder="9014159790"
                       className={`contact-input ${errors.phone ? 'has-error' : ''}`}
                       value={form.phone}
                       onChange={handleChange}

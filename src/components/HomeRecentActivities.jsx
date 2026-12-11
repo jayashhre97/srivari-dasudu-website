@@ -125,7 +125,7 @@ export default function HomeRecentActivities({ onNavigate, onBook }) {
                       className="btn primary recent-act-detail-btn-full"
                       onClick={() => onNavigate(act.targetPage)}
                     >
-                      <span>{isEn ? 'View Details' : 'పూర్తి వివరాలు'} &rarr;</span>
+                      <span>{isEn ? 'View Details' : 'పూర్తి వివరాలు'}</span>
                     </button>
                   </div>
                 </div>

@@ -86,7 +86,7 @@ export const SMARTAM_FUNCTIONS = [
     durationTe: '2.5 – 3 గంటలు',
     location: 'At Devotee Residence or Temple Mandapam (Vizag)',
     locationTe: 'భక్తుల ఇల్లు లేదా దేవాలయ మండపం (విశాఖ)',
-    image: '/images/cards/event-03-satyanarayana.jpg',
+    image: '/images/cards/satyanarayanaswami_vratham.jpg',
     fit: 'cover',
     significance: 'Ensures unity among family members, child welfare, success in business, and relief from unforeseen troubles.',
     significanceTe: 'కుటుంబ ఐక్యత, సంతాన శ్రేయస్సు, వ్యాపార విజయం మరియు అనూహ్య కష్టాల నివారణ.',

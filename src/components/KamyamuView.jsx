@@ -87,10 +87,18 @@ export default function KamyamuView({ onNavigate, onBook }) {
                   className="ritual-photo"
                   role="img"
                   aria-label={isEn ? item.name : item.teluguName}
-                  style={{ backgroundImage: `url(${item.image})` }}
+                  style={{
+                    backgroundImage: `url(${item.image})`,
+                    ...(item.fit === 'contain'
+                      ? {
+                          backgroundSize: 'contain',
+                          backgroundRepeat: 'no-repeat',
+                          backgroundPosition: 'center',
+                          backgroundColor: '#FFF8E9'
+                        }
+                      : {})
+                  }}
                 />
-                <span className="ritual-date-pill">{t('kamyamu.homaNo', { no: item.no })}</span>
-                <span className="ritual-cat-badge">{categoryLabel(item.category)}</span>
               </div>
 
               <div className="ritual-body">

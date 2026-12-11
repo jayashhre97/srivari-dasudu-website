@@ -1,21 +1,37 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function Hero({ onNavigate }) {
   const { t, isEn } = useLanguage();
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 768px)').matches : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 768px)');
+    const onChange = (e) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const videoSrc = isMobile
+    ? '/videos/mobile_homebanner.mp4'
+    : '/videos/Srivari_dasudu_hero%20banner%20.mp4';
 
   return (
     <section className="hero" aria-label="Sri Vari Dasudu Sacred Hero Banner">
       {/* 1. Devotional Background Video with Temple Green Overlays */}
       <div className="hero-video-wrapper" aria-hidden="true">
         <video
+          key={videoSrc}
           className="hero-video"
           autoPlay
           loop
           muted
           playsInline
         >
-          <source src="/videos/home_hero.mp4" type="video/mp4" />
+          <source src={videoSrc} type="video/mp4" />
         </video>
         <div className="hero-video-overlay" />
       </div>
@@ -137,7 +153,6 @@ export default function Hero({ onNavigate }) {
             onClick={() => onNavigate('remedies')}
           >
             <span>{t('hero.remedies')}</span>
-            <span className="btn-arrow">&rarr;</span>
           </button>
           <button
             type="button"
@@ -145,7 +160,6 @@ export default function Hero({ onNavigate }) {
             onClick={() => onNavigate('kamyamu')}
           >
             <span>{t('hero.homams')}</span>
-            <span className="btn-arrow">&rarr;</span>
           </button>
         </div>
       </div>

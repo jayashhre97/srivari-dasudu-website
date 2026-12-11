@@ -45,7 +45,6 @@ export default function HomeDailyEvents({ onNavigate }) {
 
           <button className="view-all-gold-btn" onClick={() => onNavigate('daily')}>
             <span>{t('home.daily.viewAll')}</span>
-            <span className="arrow-sym">&rarr;</span>
           </button>
         </div>
 

@@ -2,10 +2,22 @@ import React, { useState, useEffect } from 'react';
 import LotusDivider from '../LotusDivider';
 import { GO_PRODUCTS } from '../../data/gosevaData';
 import GoCartModal from './GoCartModal';
+import { getGosevaProducts } from '../../utils/adminDataService';
 
 const CART_STORAGE_KEY = 'srivari_gouseva_cart_v1';
+const PRODUCTS_STORAGE_KEY = 'srivari_goseva_products';
 
 export default function GoProductsSection({ isEn }) {
+  const readLocalProducts = () => {
+    try {
+      const saved = localStorage.getItem(PRODUCTS_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : GO_PRODUCTS;
+    } catch (e) {
+      return GO_PRODUCTS;
+    }
+  };
+
+  const [productsList, setProductsList] = useState(readLocalProducts);
   const [cart, setCart] = useState(() => {
     try {
       const saved = localStorage.getItem(CART_STORAGE_KEY);
@@ -14,6 +26,26 @@ export default function GoProductsSection({ isEn }) {
       return [];
     }
   });
+
+  useEffect(() => {
+    const syncProducts = () => setProductsList(readLocalProducts());
+    window.addEventListener('goseva-products-updated', syncProducts);
+    window.addEventListener('storage', syncProducts);
+
+    getGosevaProducts()
+      .then((data) => {
+        if (data && data.length > 0) {
+          setProductsList(data);
+          localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(data));
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      window.removeEventListener('goseva-products-updated', syncProducts);
+      window.removeEventListener('storage', syncProducts);
+    };
+  }, []);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [addedToast, setAddedToast] = useState(null);
@@ -128,30 +160,40 @@ export default function GoProductsSection({ isEn }) {
                   ? `${totalCount} ${totalCount === 1 ? (isEn ? 'item' : 'వస్తువు') : (isEn ? 'items' : 'వస్తువులు')} · ₹${totalAmount}`
                   : (isEn ? '0 items' : '0 వస్తువులు')}
               </span>
-              <span className="cart-trigger-arrow" aria-hidden="true">→</span>
             </button>
           </div>
         </div>
 
         {/* Product Cards Grid */}
         <div className="goseva-products-grid">
-          {GO_PRODUCTS.map((product) => {
+          {productsList.map((product) => {
             const cartItem = cart.find((item) => item.product.id === product.id);
             const inCart = Boolean(cartItem);
+            const isOutOfStock = product.inStock === false;
 
             return (
-              <article key={product.id} className={`temple-card goseva-product-card ${inCart ? 'is-in-cart' : ''}`}>
+              <article key={product.id} className={`temple-card goseva-product-card ${inCart ? 'is-in-cart' : ''} ${isOutOfStock ? 'is-out-of-stock' : ''}`}>
                 <div className="goseva-product-media">
                   <img
                     src={product.image}
                     alt={isEn ? product.nameEn : product.nameTe}
                     loading="lazy"
+                    style={isOutOfStock ? { opacity: 0.65, filter: 'grayscale(35%)' } : undefined}
                   />
                   <span className="goseva-product-tag">{product.category}</span>
-                  {inCart && (
-                    <span className="goseva-product-in-cart-pill" aria-label="Added to cart">
-                      ✓ {cartItem.quantity} in cart
+                  {isOutOfStock ? (
+                    <span
+                      className="goseva-product-in-cart-pill"
+                      style={{ background: '#c62828', color: '#fff' }}
+                    >
+                      {isEn ? 'Out of Stock' : 'స్టాక్ లేదు'}
                     </span>
+                  ) : (
+                    inCart && (
+                      <span className="goseva-product-in-cart-pill" aria-label="Added to cart">
+                        ✓ {cartItem.quantity} in cart
+                      </span>
+                    )
                   )}
                 </div>
 
@@ -168,13 +210,27 @@ export default function GoProductsSection({ isEn }) {
                       <strong>₹{product.price}</strong>
                       <span className="goseva-product-unit">/ {isEn ? product.unit : product.unitPlaceholder}</span>
                     </div>
-                    <span className="goseva-free-delivery-badge">
-                      {isEn ? 'Free Delivery' : 'ఉచిత డెలివరీ'}
+                    <span
+                      className="goseva-free-delivery-badge"
+                      style={isOutOfStock ? { background: '#ffebee', color: '#c62828' } : undefined}
+                    >
+                      {isOutOfStock
+                        ? isEn ? 'Out of Stock' : 'స్టాక్ లేదు'
+                        : isEn ? 'Free Delivery' : 'ఉచిత డెలివరీ'}
                     </span>
                   </div>
 
                   <div className="goseva-product-footer-actions">
-                    {inCart ? (
+                    {isOutOfStock ? (
+                      <button
+                        type="button"
+                        className="btn ghost"
+                        disabled
+                        style={{ gridColumn: '1 / -1', opacity: 0.65, cursor: 'not-allowed' }}
+                      >
+                        {isEn ? 'Currently Out of Stock' : 'ప్రస్తుతం స్టాక్ అందుబాటులో లేదు'}
+                      </button>
+                    ) : inCart ? (
                       <div className="goseva-card-qty-wrapper">
                         <button
                           type="button"
@@ -207,13 +263,15 @@ export default function GoProductsSection({ isEn }) {
                       </button>
                     )}
 
-                    <button
-                      type="button"
-                      className="btn primary goseva-buy-now-btn"
-                      onClick={() => buyNow(product)}
-                    >
-                      {isEn ? 'Buy Now' : 'కొనుగోలు చేయండి'}
-                    </button>
+                    {!isOutOfStock && (
+                      <button
+                        type="button"
+                        className="btn primary goseva-buy-now-btn"
+                        onClick={() => buyNow(product)}
+                      >
+                        {isEn ? 'Buy Now' : 'కొనుగోలు చేయండి'}
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>
@@ -234,7 +292,6 @@ export default function GoProductsSection({ isEn }) {
           <span className="floating-cart-badge">{totalCount}</span>
           <span className="floating-cart-divider" aria-hidden="true">•</span>
           <span className="floating-cart-total">₹{totalAmount}</span>
-          <span className="floating-cart-chevron" aria-hidden="true">→</span>
         </button>
       )}
 
@@ -250,7 +307,7 @@ export default function GoProductsSection({ isEn }) {
             className="toast-view-cart-link"
             onClick={() => setIsCartOpen(true)}
           >
-            {isEn ? 'View Cart →' : 'కార్ట్ చూడండి →'}
+            {isEn ? 'View Cart' : 'కార్ట్ చూడండి'}
           </button>
         </aside>
       )}

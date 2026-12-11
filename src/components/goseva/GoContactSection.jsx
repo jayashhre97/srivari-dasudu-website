@@ -49,7 +49,7 @@ export default function GoContactSection({ isEn, onNavigate, onBook }) {
                 className="btn primary"
                 onClick={() => (onBook ? onBook('Gouseva & Gomatha Sankalpam') : onNavigate('contact'))}
               >
-                {isEn ? 'Consult & Book Go Seva →' : 'గోసేవ సంప్రదింపు / బుకింగ్ →'}
+                {isEn ? 'Consult & Book Go Seva' : 'గోసేవ సంప్రదింపు / బుకింగ్'}
               </button>
               <a
                 href={quickWaUrl}
@@ -57,7 +57,7 @@ export default function GoContactSection({ isEn, onNavigate, onBook }) {
                 rel="noopener noreferrer"
                 className="btn ghost remedies-wa-btn"
               >
-                {isEn ? 'WhatsApp Enquiry →' : 'వాట్సాప్ విచారణ →'}
+                {isEn ? 'WhatsApp Enquiry' : 'వాట్సాప్ విచారణ'}
               </a>
             </div>
           </div>

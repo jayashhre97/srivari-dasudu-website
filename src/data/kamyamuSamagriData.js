@@ -1,5 +1,8 @@
 // Authentic Pooja Samagri checklists extracted from the official Telugu Pooja Samagri PDF
 // Scoped specifically for Kamyamu Homams & Sevas on the Kamyamu page
+import { getKamyamuSamagriFromCloud, saveKamyamuSamagriToCloud } from '../utils/adminDataService';
+
+export const KAMYAMU_SAMAGRI_STORAGE_KEY = 'srivari_kamyamu_samagri';
 
 const COMMON_HOME_ITEMS = [
   { nameTe: 'దీపపుకుందులు', nameEn: 'Deepam Stands', qty: '2' },
@@ -301,8 +304,8 @@ const GENERAL_HOMAM_SAMAGRI = {
   home: COMMON_HOME_ITEMS
 };
 
-export function getKamyamuSamagri(serviceName = '') {
-  const s = serviceName.toLowerCase();
+export function getDefaultKamyamuSamagri(serviceName = '') {
+  const s = String(serviceName || '').toLowerCase();
 
   if (s.includes('chandi') || s.includes('చండీ')) {
     return CHANDI_HOMAM_SAMAGRI;
@@ -327,5 +330,95 @@ export function getKamyamuSamagri(serviceName = '') {
   }
 
   return GENERAL_HOMAM_SAMAGRI;
+}
+
+export function getStoredKamyamuSamagriMap() {
+  try {
+    const raw = localStorage.getItem(KAMYAMU_SAMAGRI_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function getKamyamuSamagriForAdmin(homam) {
+  const map = getStoredKamyamuSamagriMap();
+  const idKey = homam?.id;
+  if (idKey && map[idKey]) {
+    return map[idKey];
+  }
+  return getDefaultKamyamuSamagri(homam?.name || homam?.teluguName || '');
+}
+
+export async function saveKamyamuSamagriForHomam(homam, samagriData) {
+  if (!homam?.id) return null;
+  const map = getStoredKamyamuSamagriMap();
+  const entry = {
+    ...samagriData,
+    homamName: homam.name || '',
+    homamNameTe: homam.teluguName || '',
+    main: Array.isArray(samagriData.main) ? samagriData.main : [],
+    fresh: Array.isArray(samagriData.fresh) ? samagriData.fresh : [],
+    home: Array.isArray(samagriData.home) ? samagriData.home : []
+  };
+  map[homam.id] = entry;
+  localStorage.setItem(KAMYAMU_SAMAGRI_STORAGE_KEY, JSON.stringify(map));
+  window.dispatchEvent(new Event('srivari-samagri-updated'));
+  try {
+    await saveKamyamuSamagriToCloud(map);
+  } catch {
+    // Saved locally even if Firebase is not configured
+  }
+  return entry;
+}
+
+export async function resetKamyamuSamagriForHomam(homam) {
+  if (!homam?.id) return null;
+  const map = getStoredKamyamuSamagriMap();
+  delete map[homam.id];
+  localStorage.setItem(KAMYAMU_SAMAGRI_STORAGE_KEY, JSON.stringify(map));
+  window.dispatchEvent(new Event('srivari-samagri-updated'));
+  try {
+    await saveKamyamuSamagriToCloud(map);
+  } catch {
+    // Ignore cloud error
+  }
+  return getDefaultKamyamuSamagri(homam?.name || homam?.teluguName || '');
+}
+
+export async function syncKamyamuSamagriFromCloud() {
+  try {
+    const cloud = await getKamyamuSamagriFromCloud();
+    if (cloud && typeof cloud === 'object') {
+      const merged = { ...getStoredKamyamuSamagriMap(), ...cloud };
+      localStorage.setItem(KAMYAMU_SAMAGRI_STORAGE_KEY, JSON.stringify(merged));
+      window.dispatchEvent(new Event('srivari-samagri-updated'));
+      return merged;
+    }
+  } catch {
+    // Ignore cloud error
+  }
+  return getStoredKamyamuSamagriMap();
+}
+
+export function getKamyamuSamagri(serviceName = '') {
+  const s = String(serviceName || '').toLowerCase();
+  const map = getStoredKamyamuSamagriMap();
+
+  for (const [idKey, val] of Object.entries(map)) {
+    if (!val) continue;
+    const idNorm = idKey.toLowerCase().replace(/-/g, ' ');
+    const enNorm = String(val.homamName || '').replace(/\s*\([^)]*\)/g, '').trim().toLowerCase();
+    const teNorm = String(val.homamNameTe || '').trim().toLowerCase();
+    if (
+      (idNorm && s.includes(idNorm)) ||
+      (enNorm && s.includes(enNorm)) ||
+      (teNorm && s.includes(teNorm))
+    ) {
+      return val;
+    }
+  }
+
+  return getDefaultKamyamuSamagri(serviceName);
 }
 

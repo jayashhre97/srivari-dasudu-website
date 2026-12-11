@@ -188,7 +188,7 @@ export default function Header({ activeTab, onSelectTab, onOpenQuickBooking }) {
       `-----------------------------------------\n` +
       `_Namaste Acharyulu Garu, please confirm the auspicious timings and arrangements._`;
 
-    const url = `https://wa.me/919876543210?text=${encodeURIComponent(msg)}`;
+    const url = `https://wa.me/919014159790?text=${encodeURIComponent(msg)}`;
     setQbWhatsappUrl(url);
     setQbSubmitted(true);
     window.open(url, '_blank');
@@ -303,7 +303,7 @@ export default function Header({ activeTab, onSelectTab, onOpenQuickBooking }) {
               <input
                 type="tel"
                 className="qb-input"
-                placeholder="+91 98765 43210"
+                placeholder="+91 90141 59790"
                 required
                 value={qbFormData.phone}
                 onChange={(e) => setQbFormData({ ...qbFormData, phone: e.target.value })}
@@ -382,13 +382,12 @@ export default function Header({ activeTab, onSelectTab, onOpenQuickBooking }) {
           <div className="qb-form-submit-row">
             <button type="submit" className="qb-submit-btn">
               <span>🪔 {isEn ? 'Confirm & Book Seva (WhatsApp)' : 'సేవను నిర్ధారించి బుక్ చేయండి'}</span>
-              <span className="qb-submit-arrow">→</span>
             </button>
           </div>
 
           <div className="qb-form-footer-hint">
             <span>{isEn ? 'Direct support: ' : 'సహాయం కొరకు: '}</span>
-            <a href="tel:+919876543210" className="qb-phone-link">+91 98765 43210</a>
+            <a href="tel:+919014159790" className="qb-phone-link">+91 90141 59790</a>
           </div>
         </form>
       )}
@@ -533,20 +532,6 @@ export default function Header({ activeTab, onSelectTab, onOpenQuickBooking }) {
               </button>
             </li>
 
-            <li className="mobile-nav-cta">
-              <button
-                type="button"
-                className={`btn primary mobile-booking-btn ${mobileQuickBookingOpen ? 'active' : ''}`}
-                onClick={() => setMobileQuickBookingOpen((prev) => !prev)}
-                aria-expanded={mobileQuickBookingOpen}
-              >
-                <span>🪔 {t('nav.quickBooking')}</span>
-                <span className="dropdown-caret">{mobileQuickBookingOpen ? '▲' : '▼'}</span>
-              </button>
-
-              {mobileQuickBookingOpen && renderBookingForm(true)}
-            </li>
-
             <li className="mobile-lang-switcher">
               <div className="lang-switcher" role="group" aria-label="Language">
                 <button
@@ -588,28 +573,6 @@ export default function Header({ activeTab, onSelectTab, onOpenQuickBooking }) {
             >
               తెలుగు
             </button>
-          </div>
-
-          <div className="quick-booking-dropdown-wrapper" ref={quickBookingRef}>
-            <button
-              type="button"
-              className={`nav-cta-btn quick-booking-toggle-btn ${quickBookingOpen ? 'active' : ''}`}
-              onClick={() => setQuickBookingOpen((prev) => !prev)}
-              aria-haspopup="true"
-              aria-expanded={quickBookingOpen}
-            >
-              <span className="cta-icon">🪔</span>
-              <span>{t('nav.quickBooking')}</span>
-              <span className="dropdown-caret" aria-hidden="true">
-                {quickBookingOpen ? '▲' : '▼'}
-              </span>
-            </button>
-
-            {quickBookingOpen && (
-              <div className="quick-booking-menu" role="dialog" aria-label="Quick Seva Booking Form">
-                {renderBookingForm(false)}
-              </div>
-            )}
           </div>
 
           <button

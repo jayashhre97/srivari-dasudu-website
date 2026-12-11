@@ -2,14 +2,25 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { SMARTA_SEVA_HAVANALU } from '../data/smartaSevaData';
 import { useLanguage } from '../context/LanguageContext';
 import { getHavanamSlotInfo, HAVANAM_MAX_SLOTS } from '../utils/havanamSlots';
+import { formatHavanamDate, getUpcomingHavanamDates, syncHavanamDatesFromCloud } from '../utils/havanamDates';
+import { getSmartaSevaHavanalu } from '../utils/adminDataService';
 
 const GOOGLE_MAPS_LOCATION_URL = 'https://share.google/wLXyppd4gw1rIU1w1';
 const VENUE_FULL_ADDRESS =
   'Bilva Patra Trust / Sri Vari Dasudu Adhyatmika Kuteer, Flat No. 503, Sri Kaustubh Nillayam, Vivekananda Nagar, Yendada, Visakhapatnam, Andhra Pradesh 530045';
 
-function readAllSlotInfo() {
+function readLocalHavanalu() {
+  try {
+    const raw = localStorage.getItem('srivari_smarta_seva');
+    return raw ? JSON.parse(raw) : SMARTA_SEVA_HAVANALU;
+  } catch (e) {
+    return SMARTA_SEVA_HAVANALU;
+  }
+}
+
+function readAllSlotInfo(list = SMARTA_SEVA_HAVANALU) {
   const map = {};
-  SMARTA_SEVA_HAVANALU.forEach((item) => {
+  list.forEach((item) => {
     map[item.id] = getHavanamSlotInfo(item.id);
   });
   return map;
@@ -17,9 +28,39 @@ function readAllSlotInfo() {
 
 export default function SmartaSevaView({ onNavigate, onBook }) {
   const { isEn } = useLanguage();
-  const [slotsById, setSlotsById] = useState(readAllSlotInfo);
+  const [havanaluList, setHavanaluList] = useState(readLocalHavanalu);
+  const [slotsById, setSlotsById] = useState(() => readAllSlotInfo(readLocalHavanalu()));
+  const [, setDatesTick] = useState(0);
   const [copied, setCopied] = useState(false);
   const [mapShared, setMapShared] = useState(false);
+
+  useEffect(() => {
+    const syncLocal = () => {
+      const next = readLocalHavanalu();
+      setHavanaluList(next);
+      setSlotsById(readAllSlotInfo(next));
+      setDatesTick((t) => t + 1);
+    };
+    window.addEventListener('samuhika-updated', syncLocal);
+    window.addEventListener('srivari-havanam-dates-updated', syncLocal);
+    window.addEventListener('storage', syncLocal);
+    syncHavanamDatesFromCloud().then(() => setDatesTick((t) => t + 1));
+
+    getSmartaSevaHavanalu()
+      .then((data) => {
+        if (data && data.length > 0) {
+          setHavanaluList(data);
+          setSlotsById(readAllSlotInfo(data));
+          localStorage.setItem('srivari_smarta_seva', JSON.stringify(data));
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      window.removeEventListener('samuhika-updated', syncLocal);
+      window.removeEventListener('storage', syncLocal);
+    };
+  }, []);
 
   const handleCopyAddress = () => {
     if (navigator?.clipboard?.writeText) {
@@ -63,9 +104,11 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
     };
     window.addEventListener('storage', onStorage);
     window.addEventListener('focus', refreshSlots);
+    window.addEventListener('havanam-slots-updated', refreshSlots);
     return () => {
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('focus', refreshSlots);
+      window.removeEventListener('havanam-slots-updated', refreshSlots);
     };
   }, [refreshSlots]);
 
@@ -111,7 +154,7 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
         </div>
 
         <div className="smartam-cards-grid">
-          {SMARTA_SEVA_HAVANALU.map((item) => {
+          {havanaluList.map((item) => {
             const slots = slotsById[item.id] || getHavanamSlotInfo(item.id);
             const isFull = slots.isFull;
 
@@ -183,8 +226,8 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
                           ? 'No Slots Available'
                           : 'స్లాట్లు లేవు'
                         : isEn
-                          ? `Book Seat (${item.cost || '₹1,116'}) →`
-                          : `సీటు బుక్ చేయండి (${item.cost || '₹1,116'}) →`}
+                          ? `Book Seat (${item.cost || '₹1,116'})`
+                          : `సీటు బుక్ చేయండి (${item.cost || '₹1,116'})`}
                     </button>
                   </div>
                 </div>
@@ -373,7 +416,7 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
               className="btn ghost smartam-ghost-btn"
               onClick={() => onNavigate('contact')}
             >
-              {isEn ? 'Contact Help Desk →' : 'హెల్ప్ డెస్క్ సంప్రదించండి →'}
+              {isEn ? 'Contact Help Desk' : 'హెల్ప్ డెస్క్ సంప్రదించండి'}
             </button>
           </div>
         </div>

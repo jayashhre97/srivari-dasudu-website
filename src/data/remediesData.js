@@ -672,75 +672,107 @@ export const REMEDIES_DATA = [
     items: [
       {
         no: 52,
-        title: 'Peeda Kalalu Nivaarana || పీడ కలలు నివారణ',
-        youtubeId: 'TGqbb_EhEHs',
-        youtubeUrl: 'https://youtu.be/TGqbb_EhEHs',
+        title: 'Peeda Kalalu Nivaarana — Nightmare Relief (Hanuman Dwadasa Nama Stotram) || పీడ కలలు నివారణ',
+        youtubeId: 'GM7YkACm_tI',
+        youtubeUrl: 'https://www.youtube.com/watch?v=GM7YkACm_tI',
         description:
-          'Remedies for peeda kalalu (troubling nightmares). Traditional practices help restore peaceful sleep, mental calm, and spiritual protection from fear-filled dreams.'
-      },
-      {
-        no: 53,
-        title: 'పరిహారాలు || Remedies for Almost Problems',
-        youtubeId: 'fi6iG7xoeoc',
-        youtubeUrl: 'https://youtu.be/fi6iG7xoeoc',
-        description:
-          'A broad set of pariharas for many common life difficulties. Use this guidance as a faith-based starting point and consult the priest for personalized sankalpam when needed.'
+          'Full-length Hanuman Dwadasa Nama Stotram remedy for peeda kalalu (nightmare relief). Restores peaceful sleep, mental calm, and spiritual protection.'
       },
       {
         no: 54,
-        title: 'ఏలి నాటి శని దోష నివారణకు',
+        title: 'For Eli Nati Shani Dosha Relief || ఏలి నాటి శని దోష నివారణకు',
         youtubeId: 'GD4pUbe97jk',
-        youtubeUrl: 'https://youtu.be/GD4pUbe97jk',
+        youtubeUrl: 'https://www.youtube.com/watch?v=GD4pUbe97jk',
         description:
           'Special remedies for Eli Nati Shani dosha nivarana. Practice with devotion to seek relief from Shani-related hardships and invite steadier life progress.'
       },
       {
+        no: 61,
+        title: 'Shani Stuthi || శని స్తుతి (Eli Nati Shani Dosha Relief)',
+        youtubeId: 'YI7B_u3PdDA',
+        youtubeUrl: 'https://www.youtube.com/watch?v=YI7B_u3PdDA',
+        description:
+          'Sacred Shani Stuthi parayanam for pacifying Eli Nati Shani and Saturn planetary afflictions.'
+      },
+      {
         no: 55,
-        title: 'అన్ని కష్టాలు తీరాల్సిందే..! శక్తివంతమైన పితృ దోష పరిహారం',
+        title: 'Powerful Pitru Dosha Remedy || అన్ని కష్టాలు తీరాల్సిందే..! శక్తివంతమైన పితృ దోష పరిహారం',
         youtubeId: 'ugjF-IaTeZU',
-        youtubeUrl: 'https://youtu.be/ugjF-IaTeZU',
+        youtubeUrl: 'https://www.youtube.com/watch?v=ugjF-IaTeZU',
         description:
           'A powerful Pitru Dosha remedy for relieving deep life struggles. Approach with reverence to ancestors, sincere faith, and disciplined spiritual practice.'
       },
       {
-        no: 56,
-        title: 'PITRU DOSHA REMEDIES',
-        youtubeId: 'WgZ3Q9TGr78',
-        youtubeUrl: 'https://youtu.be/WgZ3Q9TGr78',
+        no: 59,
+        title: 'Pitru Dosha Parihara for All Hardships || అన్ని కష్టాలు తీరాల్సిందే – పితృ దోష పరిహారం',
+        youtubeId: 'ugjF-IaTeZU',
+        youtubeUrl: 'https://www.youtube.com/watch?v=ugjF-IaTeZU',
         description:
-          'Focused Pitru Dosha remedies for ancestral peace and family well-being. Traditional guidance supports tarpanam mindset, devotion, and progressive dosha shanti.'
+          'Pitru Dosha parihara guidance for resolving persistent hardships through ancestral remedies. Perform with faith and priestly sankalpam.'
+      },
+      {
+        no: 58,
+        title: 'Stuti for Navagraha Doshas (Dasavatara Stuthi) || నవగ్రహ దోషాలకు స్తుతి',
+        youtubeId: '8I24SDUltLw',
+        youtubeUrl: 'https://www.youtube.com/watch?v=8I24SDUltLw',
+        description:
+          'Dasavatara Stuthi for pacifying Navagraha doshas. Recite with devotion to seek balance across graha influences and invite harmony in life circumstances.'
+      },
+      {
+        no: 56,
+        title: 'Pitru Dosha Remedies || PITRU DOSHA REMEDIES (Short)',
+        youtubeId: 'WgZ3Q9TGr78',
+        youtubeUrl: 'https://www.youtube.com/watch?v=WgZ3Q9TGr78',
+        description:
+          'Brief Pitru Dosha remedies for ancestral peace and family well-being. Traditional guidance supports tarpanam mindset, devotion, and progressive dosha shanti.'
       },
       {
         no: 57,
-        title: 'నర ఘోష / Evil Eye',
+        title: 'Nara Ghosha / Evil Eye || నర ఘోష / Evil Eye 01',
         youtubeId: 'TGqbb_EhEHs',
-        youtubeUrl: 'https://youtu.be/TGqbb_EhEHs',
+        youtubeUrl: 'https://www.youtube.com/watch?v=TGqbb_EhEHs',
         description:
           'Remedial guidance for nara ghosha and evil eye effects. These sacred practices help restore protection, confidence, and calm against negative influences.'
       },
       {
-        no: 58,
-        title: 'నవగ్రహ దోషాలకు స్తుతి',
-        youtubeId: '8I24SDUltLw',
-        youtubeUrl: 'https://youtu.be/8I24SDUltLw',
+        no: 62,
+        title: 'Nara Ghosha & Curses Simple Remedy || నర ఘోష, నర శాపాలకు సులువైన ఉపాయం (Short)',
+        youtubeId: 'PSWiJd-RMi4',
+        youtubeUrl: 'https://www.youtube.com/watch?v=PSWiJd-RMi4',
         description:
-          'Navagraha stuti for pacifying planetary doshas. Recite with devotion to seek balance across graha influences and invite harmony in life circumstances.'
+          'Quick remedial guidance for relief from nara ghosha and negative words or curses.'
       },
       {
-        no: 59,
-        title: 'అన్ని కష్టాలు తీరాల్సిందే – పితృ దోష పరిహారం',
-        youtubeId: '',
-        youtubeUrl: '',
+        no: 63,
+        title: 'Remove Evil Eye || దిష్టి పోడానికి (Short)',
+        youtubeId: 'H6AgAfbZx50',
+        youtubeUrl: 'https://www.youtube.com/watch?v=H6AgAfbZx50',
         description:
-          'Pitru Dosha parihara guidance for resolving persistent hardships through ancestral remedies. Perform with faith and priestly sankalpam. Video link will be added soon.'
+          'Simple traditional remedy for removing drishti / evil eye.'
+      },
+      {
+        no: 53,
+        title: 'Remedies for Almost All Problems || పరిహారాలు (Short)',
+        youtubeId: 'fi6iG7xoeoc',
+        youtubeUrl: 'https://www.youtube.com/watch?v=fi6iG7xoeoc',
+        description:
+          'A broad set of pariharas for many common life difficulties. Use this guidance as a faith-based starting point and consult the priest for personalized sankalpam when needed.'
       },
       {
         no: 60,
-        title: 'Get Back Your Stolen or Lost Items || పోయిన వస్తువులు తిరిగి తెచ్చుకోండి',
+        title: 'Get Back Stolen or Lost Items || పోయిన వస్తువులు తిరిగి తెచ్చుకోండి (Short)',
         youtubeId: '8uvIaUQCB9o',
-        youtubeUrl: 'https://youtu.be/8uvIaUQCB9o',
+        youtubeUrl: 'https://www.youtube.com/watch?v=8uvIaUQCB9o',
         description:
           'Traditional remedies for recovering stolen or lost items. Practice with sincere faith to seek divine help in restoring what was misplaced or taken.'
+      },
+      {
+        no: 64,
+        title: 'Kaarthaveeryarjuna Slokam (Lost Items) || కార్తవీర్యార్జున శ్లోకం (Short)',
+        youtubeId: 'uJTypnVo0LM',
+        youtubeUrl: 'https://www.youtube.com/watch?v=uJTypnVo0LM',
+        description:
+          'Sacred Kaarthaveeryarjuna Slokam for recovering misplaced or lost belongings.'
       }
     ]
   },
@@ -765,7 +797,7 @@ export const REMEDIES_DATA = [
         titleEn: 'Danvantari Mantram',
         titleTe: 'ధన్వంతరి మంత్రం',
         youtubeId: 'IBYkPk-BzDU',
-        youtubeUrl: 'https://youtu.be/IBYkPk-BzDU',
+        youtubeUrl: 'https://www.youtube.com/watch?v=IBYkPk-BzDU',
         description:
           'Sacred Danvantari Mantram for healing and medical grace. Recite with devotion to seek recovery, vitality, and divine support for health challenges.',
         descriptionTe:
@@ -777,7 +809,7 @@ export const REMEDIES_DATA = [
         titleEn: 'Surya Mandala Stotram',
         titleTe: 'సూర్య మండల స్తోత్రం',
         youtubeId: 'JIKttxqgXFc',
-        youtubeUrl: 'https://youtu.be/JIKttxqgXFc',
+        youtubeUrl: 'https://www.youtube.com/watch?v=JIKttxqgXFc',
         description:
           'Surya Mandala Stotram for solar blessings, energy, and clarity. Regular recitation supports physical strength and spiritual radiance under Surya Bhagavan.',
         descriptionTe:
@@ -789,11 +821,35 @@ export const REMEDIES_DATA = [
         titleEn: 'Surya Stuti — Relief from Difficult Diseases',
         titleTe: 'సూర్య స్తుతి — క్లిష్ట రోగ నివారిణి',
         youtubeId: 'uCF5BQEAjrA',
-        youtubeUrl: 'https://youtu.be/uCF5BQEAjrA',
+        youtubeUrl: 'https://www.youtube.com/watch?v=uCF5BQEAjrA',
         description:
           'Powerful Surya Stuti traditionally associated with relief from difficult diseases. Practice with faith for healing strength and divine solar protection.',
         descriptionTe:
           'క్లిష్ట రోగాల ఉపశమనానికి సంబంధించిన శక్తివంతమైన సూర్య స్తుతి. ఆరోగ్య బలం మరియు సూర్య రక్ష కోసం భక్తితో ఆచరించండి.'
+      },
+      {
+        no: 21,
+        title: 'NAVA GRAHA KAVACHAS',
+        titleEn: 'Nava Graha Kavachas',
+        titleTe: 'నవగ్రహ కవచాలు',
+        youtubeId: 'FwX5p1LFy9A',
+        youtubeUrl: 'https://www.youtube.com/watch?v=FwX5p1LFy9A',
+        description:
+          'Nava Graha Kavachas for planetary protection and dosha balance. Recite with devotion to seek stability across graha influences in life.',
+        descriptionTe:
+          'గ్రహ రక్షణ మరియు దోష సమతుల్యత కోసం నవగ్రహ కవచాలు. జీవితంలో గ్రహ ప్రభావాల స్థిరత్వం కోసం భక్తితో పఠించండి.'
+      },
+      {
+        no: 22,
+        title: 'నాగపాశ విమోచక సర్గ || NAAGA PAASHA VIMOCHAKA SARGA',
+        titleEn: 'Naaga Paasha Vimochaka Sarga',
+        titleTe: 'నాగపాశ విమోచక సర్గ',
+        youtubeId: '-As6_G9CSsA',
+        youtubeUrl: 'https://www.youtube.com/watch?v=-As6_G9CSsA',
+        description:
+          'Naaga Paasha Vimochaka Sarga for liberation from serpent-related afflictions and binding obstacles. Practice with reverence and priestly guidance when needed.',
+        descriptionTe:
+          'నాగ సంబంధిత పీడలు మరియు బంధన అడ్డంకుల నుంచి విముక్తికి నాగపాశ విమోచక సర్గ. భక్తితో ఆచరించి అవసరమైతే ఆచార్యుల మార్గదర్శనం తీసుకోండి.'
       },
       {
         no: 20,
@@ -806,30 +862,6 @@ export const REMEDIES_DATA = [
           'Tulasi Kavacham for sacred protection and purity. Recite this kavacham to invite divine shield, household peace, and spiritual wellbeing.',
         descriptionTe:
           'పవిత్ర రక్షణ మరియు శుద్ధి కోసం తులసీ కవచం. దైవ కవచం, ఇంటి శాంతి మరియు ఆధ్యాత్మిక శ్రేయస్సు కోసం పఠించండి.'
-      },
-      {
-        no: 21,
-        title: 'NAVA GRAHA KAVACHAS',
-        titleEn: 'Nava Graha Kavachas',
-        titleTe: 'నవగ్రహ కవచాలు',
-        youtubeId: 'FwX5p1LFy9A',
-        youtubeUrl: 'https://youtu.be/FwX5p1LFy9A',
-        description:
-          'Nava Graha Kavachas for planetary protection and dosha balance. Recite with devotion to seek stability across graha influences in life.',
-        descriptionTe:
-          'గ్రహ రక్షణ మరియు దోష సమతుల్యత కోసం నవగ్రహ కవచాలు. జీవితంలో గ్రహ ప్రభావాల స్థిరత్వం కోసం భక్తితో పఠించండి.'
-      },
-      {
-        no: 22,
-        title: 'నాగపాశ విమోచక సర్గ || NAAGA PAASHA VIMOCHAKA SARGA',
-        titleEn: 'Naaga Paasha Vimochaka Sarga',
-        titleTe: 'నాగపాశ విమోచక సర్గ',
-        youtubeId: '-As6_G9CSsA',
-        youtubeUrl: 'https://youtu.be/-As6_G9CSsA',
-        description:
-          'Naaga Paasha Vimochaka Sarga for liberation from serpent-related afflictions and binding obstacles. Practice with reverence and priestly guidance when needed.',
-        descriptionTe:
-          'నాగ సంబంధిత పీడలు మరియు బంధన అడ్డంకుల నుంచి విముక్తికి నాగపాశ విమోచక సర్గ. భక్తితో ఆచరించి అవసరమైతే ఆచార్యుల మార్గదర్శనం తీసుకోండి.'
       },
       {
         no: 23,
@@ -914,7 +946,7 @@ export const REMEDIES_DATA = [
         titleEn: 'Unable to Bear Life Difficulties?',
         titleTe: 'కష్టాలు తట్టుకోలేక పోతున్నారా?',
         youtubeId: 'emL4UsVoCe4',
-        youtubeUrl: 'https://youtu.be/emL4UsVoCe4',
+        youtubeUrl: 'https://www.youtube.com/watch?v=emL4UsVoCe4',
         description:
           'Spiritual guidance for those overwhelmed by life difficulties. Learn faith-based remedies that restore courage, calm, and divine support during hardship.',
         descriptionTe:
@@ -926,7 +958,7 @@ export const REMEDIES_DATA = [
         titleEn: 'Wonderful Remedy for Every Wish',
         titleTe: 'ప్రతీ కోరికకి అద్భుతమైన పరిహారం',
         youtubeId: 'nDmHqhEyyDE',
-        youtubeUrl: 'https://youtu.be/nDmHqhEyyDE',
+        youtubeUrl: 'https://www.youtube.com/watch?v=nDmHqhEyyDE',
         description:
           'A remarkable remedial practice for fulfilling righteous desires. Perform with sincerity, purity, and consistent sankalpam.',
         descriptionTe:
@@ -938,11 +970,47 @@ export const REMEDIES_DATA = [
         titleEn: 'Change Your Destiny Like This!',
         titleTe: 'మీ తల రాతని మార్చుకోండి ఇలా!',
         youtubeId: 'nDrojuoTlQM',
-        youtubeUrl: 'https://youtu.be/nDrojuoTlQM',
+        youtubeUrl: 'https://www.youtube.com/watch?v=nDrojuoTlQM',
         description:
           'Traditional spiritual methods believed to help transform destiny through devotion, discipline, and sacred practice.',
         descriptionTe:
           'భక్తి, క్రమశిక్షణ మరియు పవిత్ర ఆచరణ ద్వారా తలరాత మార్పుకు సాంప్రదాయ ఆధ్యాత్మిక మార్గాలు.'
+      },
+      {
+        no: 32,
+        title: 'Secrets Revealed – Remedies in Vishnu Sahasranama Stotram',
+        titleEn: 'Remedies in Vishnu Sahasranama Stotram',
+        titleTe: 'విష్ణు సహస్రనామ స్తోత్రంలోని పరిహార రహస్యాలు',
+        youtubeId: 'SYg0_qPzVD4',
+        youtubeUrl: 'https://www.youtube.com/watch?v=SYg0_qPzVD4',
+        description:
+          'Insight into remedial powers within Sri Vishnu Sahasranama Stotram. Understand how sacred namas support protection, peace, and success.',
+        descriptionTe:
+          'శ్రీ విష్ణు సహస్రనామ స్తోత్రంలోని పరిహార శక్తుల వివరణ. పవిత్ర నామాలు రక్షణ, శాంతి మరియు విజయానికి ఎలా సహాయపడతాయో తెలుసుకోండి.'
+      },
+      {
+        no: 33,
+        title: '7 Powerful Namas of Lalita Ma',
+        titleEn: '7 Powerful Namas of Lalita Ma',
+        titleTe: 'లలితా అమ్మవారి 7 శక్తివంతమైన నామాలు',
+        youtubeId: 'wjRbEZtXVEQ',
+        youtubeUrl: 'https://www.youtube.com/watch?v=wjRbEZtXVEQ',
+        description:
+          'Seven powerful namas of Goddess Lalita for grace, strength, and spiritual upliftment. Chant with devotion for motherly divine blessings.',
+        descriptionTe:
+          'అనుగ్రహం, శక్తి మరియు ఆధ్యాత్మిక ఉన్నతికి లలితా అమ్మవారి ఏడు శక్తివంతమైన నామాలు. మాతృ దైవానుగ్రహం కోసం భక్తితో జపించండి.'
+      },
+      {
+        no: 34,
+        title: 'కీర్తి ప్రతిష్టలు కొరకు రాధా స్తుతి',
+        titleEn: 'Radha Stuti for Fame and Recognition',
+        titleTe: 'కీర్తి ప్రతిష్టలు కొరకు రాధా స్తుతి',
+        youtubeId: 'gFJmdwmDsNE',
+        youtubeUrl: 'https://www.youtube.com/watch?v=gFJmdwmDsNE',
+        description:
+          'Radha Stuti for fame, recognition, and graceful success. Recite with love and devotion to seek auspicious public grace.',
+        descriptionTe:
+          'కీర్తి, ప్రతిష్ట మరియు శుభ విజయం కోసం రాధా స్తుతి. ప్రేమ భక్తితో పఠించి శుభ అనుగ్రహం పొందండి.'
       },
       {
         no: 31,
@@ -955,42 +1023,6 @@ export const REMEDIES_DATA = [
           'A sacred sloka to invite positive thoughts, mental peace, and auspicious outcomes for the mind and heart.',
         descriptionTe:
           'మనసుకు సానుకూల ఆలోచనలు, మానసిక శాంతి మరియు శుభ ఫలితాలు కోసం పవిత్ర శ్లోకం. భక్తితో పఠించండి.'
-      },
-      {
-        no: 32,
-        title: 'Secrets Revealed – Remedies in Vishnu Sahasranama Stotram',
-        titleEn: 'Remedies in Vishnu Sahasranama Stotram',
-        titleTe: 'విష్ణు సహస్రనామ స్తోత్రంలోని పరిహార రహస్యాలు',
-        youtubeId: 'SYg0_qPzVD4',
-        youtubeUrl: 'https://youtu.be/SYg0_qPzVD4',
-        description:
-          'Insight into remedial powers within Sri Vishnu Sahasranama Stotram. Understand how sacred namas support protection, peace, and success.',
-        descriptionTe:
-          'శ్రీ విష్ణు సహస్రనామ స్తోత్రంలోని పరిహార శక్తుల వివరణ. పవిత్ర నామాలు రక్షణ, శాంతి మరియు విజయానికి ఎలా సహాయపడతాయో తెలుసుకోండి.'
-      },
-      {
-        no: 33,
-        title: '7 Powerful Namas of Lalita Ma',
-        titleEn: '7 Powerful Namas of Lalita Ma',
-        titleTe: 'లలితా అమ్మవారి 7 శక్తివంతమైన నామాలు',
-        youtubeId: 'wjRbEZtXVEQ',
-        youtubeUrl: 'https://youtu.be/wjRbEZtXVEQ',
-        description:
-          'Seven powerful namas of Goddess Lalita for grace, strength, and spiritual upliftment. Chant with devotion for motherly divine blessings.',
-        descriptionTe:
-          'అనుగ్రహం, శక్తి మరియు ఆధ్యాత్మిక ఉన్నతికి లలితా అమ్మవారి ఏడు శక్తివంతమైన నామాలు. మాతృ దైవానుగ్రహం కోసం భక్తితో జపించండి.'
-      },
-      {
-        no: 34,
-        title: 'కీర్తి ప్రతిష్టలు కొరకు రాధా స్తుతి',
-        titleEn: 'Radha Stuti for Fame and Recognition',
-        titleTe: 'కీర్తి ప్రతిష్టలు కొరకు రాధా స్తుతి',
-        youtubeId: 'gFJmdwmDsNE',
-        youtubeUrl: 'https://youtu.be/gFJmdwmDsNE',
-        description:
-          'Radha Stuti for fame, recognition, and graceful success. Recite with love and devotion to seek auspicious public grace.',
-        descriptionTe:
-          'కీర్తి, ప్రతిష్ట మరియు శుభ విజయం కోసం రాధా స్తుతి. ప్రేమ భక్తితో పఠించి శుభ అనుగ్రహం పొందండి.'
       },
       {
         no: 35,

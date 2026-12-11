@@ -254,18 +254,18 @@ export const GOSEVA_CONTACT_INFO = {
   organisationName: 'Srivari Dasudu',
   organisationSubEn: 'Gouseva & Gomatha Samrakshana',
   organisationSubTe: 'గోసేవ & గోమాత సంరక్షణ',
-  phonePlaceholder: '+91 98765 43210',
+  phonePlaceholder: '+91 90141 59790',
   emailPlaceholder: 'seva@srivaridasudu.org',
   addressPlaceholder: 'Sri Vari Dasudu Adyatmika Kuteer',
-  whatsappNumber: '919876543210',
+  whatsappNumber: '919014159790',
   footerTaglineEn: 'Together, Let Us Serve and Protect Gomatha.',
   footerTaglineTe: 'కలిసి గోమాతను సేవించి సంరక్షిద్దాం.',
   paymentGatewayPlaceholderEn: 'Razorpay / Cashfree / Bank Gateway Integration Ready (Placeholder Mode)',
   paymentGatewayPlaceholderTe: 'ఆన్‌లైన్ పేమెంట్ గేట్‌వే ఇంటిగ్రేషన్ కోసం సిద్ధం (ప్లేస్‌హోల్డర్)',
   upiIdPlaceholder: 'srivaridasudu.gouseva@upi (Placeholder)',
   socialLinks: [
-    { id: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/919876543210' },
-    { id: 'youtube', label: 'YouTube', href: 'https://youtube.com' },
+    { id: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/919014159790' },
+    { id: 'youtube', label: 'YouTube', href: 'https://youtube.com/@srivari.dasudu?si=xR9CX6R5YDsGo7lF' },
     { id: 'instagram', label: 'Instagram', href: 'https://instagram.com' },
     { id: 'facebook', label: 'Facebook', href: 'https://facebook.com' }
   ]

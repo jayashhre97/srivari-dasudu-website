@@ -28,7 +28,7 @@ const MONTHLY_EVENTS = [
     badgeTe: 'పూర్ణిమ కార్యక్రమం',
     titleEn: 'Sri Satyanarayana Swamy Maha Vratam',
     titleTe: 'శ్రీ సత్యనారాయణ స్వామి మహా వ్రతం',
-    image: '/images/cards/event-03-satyanarayana.jpg',
+    image: '/images/cards/satyanarayanaswami_vratham.jpg',
     descEn:
       'Sacred katha parayanam of five divine chapters invoking Sri Satyanarayana Swamy for domestic happiness, progeny blessings, and business success.',
     descTe:
@@ -46,7 +46,8 @@ const MONTHLY_EVENTS = [
     badgeTe: 'సాయంత్ర పవిత్ర తిథి',
     titleEn: 'Sri Rudra Abhishekam with Chamakam',
     titleTe: 'శ్రీ రుద్రాభిషేకం చమకంతో',
-    image: '/images/cards/event-06-rudra-abhishekam.jpg',
+    image: '/images/cards/rudra_abishekam.jpg',
+    fit: 'contain',
     descEn:
       'Sacred eleven-dravya abhishekam with pristine Vedic recitations to pacify Saturn & Rahu-Ketu doshas, granting radiant health and longevity.',
     descTe:
@@ -87,7 +88,6 @@ export default function HomeMonthlyEvents({ onNavigate, onBook }) {
 
           <button type="button" className="view-all-gold-btn" onClick={() => onNavigate('events')}>
             <span>{t('home.events.viewAll')}</span>
-            <span className="arrow-sym">&rarr;</span>
           </button>
         </div>
 
@@ -104,10 +104,9 @@ export default function HomeMonthlyEvents({ onNavigate, onBook }) {
                   src={event.image}
                   alt={isEn ? event.titleEn : event.titleTe}
                   className="ritual-photo"
+                  style={event.fit === 'contain' ? { objectFit: 'contain', backgroundColor: '#FFF8E9' } : undefined}
                   loading="lazy"
                 />
-                <div className="ritual-date-pill">{isEn ? event.dateEn : event.dateTe}</div>
-                <div className="ritual-cat-badge">{isEn ? event.badgeEn : event.badgeTe}</div>
               </div>
 
               <div className="ritual-body">

@@ -109,7 +109,6 @@ export default function RemediesView({ onNavigate, onBook }) {
                       }}
                     >
                       <span>{t('remedies.viewAll')}</span>
-                      <span>&rarr;</span>
                     </a>
                   </div>
                 </div>
@@ -139,7 +138,7 @@ export default function RemediesView({ onNavigate, onBook }) {
                   {t('remedies.consultPriest')}
                 </button>
                 <a
-                  href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                  href={`https://wa.me/919014159790?text=${encodeURIComponent(
                     isEn
                       ? 'Namaskaram Acharyulu Garu, I would like to consult regarding Devotional Remedies and Parayanam.'
                       : 'నమస్కారం ఆచార్యులు గారు, భక్తి పరిహారాలు మరియు పారాయణం గురించి సంప్రదించాలనుకుంటున్నాను.'

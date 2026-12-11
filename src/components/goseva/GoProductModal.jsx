@@ -162,7 +162,7 @@ export default function GoProductModal({ product, isEn, onClose }) {
                       name="phone"
                       value={form.phone}
                       onChange={handleChange}
-                      placeholder="+91 98765 43210"
+                      placeholder="+91 90141 59790"
                       className="form-input"
                       required
                     />
@@ -231,7 +231,7 @@ export default function GoProductModal({ product, isEn, onClose }) {
                 </p>
                 <div className="success-actions">
                   <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn primary">
-                    {isEn ? 'Complete Order on WhatsApp →' : 'వాట్సాప్‌లో ఆర్డర్ చేయండి →'}
+                    {isEn ? 'Complete Order on WhatsApp' : 'వాట్సాప్‌లో ఆర్డర్ చేయండి'}
                   </a>
                   <button
                     type="button"

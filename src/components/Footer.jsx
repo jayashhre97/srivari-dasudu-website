@@ -1,6 +1,5 @@
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { GOSEVA_CONTACT_INFO, GOSEVA_NAV_SECTIONS } from '../data/gosevaData';
 
 const SOCIAL_ICONS = {
   whatsapp: (
@@ -33,8 +32,8 @@ const SOCIAL_ICONS = {
 };
 
 const MAIN_SOCIAL = [
-  { id: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/919876543210' },
-  { id: 'youtube', label: 'YouTube', href: 'https://youtube.com' },
+  { id: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/919014159790' },
+  { id: 'youtube', label: 'YouTube', href: 'https://youtube.com/@srivari.dasudu?si=xR9CX6R5YDsGo7lF' },
   { id: 'telegram', label: 'Telegram', href: 'https://t.me' }
 ];
 
@@ -58,96 +57,8 @@ function SocialLinks({ links }) {
   );
 }
 
-export default function Footer({ onNavigate, pageMode }) {
+export default function Footer({ onNavigate }) {
   const { t, isEn } = useLanguage();
-  const isGosevaPage = pageMode === 'goseva' || pageMode === 'godhanam';
-
-  const scrollToGosevaSection = (id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  if (isGosevaPage) {
-    return (
-      <footer className="goseva-footer">
-        <div className="wrap">
-          <div className="fgrid fgrid--compact">
-            <div>
-              <div className="footer-brand-row">
-                <img
-                  src="/images/Srivari Dasudu Devotional Logo.png"
-                  alt={
-                    isEn
-                      ? 'Sri Vari Dasudu Adyatmika Kuteer'
-                      : 'శ్రీ వారి దాసుడు ఆధ్యాత్మిక కుటీరం'
-                  }
-                  className="footer-logo-img"
-                />
-                <h4 className="footer-brand-title">
-                  {isEn
-                    ? 'Sri Vari Dasudu Adyatmika Kuteer'
-                    : 'శ్రీ వారి దాసుడు ఆధ్యాత్మిక కుటీరం'}
-                </h4>
-              </div>
-              <p>
-                {isEn
-                  ? 'Sacred Gomatha seva — feeding, care, and shelter.'
-                  : 'గోమాత సేవ — ఆహారం, సంరక్షణ, ఆశ్రయం.'}
-              </p>
-              <SocialLinks links={GOSEVA_CONTACT_INFO.socialLinks} />
-            </div>
-
-            <div>
-              <h4>{isEn ? 'Go Seva' : 'గోసేవ'}</h4>
-              <ul>
-                {GOSEVA_NAV_SECTIONS.slice(0, 5).map((sec) => (
-                  <li key={sec.id}>
-                    <button
-                      type="button"
-                      className="footer-link"
-                      onClick={() => scrollToGosevaSection(sec.id)}
-                    >
-                      {isEn ? sec.labelEn : sec.labelTe}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h4>{t('footer.trustInfo')}</h4>
-              <ul className="footer-contact-list">
-                <li>
-                  <strong>{GOSEVA_CONTACT_INFO.organisationName}</strong>
-                </li>
-                <li>{GOSEVA_CONTACT_INFO.phonePlaceholder}</li>
-                <li>{GOSEVA_CONTACT_INFO.emailPlaceholder}</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="copy goseva-footer-copy">
-            <div>
-              &copy; {new Date().getFullYear()} {GOSEVA_CONTACT_INFO.organisationName}. {t('footer.copy')}
-            </div>
-            <div className="footer-credits">
-              <span>Developed by </span>
-              <a
-                href="https://sriurjith.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-dev-link"
-              >
-                Sri Urjith Services
-              </a>
-            </div>
-          </div>
-        </div>
-      </footer>
-    );
-  }
 
   return (
     <footer>
@@ -159,14 +70,14 @@ export default function Footer({ onNavigate, pageMode }) {
                 src="/images/Srivari Dasudu Devotional Logo.png"
                 alt={
                   isEn
-                    ? 'Sri Vari Dasudu Adyatmika Kuteer'
+                    ? 'Srivari Dasudu Adyatmika Kuteer'
                     : 'శ్రీ వారి దాసుడు ఆధ్యాత్మిక కుటీరం'
                 }
                 className="footer-logo-img"
               />
               <h4 className="footer-brand-title">
                 {isEn
-                  ? 'Sri Vari Dasudu Adyatmika Kuteer'
+                  ? 'Srivari Dasudu Adyatmika Kuteer'
                   : 'శ్రీ వారి దాసుడు ఆధ్యాత్మిక కుటీరం'}
               </h4>
             </div>

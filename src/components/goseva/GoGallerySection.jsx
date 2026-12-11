@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import LotusDivider from '../LotusDivider';
 import { GOSEVA_GALLERY } from '../../data/gosevaData';
 import { useEscapeKey } from './gosevaHelpers';
+import { getGosevaGallery } from '../../utils/adminDataService';
+import { GOSEVA_GALLERY_STORAGE_KEY } from '../admin/AdminGoseva';
 
 const GALLERY_FILTERS = [
   { id: 'All', labelEn: 'All Moments', labelTe: 'అన్నీ' },
@@ -12,15 +14,45 @@ const GALLERY_FILTERS = [
 ];
 
 export default function GoGallerySection({ isEn }) {
+  const readLocal = () => {
+    try {
+      const raw = localStorage.getItem(GOSEVA_GALLERY_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : GOSEVA_GALLERY;
+    } catch (e) {
+      return GOSEVA_GALLERY;
+    }
+  };
+
+  const [galleryItems, setGalleryItems] = useState(readLocal);
   const [activeCategory, setActiveCategory] = useState('All');
   const [lightboxItem, setLightboxItem] = useState(null);
+
+  useEffect(() => {
+    const syncLocal = () => setGalleryItems(readLocal());
+    window.addEventListener('goseva-gallery-updated', syncLocal);
+    window.addEventListener('storage', syncLocal);
+
+    getGosevaGallery()
+      .then((data) => {
+        if (data && data.length > 0) {
+          setGalleryItems(data);
+          localStorage.setItem(GOSEVA_GALLERY_STORAGE_KEY, JSON.stringify(data));
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      window.removeEventListener('goseva-gallery-updated', syncLocal);
+      window.removeEventListener('storage', syncLocal);
+    };
+  }, []);
 
   useEscapeKey(Boolean(lightboxItem), () => setLightboxItem(null));
 
   const visibleItems =
     activeCategory === 'All'
-      ? GOSEVA_GALLERY
-      : GOSEVA_GALLERY.filter((item) => item.category === activeCategory);
+      ? galleryItems
+      : galleryItems.filter((item) => item.category === activeCategory);
 
   return (
     <section

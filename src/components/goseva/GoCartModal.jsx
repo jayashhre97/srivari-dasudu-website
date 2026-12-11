@@ -227,7 +227,7 @@ export default function GoCartModal({
                       : 'గోశాల ఉత్పత్తులను ఎంచుకుని కార్ట్‌కు జోడించి గోసేవకు సహకరించండి.'}
                   </p>
                   <button type="button" className="btn primary" onClick={onClose}>
-                    {isEn ? 'Browse Goshala Products →' : 'గో ఉత్పత్తులను చూడండి →'}
+                    {isEn ? 'Browse Goshala Products' : 'గో ఉత్పత్తులను చూడండి'}
                   </button>
                 </div>
               ) : (
@@ -339,7 +339,7 @@ export default function GoCartModal({
                         className="btn primary cart-proceed-btn"
                         onClick={() => setStep('address')}
                       >
-                        {isEn ? 'Proceed to Delivery Address →' : 'డెలివరీ చిరునామాకు వెళ్ళండి →'}
+                        {isEn ? 'Proceed to Delivery Address' : 'డెలివరీ చిరునామాకు వెళ్ళండి'}
                       </button>
 
                       <button
@@ -396,7 +396,7 @@ export default function GoCartModal({
                     name="phone"
                     value={address.phone}
                     onChange={handleAddressChange}
-                    placeholder="9876543210"
+                    placeholder="9014159790"
                     className="form-input"
                     required
                   />
@@ -504,7 +504,7 @@ export default function GoCartModal({
                     maxLength={6}
                     value={address.pincode}
                     onChange={handleAddressChange}
-                    placeholder="530001"
+                    placeholder="531162"
                     className="form-input"
                     required
                   />
@@ -529,14 +529,14 @@ export default function GoCartModal({
 
               <div className="cart-checkout-actions">
                 <button type="submit" className="btn primary cart-proceed-btn">
-                  {isEn ? `Proceed to Payment (₹${grandTotal}) →` : `చెల్లింపుకు కొనసాగండి (₹${grandTotal}) →`}
+                  {isEn ? `Proceed to Payment (₹${grandTotal})` : `చెల్లింపుకు కొనసాగండి (₹${grandTotal})`}
                 </button>
                 <button
                   type="button"
                   className="btn ghost cart-continue-btn"
                   onClick={() => setStep('cart')}
                 >
-                  {isEn ? '← Back to Cart' : '← కార్ట్‌కు తిరిగి వెళ్ళండి'}
+                  {isEn ? 'Back to Cart' : 'కార్ట్‌కు తిరిగి వెళ్ళండి'}
                 </button>
               </div>
             </form>
@@ -729,7 +729,7 @@ export default function GoCartModal({
                   className="btn ghost cart-continue-btn"
                   onClick={() => setStep('address')}
                 >
-                  {isEn ? '← Back to Address' : '← చిరునామాకు తిరిగి వెళ్ళండి'}
+                  {isEn ? 'Back to Address' : 'చిరునామాకు తిరిగి వెళ్ళండి'}
                 </button>
               </div>
             </div>
@@ -809,7 +809,7 @@ export default function GoCartModal({
                   className="btn primary wa-order-btn"
                 >
                   <span className="wa-icon">💬</span>
-                  <span>{isEn ? 'Track Order on WhatsApp →' : 'వాట్సాప్‌లో ఆర్డర్ పంపండి →'}</span>
+                  <span>{isEn ? 'Track Order on WhatsApp' : 'వాట్సాప్‌లో ఆర్డర్ పంపండి'}</span>
                 </a>
               </div>
 

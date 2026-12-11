@@ -24,8 +24,10 @@ import {
 const COLLECTIONS = {
   recentActivities: 'recentActivities',
   spiritualActivities: 'spiritualActivities',
+  kynkaraCategories: 'kynkaraCategories',
   kamyamuHomams: 'kamyamuHomams',
   smartamFunctions: 'smartamFunctions',
+  pitruSeva: 'pitruSeva',
   smartaSevaHavanalu: 'smartaSevaHavanalu',
   remedyCategories: 'remedyCategories',
   remedies: 'remedies',
@@ -182,6 +184,11 @@ export const getSpiritualActivities = () => getAllDocs(COLLECTIONS.spiritualActi
 export const saveSpiritualActivity = (id, data) => saveDoc(COLLECTIONS.spiritualActivities, id, data);
 export const deleteSpiritualActivity = (id) => removeDoc(COLLECTIONS.spiritualActivities, id);
 
+// Kynkara Videos & Categories
+export const getKynkaraCategories = () => getAllDocs(COLLECTIONS.kynkaraCategories);
+export const saveKynkaraCategory = (id, data) => saveDoc(COLLECTIONS.kynkaraCategories, id, data);
+export const deleteKynkaraCategory = (id) => removeDoc(COLLECTIONS.kynkaraCategories, id);
+
 // Kamyamu Homams
 export const getKamyamuHomams = () => getAllDocs(COLLECTIONS.kamyamuHomams);
 export const saveKamyamuHomam = (id, data) => saveDoc(COLLECTIONS.kamyamuHomams, id, data);
@@ -191,6 +198,11 @@ export const deleteKamyamuHomam = (id) => removeDoc(COLLECTIONS.kamyamuHomams, i
 export const getSmartamFunctions = () => getAllDocs(COLLECTIONS.smartamFunctions);
 export const saveSmartamFunction = (id, data) => saveDoc(COLLECTIONS.smartamFunctions, id, data);
 export const deleteSmartamFunction = (id) => removeDoc(COLLECTIONS.smartamFunctions, id);
+
+// Pitru Seva
+export const getPitruSevaServices = () => getAllDocs(COLLECTIONS.pitruSeva);
+export const savePitruSevaService = (id, data) => saveDoc(COLLECTIONS.pitruSeva, id, data);
+export const deletePitruSevaService = (id) => removeDoc(COLLECTIONS.pitruSeva, id);
 
 // Smarta Seva Havanalu
 export const getSmartaSevaHavanalu = () => getAllDocs(COLLECTIONS.smartaSevaHavanalu);
@@ -258,4 +270,70 @@ export async function seedCollection(collectionName, items) {
 }
 
 export { COLLECTIONS };
+
+export async function getServicePricesFromCloud() {
+  if (!isFirebaseConfigured()) return null;
+  try {
+    const snap = await withTimeout(getDoc(doc(db, COLLECTIONS.settings, 'service_prices')));
+    return snap && snap.exists() ? snap.data() : null;
+  } catch (err) {
+    console.warn('Could not load service prices from cloud:', err);
+    return null;
+  }
+}
+
+export async function saveServicePricesToCloud(prices) {
+  if (!isFirebaseConfigured()) return false;
+  try {
+    await setDoc(doc(db, COLLECTIONS.settings, 'service_prices'), prices);
+    return true;
+  } catch (err) {
+    console.warn('Could not save service prices to cloud:', err);
+    return false;
+  }
+}
+
+export async function getHavanamDatesFromCloud() {
+  if (!isFirebaseConfigured()) return null;
+  try {
+    const snap = await withTimeout(getDoc(doc(db, COLLECTIONS.settings, 'havanam_dates')));
+    return snap && snap.exists() ? snap.data() : null;
+  } catch (err) {
+    console.warn('Could not load havanam dates from cloud:', err);
+    return null;
+  }
+}
+
+export async function saveHavanamDatesToCloud(datesMap) {
+  if (!isFirebaseConfigured()) return false;
+  try {
+    await setDoc(doc(db, COLLECTIONS.settings, 'havanam_dates'), datesMap);
+    return true;
+  } catch (err) {
+    console.warn('Could not save havanam dates to cloud:', err);
+    return false;
+  }
+}
+
+export async function getKamyamuSamagriFromCloud() {
+  if (!isFirebaseConfigured()) return null;
+  try {
+    const snap = await withTimeout(getDoc(doc(db, COLLECTIONS.settings, 'kamyamu_samagri')));
+    return snap && snap.exists() ? snap.data() : null;
+  } catch (err) {
+    console.warn('Could not load kamyamu samagri from cloud:', err);
+    return null;
+  }
+}
+
+export async function saveKamyamuSamagriToCloud(samagriMap) {
+  if (!isFirebaseConfigured()) return false;
+  try {
+    await setDoc(doc(db, COLLECTIONS.settings, 'kamyamu_samagri'), samagriMap);
+    return true;
+  } catch (err) {
+    console.warn('Could not save kamyamu samagri to cloud:', err);
+    return false;
+  }
+}
 

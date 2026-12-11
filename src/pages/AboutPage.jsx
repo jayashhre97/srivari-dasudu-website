@@ -3,8 +3,51 @@ import LotusDivider from '../components/LotusDivider';
 import { useLanguage } from '../context/LanguageContext';
 
 const WHATSAPP_URL =
-  'https://wa.me/919876543210?text=' +
+  'https://wa.me/919014159790?text=' +
   encodeURIComponent('Namaskaram Acharyulu Garu, I would like to consult regarding spiritual guidance.');
+
+const VEDA_PANDITS = [
+  {
+    id: 'president',
+    roleEn: 'President',
+    roleTe: 'అధ్యక్షులు',
+    nameEn: 'Putrevu Sai Krishna Sharma',
+    nameTe: 'పుట్రేవు సాయి కృష్ణ శర్మ',
+    descEn: 'Krishna Yajurveda Scholar, Smartha Purohit, Muhurtham & Vastu Spiritual Advisor',
+    descTe: 'కృష్ణ యజుర్వేద పండితులు, స్మార్త పురోహితులు, ముహూర్త వాస్తు ఆధ్యాత్మిక సలహాదారులు',
+    image: '/images/our_veda_pandits/President.jpeg'
+  },
+  {
+    id: 'vice-president',
+    roleEn: 'Vice President',
+    roleTe: 'ఉపాధ్యక్షులు',
+    nameEn: 'Putrevu Srinivasa Sharma',
+    nameTe: 'పుట్రేవు శ్రీనివాస శర్మ',
+    descEn: 'Renowned Krishna Yajurveda Scholar, Faculty at TTD Dharmagiri Veda Pathashala, Graduate of Veda Shastra Parishat Assemblies',
+    descTe: 'ప్రముఖ కృష్ణ యజుర్వేద పండితులు, తిరుమల తిరుపతి దేవస్థానం ధర్మగిరి వేద పాఠశాల ఉపాధ్యాయులు, ప్రముఖ వేద శాస్త్ర పరిషత్ సభలు యందు పట్టభద్రుడు',
+    image: '/images/our_veda_pandits/Vice_president.jpeg'
+  },
+  {
+    id: 'general-secretary',
+    roleEn: 'General Secretary',
+    roleTe: 'ప్రధాన కార్యదర్శి',
+    nameEn: 'Garimella Rama Surya Subrahmanya Sharma',
+    nameTe: 'గరిమెళ్ళ రామ సూర్య సుబ్రహ్మణ్య శర్మ',
+    descEn: 'Krishna Yajurveda Scholar, Eminent Smartha Purohit, Dharma Jnana Preacher',
+    descTe: 'కృష్ణ యజుర్వేద పండితులు, ప్రముఖ స్మార్త పురోహితులు, ధర్మ జ్ఞాన ప్రబోధకులు',
+    image: '/images/our_veda_pandits/Gneral_secretary.jpeg'
+  },
+  {
+    id: 'secretary',
+    roleEn: 'Secretary',
+    roleTe: 'కార్యదర్శి',
+    nameEn: 'Ch Karthik Acharyulu',
+    nameTe: 'Ch Karthik Acharyulu',
+    descEn: 'Purohit',
+    descTe: 'పురోహితులు',
+    image: '/images/our_veda_pandits/Secretary.jpeg'
+  }
+];
 
 const SPIRITUAL_SERVICES = [
   {
@@ -219,6 +262,48 @@ export default function AboutPage({ onNavigate }) {
         </div>
       </section>
 
+      <section className="about-section" aria-label="Our Veda Pandits">
+        <div className="about-page-container">
+          <div className="about-section-header">
+            <div className="about-hero-eyebrow about-section-eyebrow">
+              <span>✦</span>
+              <span>{isEn ? 'Vedic Leadership & Scholars' : 'వేద పండిత మండలి'}</span>
+              <span>✦</span>
+            </div>
+            <h2 className="about-sec-title">
+              {isEn ? 'Our Veda Pandits' : 'మా వేద పండితులు'}
+            </h2>
+            <LotusDivider />
+          </div>
+
+          <div className="about-pandits-grid">
+            {VEDA_PANDITS.map((pandit) => (
+              <article key={pandit.id} className="about-pandit-card">
+                <div className="about-pandit-photo-wrap">
+                  <img
+                    src={pandit.image}
+                    alt={`${isEn ? pandit.nameEn : pandit.nameTe} - ${isEn ? pandit.roleEn : pandit.roleTe}`}
+                    className="about-pandit-photo"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="about-pandit-body">
+                  <div className="about-pandit-role">
+                    {isEn ? pandit.roleEn : pandit.roleTe}
+                  </div>
+                  <h3 className="about-pandit-name">
+                    {isEn ? pandit.nameEn : pandit.nameTe}
+                  </h3>
+                  <p className="about-pandit-desc">
+                    {isEn ? pandit.descEn : pandit.descTe}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="about-section" aria-label="Spiritual Services and Responsibilities">
         <div className="about-page-container">
           <div className="about-section-header">
@@ -249,7 +334,6 @@ export default function AboutPage({ onNavigate }) {
                   onClick={() => onNavigate(srv.target)}
                 >
                   <span>{isEn ? srv.linkEn : srv.linkTe}</span>
-                  <span>&rarr;</span>
                 </button>
               </article>
             ))}

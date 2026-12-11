@@ -9,7 +9,13 @@ import {
   getKamyamuAmount
 } from '../data/kamyamuPricing';
 import { bookHavanamSlot, getHavanamSlotInfo } from '../utils/havanamSlots';
-import { getKamyamuSamagri } from '../data/kamyamuSamagriData';
+import {
+  formatHavanamDate,
+  getUpcomingHavanamDates,
+  groupDatesByMonth,
+  syncHavanamDatesFromCloud
+} from '../utils/havanamDates';
+import { getKamyamuSamagri, syncKamyamuSamagriFromCloud } from '../data/kamyamuSamagriData';
 
 const SAMAGRI_MODES = [
   {
@@ -81,12 +87,15 @@ export default function BookingModal({
   isOpen,
   serviceName,
   pricingType = null,
+  fixedAmount = 0,
   havanamId = null,
   onBooked = null,
   onClose
 }) {
   const { t, isEn } = useLanguage();
   const isKamyamu = pricingType === 'kamyamu';
+  const isFixedPrice = pricingType === 'fixed' && Number(fixedAmount) > 0;
+  const hasPayment = isKamyamu || isFixedPrice;
   const isSamuhika = pricingType === 'samuhika' || Boolean(havanamId);
 
   const [step, setStep] = useState('details');
@@ -104,18 +113,21 @@ export default function BookingModal({
   const [copied, setCopied] = useState('');
   const [paying, setPaying] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState(null);
+  const [paymentDoneChecked, setPaymentDoneChecked] = useState(false);
+  const [paymentRef, setPaymentRef] = useState('');
   const [showSamagriModal, setShowSamagriModal] = useState(false);
+  const [datesTick, setDatesTick] = useState(0);
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const amount = useMemo(
-    () => (isKamyamu ? getKamyamuAmount(formData.samagriMode) : 0),
-    [isKamyamu, formData.samagriMode]
+    () => (isKamyamu ? getKamyamuAmount(formData.samagriMode) : isFixedPrice ? Number(fixedAmount) : 0),
+    [isKamyamu, isFixedPrice, fixedAmount, formData.samagriMode]
   );
   const amountLabel = formatInr(amount);
   const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID || '';
   const kamyamuSamagri = useMemo(
     () => (isKamyamu ? getKamyamuSamagri(serviceName) : null),
-    [isKamyamu, serviceName]
+    [isKamyamu, serviceName, datesTick]
   );
 
   const activeSamagri = SAMAGRI_MODES.find((s) => s.id === formData.samagriMode) || SAMAGRI_MODES[0];
@@ -135,10 +147,11 @@ export default function BookingModal({
 
   useEffect(() => {
     if (isOpen) {
+      const upcoming = isSamuhika && havanamId ? getUpcomingHavanamDates(havanamId) : [];
       setFormData({
         name: '',
         phone: '',
-        date: todayStr,
+        date: isSamuhika ? upcoming[0] || '' : todayStr,
         samagriMode: 'without',
         notes: '',
         paymentMethod: 'upi'
@@ -148,13 +161,47 @@ export default function BookingModal({
       setCopied('');
       setPaying(false);
       setPaymentStatus(null);
+      setPaymentDoneChecked(false);
+      setPaymentRef('');
+      if (isKamyamu) {
+        syncKamyamuSamagriFromCloud().then(() => setDatesTick((n) => n + 1));
+      }
+      if (isSamuhika && havanamId) {
+        syncHavanamDatesFromCloud().then(() => {
+          const fresh = getUpcomingHavanamDates(havanamId);
+          setDatesTick((n) => n + 1);
+          setFormData((prev) => ({
+            ...prev,
+            date: prev.date && fresh.includes(prev.date) ? prev.date : fresh[0] || ''
+          }));
+        });
+      }
     }
-  }, [isOpen, serviceName, pricingType, havanamId, todayStr]);
+  }, [isOpen, serviceName, pricingType, fixedAmount, havanamId, isSamuhika, todayStr]);
+
+  useEffect(() => {
+    const onDatesUpdate = () => setDatesTick((n) => n + 1);
+    const onStorage = (e) => {
+      if (e.key === 'srivari_havanam_dates' || e.key === 'srivari_kamyamu_samagri') {
+        setDatesTick((n) => n + 1);
+      }
+    };
+    window.addEventListener('srivari-havanam-dates-updated', onDatesUpdate);
+    window.addEventListener('srivari-samagri-updated', onDatesUpdate);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('srivari-havanam-dates-updated', onDatesUpdate);
+      window.removeEventListener('srivari-samagri-updated', onDatesUpdate);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
 
   if (!isOpen) return null;
 
   const samagriLabel = isEn ? activeSamagri.payloadEn : activeSamagri.payloadTe;
   const samuhikaSlots = isSamuhika && havanamId ? getHavanamSlotInfo(havanamId) : null;
+  const upcomingHavanamDates = isSamuhika && havanamId ? getUpcomingHavanamDates(havanamId) : [];
+  const upcomingMonthGroups = groupDatesByMonth(upcomingHavanamDates, isEn ? 'en-IN' : 'te-IN');
 
   const buildWhatsAppMessage = (paymentNote) => {
     let msg =
@@ -163,8 +210,10 @@ export default function BookingModal({
       `*${t('booking.msgName')}:* ${formData.name}\n` +
       `*${t('booking.msgPhone')}:* ${formData.phone}`;
 
-    if (!isSamuhika) {
-      msg += `\n*${t('booking.msgDate')}:* ${formData.date}`;
+    if (formData.date) {
+      msg += `\n*${t('booking.msgDate')}:* ${
+        isSamuhika ? formatHavanamDate(formData.date, isEn ? 'en-IN' : 'te-IN') : formData.date
+      }`;
     }
 
     if (isSamuhika && havanamId) {
@@ -174,6 +223,9 @@ export default function BookingModal({
 
     if (isKamyamu) {
       msg += `\n*${t('booking.msgSamagri')}:* ${samagriLabel}`;
+    }
+
+    if (hasPayment) {
       msg += `\n*${t('booking.msgAmount')}:* ${amountLabel}`;
       msg += `\n*${t('booking.msgPayMethod')}:* ${paymentNote}`;
     }
@@ -207,15 +259,19 @@ export default function BookingModal({
         ? isEn
           ? `${serviceName} on ${formData.date} — ${amountLabel} (${samagriLabel}) for ${formData.name}.`
           : `${serviceName} ${t('booking.summaryOn')} ${formData.date} — ${amountLabel} (${samagriLabel}) ${t('booking.summaryFor')} ${formData.name}.`
-        : isSamuhika
+        : isFixedPrice
           ? isEn
-            ? `${serviceName} seat booked for ${formData.name}.`
-            : `${serviceName} సీటు ${formData.name} కోసం బుక్ అయింది.`
-          : isEn
-            ? `${serviceName} on ${formData.date} for ${formData.name}.`
-            : `${serviceName} ${t('booking.summaryOn')} ${formData.date} ${t('booking.summaryFor')} ${formData.name}.`
+            ? `${serviceName} on ${formData.date} — Paid ${amountLabel} for ${formData.name}.`
+            : `${serviceName} ${t('booking.summaryOn')} ${formData.date} — ${amountLabel} చెల్లింపు ${t('booking.summaryFor')} ${formData.name}.`
+          : isSamuhika
+            ? isEn
+              ? `${serviceName}${formData.date ? ` on ${formatHavanamDate(formData.date)}` : ''} seat booked for ${formData.name}.`
+              : `${serviceName}${formData.date ? ` (${formatHavanamDate(formData.date, 'te-IN')})` : ''} సీటు ${formData.name} కోసం బుక్ అయింది.`
+            : isEn
+              ? `${serviceName} on ${formData.date} for ${formData.name}.`
+              : `${serviceName} ${t('booking.summaryOn')} ${formData.date} ${t('booking.summaryFor')} ${formData.name}.`
     );
-    setWhatsappUrl(`https://wa.me/919876543210?text=${encodeURIComponent(msg)}`);
+    setWhatsappUrl(`https://wa.me/919014159790?text=${encodeURIComponent(msg)}`);
     setSubmitted(true);
     setStep('done');
   };
@@ -232,7 +288,7 @@ export default function BookingModal({
       setStep('done');
       return;
     }
-    if (isKamyamu) {
+    if (hasPayment) {
       setStep('payment');
       return;
     }
@@ -359,18 +415,20 @@ export default function BookingModal({
   };
 
   const confirmAfterManualPay = () => {
+    const refSuffix = paymentRef.trim() ? ` | Ref: ${paymentRef.trim()}` : '';
     const methodLabel =
       formData.paymentMethod === 'upi'
         ? isEn
-          ? `UPI ${amountLabel} (Pending verification)`
-          : `UPI ${amountLabel} (నిర్ధారణ పెండింగ్)`
+          ? `UPI ${amountLabel} (Completed${refSuffix})`
+          : `UPI ${amountLabel} (చెల్లింపు పూర్తయింది${refSuffix})`
         : formData.paymentMethod === 'bank'
           ? isEn
-            ? `Bank Transfer ${amountLabel} (Pending verification)`
-            : `బ్యాంక్ బదిలీ ${amountLabel} (నిర్ధారణ పెండింగ్)`
+            ? `Bank Transfer ${amountLabel} (Completed${refSuffix})`
+            : `బ్యాంక్ బదిలీ ${amountLabel} (చెల్లింపు పూర్తయింది${refSuffix})`
           : isEn
-            ? `Card/Netbanking ${amountLabel}`
-            : `కార్డు/నెట్‌బ్యాంకింగ్ ${amountLabel}`;
+            ? `Card/Netbanking ${amountLabel}${refSuffix}`
+            : `కార్డు/నెట్‌బ్యాంకింగ్ ${amountLabel}${refSuffix}`;
+    setPaymentStatus('paid');
     finishBooking(methodLabel);
   };
 
@@ -384,7 +442,7 @@ export default function BookingModal({
       aria-modal="true"
       aria-labelledby="modalTitle"
     >
-      <div className={`modal-dialog ${isKamyamu ? 'booking-modal-wide' : ''}`}>
+      <div className={`modal-dialog ${hasPayment ? 'booking-modal-wide' : ''}`}>
         <div className="dhead">
           <h3 id="modalTitle">
             {step === 'payment' ? t('booking.paymentTitle') : t('booking.title')}
@@ -394,7 +452,7 @@ export default function BookingModal({
           </button>
         </div>
 
-        {isKamyamu && !submitted && (
+        {hasPayment && !submitted && (
           <div className="booking-steps" aria-hidden="true">
             <span className={step === 'details' ? 'is-active' : 'is-done'}>1. {t('booking.stepDetails')}</span>
             <span className="booking-steps-sep">→</span>
@@ -407,7 +465,7 @@ export default function BookingModal({
             <div className="tick">✓</div>
             <h3 className="booking-success-title">{t('booking.ready')}</h3>
             <p className="booking-success-text">{summary}</p>
-            {isKamyamu && (
+            {hasPayment && (
               <div className="booking-paid-badge">
                 {paymentStatus === 'paid'
                   ? t('booking.paymentSuccess')
@@ -439,10 +497,12 @@ export default function BookingModal({
                 <span>{t('booking.msgCeremony')}</span>
                 <strong>{serviceName}</strong>
               </div>
-              <div className="booking-order-row">
-                <span>{t('booking.msgSamagri')}</span>
-                <strong>{samagriLabel}</strong>
-              </div>
+              {isKamyamu && (
+                <div className="booking-order-row">
+                  <span>{t('booking.msgSamagri')}</span>
+                  <strong>{samagriLabel}</strong>
+                </div>
+              )}
               <div className="booking-order-row booking-order-total">
                 <span>{t('booking.selectedAmount')}</span>
                 <strong>{amountLabel}</strong>
@@ -546,11 +606,44 @@ export default function BookingModal({
               </div>
             )}
 
+            {formData.paymentMethod !== 'card' && (
+              <div className="booking-pay-confirm-gate" style={{ marginTop: 12, padding: '12px', background: '#FFFDF8', border: '1px solid #DCCB9B', borderRadius: 10 }}>
+                <label style={{ display: 'block', marginBottom: 8, fontSize: '0.88rem', fontWeight: 600, color: '#073B2A' }}>
+                  {isEn ? 'Transaction ID / UTR (Optional)' : 'లావాదేవీ ID / UTR (ఐచ్ఛికం)'}
+                  <input
+                    type="text"
+                    value={paymentRef}
+                    onChange={(e) => setPaymentRef(e.target.value)}
+                    placeholder={isEn ? 'Enter UPI / Bank reference number' : 'UPI / బ్యాంక్ రిఫరెన్స్ నంబర్'}
+                    style={{ marginTop: 4 }}
+                  />
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600, color: '#073B2A' }}>
+                  <input
+                    type="checkbox"
+                    checked={paymentDoneChecked}
+                    onChange={(e) => setPaymentDoneChecked(e.target.checked)}
+                    style={{ width: 16, height: 16 }}
+                  />
+                  <span>
+                    {isEn
+                      ? `I have completed the ${amountLabel} payment`
+                      : `నేను ${amountLabel} చెల్లింపు పూర్తి చేశాను`}
+                  </span>
+                </label>
+              </div>
+            )}
+
             <div className="booking-pay-actions">
               <button type="button" className="btn ghost" onClick={() => setStep('details')}>
                 {t('booking.backDetails')}
               </button>
-              <button type="button" className="btn primary" onClick={confirmAfterManualPay}>
+              <button
+                type="button"
+                className="btn primary"
+                disabled={formData.paymentMethod !== 'card' && !paymentDoneChecked}
+                onClick={confirmAfterManualPay}
+              >
                 {t('booking.iHavePaid')}
               </button>
             </div>
@@ -580,14 +673,14 @@ export default function BookingModal({
                 name="phone"
                 type="tel"
                 required
-                placeholder="+91 98765 43210"
+                placeholder="+91 90141 59790"
                 autoComplete="tel"
                 value={formData.phone}
                 onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value }))}
               />
             </label>
 
-            {!isSamuhika && (
+            {!isSamuhika ? (
               <label>
                 {t('booking.date')}
                 <input
@@ -598,6 +691,44 @@ export default function BookingModal({
                   value={formData.date}
                   onChange={(e) => setFormData((p) => ({ ...p, date: e.target.value }))}
                 />
+              </label>
+            ) : (
+              <label>
+                {isEn ? 'Select Upcoming Havanam Date' : 'రాబోయే హవన తేదీని ఎంచుకోండి'}
+                {upcomingMonthGroups.length > 0 ? (
+                  <select
+                    name="date"
+                    required
+                    value={formData.date}
+                    onChange={(e) => setFormData((p) => ({ ...p, date: e.target.value }))}
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: 8,
+                      border: '1px solid #DCCB9B',
+                      background: '#FFFDF8',
+                      color: '#073B2A',
+                      fontWeight: 600,
+                      fontSize: '0.95rem',
+                      marginTop: 4
+                    }}
+                  >
+                    <option value="">
+                      {isEn ? '-- Choose an upcoming date --' : '-- రాబోయే తేదీని ఎంచుకోండి --'}
+                    </option>
+                    {upcomingHavanamDates.map((iso) => (
+                      <option key={iso} value={iso}>
+                        {formatHavanamDate(iso, isEn ? 'en-IN' : 'te-IN')}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <div style={{ padding: '8px 12px', marginTop: 4, background: '#FFF8E9', border: '1px dashed #C9972D', borderRadius: 8, fontSize: '0.84rem', color: '#4F6354' }}>
+                    {isEn
+                      ? 'No upcoming dates scheduled yet. Acharyulu Garu will share the next date on WhatsApp.'
+                      : 'ఇంకా రాబోయే తేదీలు సెట్ చేయబడలేదు. ఆచార్యులు గారు తదుపరి తేదీని WhatsAppలో తెలియజేస్తారు.'}
+                  </div>
+                )}
               </label>
             )}
 
@@ -687,7 +818,6 @@ export default function BookingModal({
                                     ? 'Click here to get required pooja samagri'
                                     : 'కావలసిన పూజా సామగ్రి వివరాలు ఇక్కడ చూడండి'}
                                 </span>
-                                <span className="samagri-btn-arrow" aria-hidden="true">→</span>
                               </button>
                             )}
 
@@ -729,17 +859,30 @@ export default function BookingModal({
               />
             </label>
 
+            {isFixedPrice && (
+              <div className="booking-order-card" style={{ marginBottom: 12 }}>
+                <div className="booking-order-row booking-order-total">
+                  <span>{isEn ? 'Service Fee' : 'సేవా రుసుము'}</span>
+                  <strong>{amountLabel}</strong>
+                </div>
+              </div>
+            )}
+
             <button
               className="btn primary btn-full booking-submit-btn"
               type="submit"
               disabled={Boolean(isSamuhika && samuhikaSlots?.isFull)}
             >
-              {isKamyamu
-                ? t('booking.continuePayment')
+              {hasPayment
+                ? isFixedPrice
+                  ? isEn
+                    ? `Proceed to Payment (${amountLabel})`
+                    : `చెల్లింపుకు వెళ్లండి (${amountLabel})`
+                  : t('booking.continuePayment')
                 : isSamuhika
                   ? isEn
-                    ? 'Confirm Seat Booking →'
-                    : 'సీటు బుకింగ్ నిర్ధారించండి →'
+                    ? 'Confirm Seat Booking'
+                    : 'సీటు బుకింగ్ నిర్ధారించండి'
                   : t('booking.confirm')}
             </button>
           </form>

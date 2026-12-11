@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { KAMYAMU_HOMAMS } from '../../data/kamyamuData';
 import { getKamyamuHomams, saveKamyamuHomam, deleteKamyamuHomam } from '../../utils/adminDataService';
+import { getKamyamuSamagriForAdmin, syncKamyamuSamagriFromCloud } from '../../data/kamyamuSamagriData';
+import AdminImageField from './AdminImageField';
+import AdminBilingualField from './AdminBilingualField';
+import AdminKamyamuSamagri from './AdminKamyamuSamagri';
 
 export default function AdminKamyamu() {
   const getInitialItems = () => {
@@ -15,10 +19,13 @@ export default function AdminKamyamu() {
   const [items, setItems] = useState(getInitialItems);
   const [loading, setLoading] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [samagriTarget, setSamagriTarget] = useState(null);
+  const [samagriTick, setSamagriTick] = useState(0);
   const [statusMsg, setStatusMsg] = useState('');
 
   useEffect(() => {
     loadData();
+    syncKamyamuSamagriFromCloud().then(() => setSamagriTick((t) => t + 1));
   }, []);
 
   const loadData = async () => {
@@ -97,32 +104,32 @@ export default function AdminKamyamu() {
         {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
       </div>
 
+      {samagriTarget && (
+        <AdminKamyamuSamagri
+          homam={samagriTarget}
+          onClose={() => setSamagriTarget(null)}
+          onSaved={(action) => {
+            setSamagriTick((t) => t + 1);
+            setStatusMsg(action === 'reset' ? 'Samagri reset to default!' : 'Pooja Samagri saved!');
+            setTimeout(() => setStatusMsg(''), 3000);
+          }}
+        />
+      )}
+
       {editingItem && (
         <form onSubmit={handleSave} className="admin-form-card">
           <h3>{items.some((i) => i.id === editingItem.id) ? 'Edit Homam' : 'New Homam'}</h3>
 
-          <div className="admin-form-row">
-            <div className="admin-form-group">
-              <label>Name (English):</label>
-              <input
-                type="text"
-                value={editingItem.name || ''}
-                onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })}
-                required
-                className="admin-input"
-              />
-            </div>
-            <div className="admin-form-group">
-              <label>Telugu Name:</label>
-              <input
-                type="text"
-                value={editingItem.teluguName || ''}
-                onChange={(e) => setEditingItem({ ...editingItem, teluguName: e.target.value })}
-                required
-                className="admin-input"
-              />
-            </div>
-          </div>
+          <AdminBilingualField
+            labelEn="Name (English):"
+            labelTe="Telugu Name:"
+            valueEn={editingItem.name || ''}
+            valueTe={editingItem.teluguName || ''}
+            onChangeEn={(v) => setEditingItem((prev) => ({ ...prev, name: v }))}
+            onChangeTe={(v) => setEditingItem((prev) => ({ ...prev, teluguName: v }))}
+            requiredEn
+            requiredTe
+          />
 
           <div className="admin-form-row">
             <div className="admin-form-group">
@@ -151,77 +158,41 @@ export default function AdminKamyamu() {
             </div>
           </div>
 
-          <div className="admin-form-row">
-            <div className="admin-form-group">
-              <label>Duration (English):</label>
-              <input
-                type="text"
-                value={editingItem.duration || ''}
-                onChange={(e) => setEditingItem({ ...editingItem, duration: e.target.value })}
-                className="admin-input"
-              />
-            </div>
-            <div className="admin-form-group">
-              <label>Duration (Telugu):</label>
-              <input
-                type="text"
-                value={editingItem.durationTe || ''}
-                onChange={(e) => setEditingItem({ ...editingItem, durationTe: e.target.value })}
-                className="admin-input"
-              />
-            </div>
-          </div>
+          <AdminBilingualField
+            labelEn="Duration (English):"
+            labelTe="Duration (Telugu):"
+            valueEn={editingItem.duration || ''}
+            valueTe={editingItem.durationTe || ''}
+            onChangeEn={(v) => setEditingItem((prev) => ({ ...prev, duration: v }))}
+            onChangeTe={(v) => setEditingItem((prev) => ({ ...prev, durationTe: v }))}
+          />
 
-          <div className="admin-form-group">
-            <label>Image URL:</label>
-            <input
-              type="text"
-              value={editingItem.image || ''}
-              onChange={(e) => setEditingItem({ ...editingItem, image: e.target.value })}
-              className="admin-input"
-            />
-          </div>
+          <AdminImageField
+            label="Image"
+            value={editingItem.image || ''}
+            onChange={(url) => setEditingItem({ ...editingItem, image: url })}
+            folder="kamyamu"
+          />
 
-          <div className="admin-form-row">
-            <div className="admin-form-group">
-              <label>Deity (English):</label>
-              <input
-                type="text"
-                value={editingItem.deity || ''}
-                onChange={(e) => setEditingItem({ ...editingItem, deity: e.target.value })}
-                className="admin-input"
-              />
-            </div>
-            <div className="admin-form-group">
-              <label>Deity (Telugu):</label>
-              <input
-                type="text"
-                value={editingItem.deityTe || ''}
-                onChange={(e) => setEditingItem({ ...editingItem, deityTe: e.target.value })}
-                className="admin-input"
-              />
-            </div>
-          </div>
+          <AdminBilingualField
+            labelEn="Deity (English):"
+            labelTe="Deity (Telugu):"
+            valueEn={editingItem.deity || ''}
+            valueTe={editingItem.deityTe || ''}
+            onChangeEn={(v) => setEditingItem((prev) => ({ ...prev, deity: v }))}
+            onChangeTe={(v) => setEditingItem((prev) => ({ ...prev, deityTe: v }))}
+          />
 
-          <div className="admin-form-group">
-            <label>Description (English):</label>
-            <textarea
-              rows="3"
-              value={editingItem.desc || ''}
-              onChange={(e) => setEditingItem({ ...editingItem, desc: e.target.value })}
-              className="admin-input"
-            />
-          </div>
-
-          <div className="admin-form-group">
-            <label>Description (Telugu):</label>
-            <textarea
-              rows="3"
-              value={editingItem.descTe || ''}
-              onChange={(e) => setEditingItem({ ...editingItem, descTe: e.target.value })}
-              className="admin-input"
-            />
-          </div>
+          <AdminBilingualField
+            labelEn="Description (English):"
+            labelTe="Description (Telugu):"
+            valueEn={editingItem.desc || ''}
+            valueTe={editingItem.descTe || ''}
+            onChangeEn={(v) => setEditingItem((prev) => ({ ...prev, desc: v }))}
+            onChangeTe={(v) => setEditingItem((prev) => ({ ...prev, descTe: v }))}
+            multiline
+            rows={3}
+          />
 
           <div className="admin-form-btns">
             <button type="submit" className="admin-btn admin-btn-success">Save</button>
@@ -239,6 +210,7 @@ export default function AdminKamyamu() {
               <th>Category</th>
               <th>Duration</th>
               <th>Price</th>
+              <th>Pooja Samagri</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -261,7 +233,33 @@ export default function AdminKamyamu() {
                 <td>{item.duration || '-'}</td>
                 <td>{item.price ? `₹${item.price}` : 'On Request'}</td>
                 <td>
-                  <button className="admin-btn admin-btn-sm" onClick={() => setEditingItem(item)}>Edit</button>
+                  {(() => {
+                    const s = getKamyamuSamagriForAdmin(item);
+                    const total = (s.main?.length || 0) + (s.fresh?.length || 0) + (s.home?.length || 0);
+                    return (
+                      <button
+                        type="button"
+                        className="admin-btn admin-btn-sm"
+                        onClick={() => {
+                          setEditingItem(null);
+                          setSamagriTarget(item);
+                        }}
+                      >
+                        📋 Samagri ({total})
+                      </button>
+                    );
+                  })()}
+                </td>
+                <td>
+                  <button
+                    className="admin-btn admin-btn-sm"
+                    onClick={() => {
+                      setSamagriTarget(null);
+                      setEditingItem(item);
+                    }}
+                  >
+                    Edit
+                  </button>
                   <button className="admin-btn admin-btn-sm admin-btn-danger" style={{ marginLeft: '6px' }} onClick={() => handleDelete(item.id)}>Delete</button>
                 </td>
               </tr>

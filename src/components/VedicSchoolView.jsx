@@ -242,7 +242,7 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
             </span>
             <span className="vedic-announcement-text">
               {isEn
-                ? 'Admissions Open for April – May 2027 Batch'
+                ? 'Admissions Opens from April – May 2027 Batch'
                 : 'ఏప్రిల్ – మే 2027 బ్యాచ్ ప్రవేశాలు ప్రారంభమయ్యాయి'}
             </span>
           </div>
@@ -390,17 +390,6 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
                   </ul>
                 </div>
 
-                <div className="veda-meta-row">
-                  <div>
-                    <span className="meta-lbl">{t('vedic.ageGroup')}</span>
-                    <span className="meta-val">{isEn ? veda.ageGroup : veda.ageGroupTe}</span>
-                  </div>
-                  <div>
-                    <span className="meta-lbl">{t('vedic.coursePeriod')}</span>
-                    <span className="meta-val">{isEn ? veda.duration : veda.durationTe}</span>
-                  </div>
-                </div>
-
                 <div className="veda-card-actions">
                   <button
                     type="button"
@@ -408,7 +397,6 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
                     onClick={() => handleEnrollVeda(isEn ? veda.name : veda.teluguName)}
                   >
                     <span>{t('vedic.enrollNow')}</span>
-                    <span className="btn-arrow">&rarr;</span>
                   </button>
                 </div>
               </div>
@@ -447,7 +435,6 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
               <div className="pillar-icon">{pillar.icon}</div>
               {isEn ? (
                 <>
-                  <div className="pillar-telugu">{pillar.teluguTitle}</div>
                   <h4 className="pillar-title">{pillar.title}</h4>
                   <p className="pillar-desc">{pillar.desc}</p>
                 </>
@@ -460,33 +447,6 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
             </div>
           ))}
         </div>
-
-        <div className="vedic-routine-toggle-wrap">
-          <button
-            type="button"
-            className="btn ghost vedic-routine-toggle"
-            onClick={() => setShowRoutine(!showRoutine)}
-          >
-            <span>{showRoutine ? t('vedic.hideRoutine') : t('vedic.showRoutine')}</span>
-          </button>
-        </div>
-
-        {showRoutine && (
-          <div className="vedic-routine-container">
-            <h3 className="routine-heading">{t('vedic.routineHeading')}</h3>
-            <div className="routine-timeline">
-              {DAILY_ROUTINE.map((item, idx) => (
-                <div className="routine-row" key={idx}>
-                  <div className="routine-time">{item.time}</div>
-                  <div className="routine-info">
-                    <strong>{isEn ? item.title : item.titleTe}</strong>
-                    <p>{isEn ? item.desc : item.descTe}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </section>
 
       <section ref={formRef} id="admission-form" className="wrap vedic-form-section" aria-label="Admission Form">
@@ -506,7 +466,7 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
             <h2 className="vedic-form-title">{t('vedic.formTitle')}</h2>
 
             <div className="vedic-form-session-tag">
-              {isEn ? 'Admissions Open: April – May 2027' : 'ప్రవేశాలు ప్రారంభం: ఏప్రిల్ – మే 2027'}
+              {isEn ? 'Admissions Open From : April – May 2027' : 'ప్రవేశాలు ప్రారంభం: ఏప్రిల్ – మే 2027'}
             </div>
 
             <p className="vedic-form-desc">{t('vedic.formDesc')}</p>
@@ -554,7 +514,7 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
 
               <div className="success-actions">
                 <a
-                  href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                  href={`https://wa.me/919014159790?text=${encodeURIComponent(
                     isEn
                       ? `*Vedic School Enrollment Application*\n` +
                         `*Ref No:* ${submittedData.enrollmentId}\n` +
@@ -913,13 +873,9 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
                   ) : (
                     <>
                       <span>{t('vedic.submitEnroll')}</span>
-                      <span className="btn-arrow">&rarr;</span>
                     </>
                   )}
                 </button>
-                <div className="form-security-note">
-                  🔒 {t('vedic.securityNote')}
-                </div>
               </div>
             </form>
           )}
@@ -937,7 +893,7 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
             </div>
             <div>
               <strong>📞 {t('vedic.contactHelp')}</strong><br />
-              +91 98765 43210 (9:00 AM – 6:00 PM)
+              +91 90141 59790 (9:00 AM – 6:00 PM)
             </div>
             <div>
               <strong>✉ {t('vedic.contactEmail')}</strong><br />

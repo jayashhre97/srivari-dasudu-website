@@ -46,7 +46,7 @@ export default function EventsView({ onNavigate, onBook }) {
             Vedic Purohits at your home, venue, or with direct Sankalpam at Sri Mudupula Venkanna Temple.
           </p>
           <button className="btn ghost" onClick={() => onNavigate('home')}>
-            &larr; Back to Home
+            Back to Home
           </button>
         </div>
       </div>
@@ -136,7 +136,7 @@ export default function EventsView({ onNavigate, onBook }) {
                     className="btn primary ritual-btn"
                     onClick={() => onBook(`${item.no}. ${item.name}`)}
                   >
-                    Book Ritual Sankalpam &rarr;
+                    Book Ritual Sankalpam
                   </button>
                 </div>
               </div>

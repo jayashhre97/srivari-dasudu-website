@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { getRecentActivities, saveRecentActivity, deleteRecentActivity } from '../../utils/adminDataService';
+import AdminImageField from './AdminImageField';
+import AdminBilingualField from './AdminBilingualField';
+import { useAdminI18n } from '../../utils/adminI18n';
 
 const DEFAULT_ACTIVITIES = [
   {
@@ -37,6 +40,7 @@ const DEFAULT_ACTIVITIES = [
 ];
 
 export default function AdminRecentActivities() {
+  const { label, pick } = useAdminI18n();
   const getInitialItems = () => {
     try {
       const local = localStorage.getItem('srivari_recent_activities');
@@ -114,7 +118,7 @@ export default function AdminRecentActivities() {
     <div className="admin-section-container">
       <div className="admin-actions-bar">
         <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
-          + Add New Activity
+          {pick('+ Add New Activity', '+ కొత్త కార్యక్రమాన్ని జోడించండి')}
         </button>
         {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
       </div>
@@ -123,39 +127,25 @@ export default function AdminRecentActivities() {
         <form onSubmit={handleSave} className="admin-form-card">
           <h3>{items.find((i) => i.id === editingItem.id) ? 'Edit Activity' : 'New Activity'}</h3>
 
-          <div className="admin-form-group">
-            <label>Category Name (English):</label>
-            <input
-              type="text"
-              value={editingItem.categoryEn || ''}
-              onChange={(e) => setEditingItem({ ...editingItem, categoryEn: e.target.value })}
-              required
-              className="admin-input"
-            />
-          </div>
+          <AdminBilingualField
+            labelEn="Category Name (English):"
+            labelTe="Category Name (Telugu):"
+            valueEn={editingItem.categoryEn || ''}
+            valueTe={editingItem.categoryTe || ''}
+            onChangeEn={(v) => setEditingItem((prev) => ({ ...prev, categoryEn: v }))}
+            onChangeTe={(v) => setEditingItem((prev) => ({ ...prev, categoryTe: v }))}
+            requiredEn
+            requiredTe
+          />
 
-          <div className="admin-form-group">
-            <label>Category Name (Telugu):</label>
-            <input
-              type="text"
-              value={editingItem.categoryTe || ''}
-              onChange={(e) => setEditingItem({ ...editingItem, categoryTe: e.target.value })}
-              required
-              className="admin-input"
-            />
-          </div>
-
-          <div className="admin-form-group">
-            <label>Image URL / Path:</label>
-            <input
-              type="text"
-              value={editingItem.image || ''}
-              onChange={(e) => setEditingItem({ ...editingItem, image: e.target.value })}
-              required
-              placeholder="/images/cards/..."
-              className="admin-input"
-            />
-          </div>
+          <AdminImageField
+            label="Image"
+            value={editingItem.image || ''}
+            onChange={(url) => setEditingItem({ ...editingItem, image: url })}
+            folder="recent-activities"
+            required
+            placeholder="/images/cards/..."
+          />
 
           <div className="admin-form-group">
             <label>Target Page Link (e.g. goseva, kamyamu, smartam, remedies):</label>
@@ -170,14 +160,14 @@ export default function AdminRecentActivities() {
 
           <div className="admin-form-btns">
             <button type="submit" className="admin-btn admin-btn-success">
-              Save
+              {label('save')}
             </button>
             <button
               type="button"
               className="admin-btn admin-btn-secondary"
               onClick={() => setEditingItem(null)}
             >
-              Cancel
+              {label('cancel')}
             </button>
           </div>
         </form>
@@ -187,11 +177,11 @@ export default function AdminRecentActivities() {
         <table className="admin-table">
           <thead>
             <tr>
-              <th>Image</th>
-              <th>English Name</th>
-              <th>Telugu Name</th>
-              <th>Target Page</th>
-              <th>Actions</th>
+              <th>{label('image')}</th>
+              <th>{pick('English Name', 'ఆంగ్ల పేరు')}</th>
+              <th>{pick('Telugu Name', 'తెలుగు పేరు')}</th>
+              <th>{pick('Target Page', 'లక్ష్య పేజీ')}</th>
+              <th>{label('actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -213,14 +203,14 @@ export default function AdminRecentActivities() {
                     className="admin-btn admin-btn-sm"
                     onClick={() => setEditingItem(act)}
                   >
-                    Edit
+                    {label('edit')}
                   </button>
                   <button
                     className="admin-btn admin-btn-sm admin-btn-danger"
                     onClick={() => handleDelete(act.id)}
                     style={{ marginLeft: '8px' }}
                   >
-                    Delete
+                    {label('delete')}
                   </button>
                 </td>
               </tr>

@@ -35,7 +35,6 @@ export default function HomeRemedies({ onNavigate }) {
 
           <button type="button" className="view-all-gold-btn" onClick={() => onNavigate('remedies')}>
             <span>{t('home.remedies.viewAll')}</span>
-            <span className="arrow-sym">&rarr;</span>
           </button>
         </div>
 
@@ -83,7 +82,6 @@ export default function HomeRemedies({ onNavigate }) {
                     }}
                   >
                     <span>{t('home.remedies.viewAll')}</span>
-                    <span>&rarr;</span>
                   </a>
                 </div>
               </div>

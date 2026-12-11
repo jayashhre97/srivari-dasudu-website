@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { VEDIC_DATA, VEDIC_CURRICULUM_STEPS, GURUKUL_PILLARS, DAILY_ROUTINE } from '../../data/vedicData';
 import { getVedicData, saveVedicItem } from '../../utils/adminDataService';
+import AdminImageField from './AdminImageField';
+import AdminBilingualField from './AdminBilingualField';
 
 export default function AdminVedicSchool() {
   const getInitialVedas = () => {
@@ -85,26 +87,14 @@ export default function AdminVedicSchool() {
             </div>
           </div>
 
-          <div className="admin-form-row">
-            <div className="admin-form-group">
-              <label>Subtitle (English):</label>
-              <input
-                type="text"
-                value={editingVeda.subtitle || ''}
-                onChange={(e) => setEditingVeda({ ...editingVeda, subtitle: e.target.value })}
-                className="admin-input"
-              />
-            </div>
-            <div className="admin-form-group">
-              <label>Subtitle (Telugu):</label>
-              <input
-                type="text"
-                value={editingVeda.subtitleTe || ''}
-                onChange={(e) => setEditingVeda({ ...editingVeda, subtitleTe: e.target.value })}
-                className="admin-input"
-              />
-            </div>
-          </div>
+          <AdminBilingualField
+            labelEn="Subtitle (English):"
+            labelTe="Subtitle (Telugu):"
+            valueEn={editingVeda.subtitle || ''}
+            valueTe={editingVeda.subtitleTe || ''}
+            onChangeEn={(v) => setEditingVeda((prev) => ({ ...prev, subtitle: v }))}
+            onChangeTe={(v) => setEditingVeda((prev) => ({ ...prev, subtitleTe: v }))}
+          />
 
           <div className="admin-form-row">
             <div className="admin-form-group">
@@ -137,36 +127,24 @@ export default function AdminVedicSchool() {
                 className="admin-input"
               />
             </div>
-            <div className="admin-form-group">
-              <label>Image URL:</label>
-              <input
-                type="text"
-                value={editingVeda.image || ''}
-                onChange={(e) => setEditingVeda({ ...editingVeda, image: e.target.value })}
-                className="admin-input"
-              />
-            </div>
-          </div>
-
-          <div className="admin-form-group">
-            <label>Description (English):</label>
-            <textarea
-              rows="3"
-              value={editingVeda.desc || ''}
-              onChange={(e) => setEditingVeda({ ...editingVeda, desc: e.target.value })}
-              className="admin-input"
+            <AdminImageField
+              label="Image"
+              value={editingVeda.image || ''}
+              onChange={(url) => setEditingVeda({ ...editingVeda, image: url })}
+              folder="vedic-school"
             />
           </div>
 
-          <div className="admin-form-group">
-            <label>Description (Telugu):</label>
-            <textarea
-              rows="3"
-              value={editingVeda.descTe || ''}
-              onChange={(e) => setEditingVeda({ ...editingVeda, descTe: e.target.value })}
-              className="admin-input"
-            />
-          </div>
+          <AdminBilingualField
+            labelEn="Description (English):"
+            labelTe="Description (Telugu):"
+            valueEn={editingVeda.desc || ''}
+            valueTe={editingVeda.descTe || ''}
+            onChangeEn={(v) => setEditingVeda((prev) => ({ ...prev, desc: v }))}
+            onChangeTe={(v) => setEditingVeda((prev) => ({ ...prev, descTe: v }))}
+            multiline
+            rows={3}
+          />
 
           <div className="admin-form-btns">
             <button type="submit" className="admin-btn admin-btn-success">Save</button>

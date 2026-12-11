@@ -14,7 +14,6 @@ export default function HomeFeatured({ onNavigate, onBook }) {
           </div>
           <button className="link" onClick={() => onNavigate('events')}>
             <span>View All 15 Events</span>
-            <span>&rarr;</span>
           </button>
         </div>
 
@@ -61,7 +60,7 @@ export default function HomeFeatured({ onNavigate, onBook }) {
 
         <div className="home-featured-footer">
           <button className="btn primary" onClick={() => onNavigate('events')}>
-            View All Remedies &amp; Events (15) &rarr;
+            View All Remedies &amp; Events (15)
           </button>
         </div>
       </div>

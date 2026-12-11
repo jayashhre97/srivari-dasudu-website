@@ -222,7 +222,7 @@ export default function GosevaDonation({ isEn }) {
                       name="phone"
                       value={form.phone}
                       onChange={handleFieldChange}
-                      placeholder="+91 98765 43210"
+                      placeholder="+91 90141 59790"
                       className="form-input"
                       required
                     />
@@ -298,7 +298,7 @@ export default function GosevaDonation({ isEn }) {
                     rel="noopener noreferrer"
                     className="btn primary"
                   >
-                    {isEn ? 'Confirm via WhatsApp →' : 'వాట్సాప్‌లో నిర్ధారించండి →'}
+                    {isEn ? 'Confirm via WhatsApp' : 'వాట్సాప్‌లో నిర్ధారించండి'}
                   </a>
                   <button
                     type="button"

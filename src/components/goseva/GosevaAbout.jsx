@@ -50,7 +50,7 @@ export default function GosevaAbout({ isEn, onScrollTo }) {
                 className="btn primary"
                 onClick={() => onScrollTo('goseva-monthly-pooja')}
               >
-                {isEn ? 'Participate in Monthly Go Pooja →' : 'నెలవారీ గోపూజలో పాల్గొనండి →'}
+                {isEn ? 'Participate in Monthly Go Pooja' : 'నెలవారీ గోపూజలో పాల్గొనండి'}
               </button>
             </div>
           </div>
@@ -62,7 +62,7 @@ export default function GosevaAbout({ isEn, onScrollTo }) {
               <span className="card-corner corner-bl" aria-hidden="true" />
               <span className="card-corner corner-br" aria-hidden="true" />
               <img
-                src="/images/kamadhenu-bg.jpg"
+                src="/images/goseva/goseva-about-feeding.jpg"
                 alt="Sacred Gomatha cared for in a traditional temple goshala"
                 className="goseva-about-photo"
                 loading="lazy"

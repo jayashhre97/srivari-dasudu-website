@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { getContactInfo, saveContactInfo } from '../../utils/adminDataService';
+import AdminBilingualField from './AdminBilingualField';
 
 const DEFAULT_CONTACT = {
-  phoneDisplay: '+91 98765 43210',
-  phoneDigits: '919876543210',
+  phoneDisplay: '+91 90141 59790',
+  phoneDigits: '919014159790',
   email: 'seva@srivaridasudu.org',
-  addressEn: 'Sri Vari Dasudu Adyatmika Kuteer, Visakhapatnam, Andhra Pradesh',
-  addressTe: 'శ్రీ వారి దాసుడు ఆధ్యాత్మిక కుటీరం, విశాఖపట్నం, ఆంధ్రప్రదేశ్',
+  addressEn: 'Srivari Dasudu Adyatmika Kuteer, Peetam Street, Opp Govt ZP High School, Majjivalasa Village, Bheemili Mandal, Visakhapatnam – 531162',
+  addressTe: 'శ్రీవారి దాసుడు ఆధ్యాత్మిక కుటీరం, పీఠం వీధి, ప్రభుత్వ జడ్‌పి హైస్కూల్ ఎదురుగా, మజ్జివలస గ్రామం, భీమిలి మండలం, విశాఖపట్నం – 531162',
   bankName: 'State Bank of India',
   accountName: 'Sri Vari Dasudu Adyatmika Kuteer',
   accountNumber: '12345678901',
@@ -75,7 +76,7 @@ export default function AdminContact() {
             />
           </div>
           <div className="admin-form-group">
-            <label>WhatsApp / Phone Digits (e.g. 919876543210):</label>
+            <label>WhatsApp / Phone Digits (e.g. 919014159790):</label>
             <input
               type="text"
               value={contact.phoneDigits || ''}
@@ -95,25 +96,16 @@ export default function AdminContact() {
           />
         </div>
 
-        <div className="admin-form-group">
-          <label>Address (English):</label>
-          <textarea
-            rows="2"
-            value={contact.addressEn || ''}
-            onChange={(e) => setContact({ ...contact, addressEn: e.target.value })}
-            className="admin-input"
-          />
-        </div>
-
-        <div className="admin-form-group">
-          <label>Address (Telugu):</label>
-          <textarea
-            rows="2"
-            value={contact.addressTe || ''}
-            onChange={(e) => setContact({ ...contact, addressTe: e.target.value })}
-            className="admin-input"
-          />
-        </div>
+        <AdminBilingualField
+          labelEn="Address (English):"
+          labelTe="Address (Telugu):"
+          valueEn={contact.addressEn || ''}
+          valueTe={contact.addressTe || ''}
+          onChangeEn={(v) => setContact((prev) => ({ ...prev, addressEn: v }))}
+          onChangeTe={(v) => setContact((prev) => ({ ...prev, addressTe: v }))}
+          multiline
+          rows={2}
+        />
 
         <h3 style={{ marginTop: '24px' }}>Bank Account & Donation Details</h3>
 

@@ -1,0 +1,43 @@
+import { useLanguage } from '../context/LanguageContext';
+
+export const ADMIN_LABELS = {
+  adminPanel: { en: '🙏 Admin Panel', te: '🙏 అడ్మిన్ ప్యానెల్' },
+  viewWebsite: { en: 'View Website', te: 'వెబ్‌సైట్ చూడండి' },
+  signOut: { en: 'Sign Out', te: 'లాగ్ అవుట్' },
+  save: { en: 'Save', te: 'సేవ్ చేయండి' },
+  cancel: { en: 'Cancel', te: 'రద్దు చేయండి' },
+  edit: { en: 'Edit', te: 'సవరించండి' },
+  delete: { en: 'Delete', te: 'తొలగించండి' },
+  saving: { en: 'Saving...', te: 'సేవ్ అవుతోంది...' },
+  saved: { en: 'Saved successfully!', te: 'విజయవంతంగా సేవ్ అయింది!' },
+  actions: { en: 'Actions', te: 'చర్యలు' },
+  image: { en: 'Image', te: 'చిత్రం' },
+  price: { en: 'Price (₹)', te: 'ధర (₹)' },
+  sections: {
+    'recent-activities': { en: 'Recent Activities', te: 'ఇటీవలి కార్యక్రమాలు' },
+    'spiritual-activities': { en: 'Spiritual Activities', te: 'ఆధ్యాత్మిక కార్యక్రమాలు' },
+    kynkara: { en: 'Kynkara Prasadams', te: 'కైంకర్య ప్రసాదాలు' },
+    kamyamu: { en: 'Kamyamu Homams', te: 'కామ్య హోమాలు' },
+    smartam: { en: 'Smartam Functions', te: 'స్మార్త కార్యక్రమాలు' },
+    'pitru-seva': { en: 'Pitru Seva', te: 'పితృ సేవ' },
+    'smarta-seva': { en: 'Samuhika Havanalu', te: 'సామూహిక హవనాలు' },
+    remedies: { en: 'Remedies', te: 'పరిహారాలు' },
+    goseva: { en: 'Gouseva', te: 'గోసేవ' },
+    'vedic-school': { en: 'Vedic School', te: 'వేద పాఠశాల' },
+    contact: { en: 'Contact Info', te: 'సంప్రదింపు వివరాలు' }
+  }
+};
+
+export function useAdminI18n() {
+  const { lang, setLang, isEn, isTe } = useLanguage();
+  const pick = (en, te) => (isEn ? en : te);
+  const label = (key) => {
+    const entry = ADMIN_LABELS[key];
+    return entry ? (isEn ? entry.en : entry.te) : key;
+  };
+  const sectionLabel = (id) => {
+    const entry = ADMIN_LABELS.sections[id];
+    return entry ? (isEn ? entry.en : entry.te) : id;
+  };
+  return { lang, setLang, isEn, isTe, pick, label, sectionLabel };
+}

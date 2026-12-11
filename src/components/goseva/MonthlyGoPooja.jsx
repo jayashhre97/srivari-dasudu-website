@@ -183,7 +183,7 @@ export default function MonthlyGoPooja({ isEn }) {
                       name="phone"
                       value={form.phone}
                       onChange={handleChange}
-                      placeholder="+91 98765 43210"
+                      placeholder="+91 90141 59790"
                       className="form-input"
                       required
                     />
@@ -255,7 +255,7 @@ export default function MonthlyGoPooja({ isEn }) {
                 </p>
                 <div className="success-actions">
                   <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn primary">
-                    {isEn ? 'Proceed via WhatsApp Coordinator →' : 'వాట్సాప్‌లో పూర్తి చేయండి →'}
+                    {isEn ? 'Proceed via WhatsApp Coordinator' : 'వాట్సాప్‌లో పూర్తి చేయండి'}
                   </a>
                   <button
                     type="button"

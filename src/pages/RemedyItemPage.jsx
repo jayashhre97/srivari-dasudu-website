@@ -271,7 +271,7 @@ export default function RemedyItemPage({ categoryId, itemNo, onNavigate, onBook 
                 {t('remedies.bookGuidance')}
               </button>
               <a
-                href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                href={`https://wa.me/919014159790?text=${encodeURIComponent(
                   isEn
                     ? `Namaskaram Acharyulu Garu,\nI watched the remedy video and need guidance.\n\nCategory: ${categoryTitle}\nRemedy No: ${item.no}\nRemedy: ${itemTitle}`
                     : `నమస్కారం ఆచార్యులు గారు,\nపరిహారం వీడియో చూశాను. మార్గదర్శనం కావాలి.\n\nవర్గం: ${categoryTitle}\nపరిహారం సంఖ్య: ${item.no}\nపరిహారం: ${itemTitle}`
@@ -335,7 +335,6 @@ export default function RemedyItemPage({ categoryId, itemNo, onNavigate, onBook 
                             onClick={openItem}
                           >
                             <span>{t('remedies.viewRemedy')}</span>
-                            <span>&rarr;</span>
                           </button>
                         </div>
                       </div>

@@ -1,9 +1,27 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { SMARTAM_FUNCTIONS } from '../data/smartamData';
 import { useLanguage } from '../context/LanguageContext';
+import { formatInr } from '../data/kamyamuPricing';
+import { getServicePrice, syncServicePricesFromCloud } from '../utils/servicePricing';
 
 export default function SmartamView({ onNavigate, onBook }) {
   const { t, isEn } = useLanguage();
+  const [smartamList, setSmartamList] = useState(() => {
+    try {
+      const local = localStorage.getItem('srivari_smartam');
+      return local ? JSON.parse(local) : SMARTAM_FUNCTIONS;
+    } catch {
+      return SMARTAM_FUNCTIONS;
+    }
+  });
+  const [, setPriceTick] = useState(0);
+
+  useEffect(() => {
+    syncServicePricesFromCloud();
+    const onPriceChange = () => setPriceTick((n) => n + 1);
+    window.addEventListener('srivari-prices-updated', onPriceChange);
+    return () => window.removeEventListener('srivari-prices-updated', onPriceChange);
+  }, []);
 
   return (
     <div className="page-wrapper smartam-page">
@@ -36,12 +54,18 @@ export default function SmartamView({ onNavigate, onBook }) {
             <button
               type="button"
               className="btn primary smartam-cta-btn"
-              onClick={() => onBook(isEn ? 'Book ceremony in Visakhapatnam' : 'విశాఖపట్నంలో శుభకార్యం బుకింగ్')}
+              onClick={() =>
+                onBook({
+                  serviceName: isEn ? 'Book ceremony in Visakhapatnam' : 'విశాఖపట్నంలో శుభకార్యం బుకింగ్',
+                  pricingType: 'fixed',
+                  amount: getServicePrice('smartam', 'default', 500)
+                })
+              }
             >
               {t('smartam.bookVizag')}
             </button>
             <a
-              href={`https://wa.me/919876543210?text=${encodeURIComponent(
+              href={`https://wa.me/919014159790?text=${encodeURIComponent(
                 isEn
                   ? 'Namaskaram Acharyulu Garu, I would like to consult about a ceremony in Visakhapatnam.'
                   : 'నమస్కారం ఆచార్యులు గారు, విశాఖపట్నంలో శుభకార్యం గురించి సంప్రదించాలనుకుంటున్నాను.'
@@ -78,9 +102,12 @@ export default function SmartamView({ onNavigate, onBook }) {
           </div>
         </div>
 
-        {/* 4. The 5 Smartam Cards */}
+        {/* 4. The Smartam Cards */}
         <div className="smartam-cards-grid">
-          {SMARTAM_FUNCTIONS.map((item) => (
+          {smartamList.map((item) => {
+            const itemPrice = getServicePrice('smartam', item.id, item.price);
+            const priceLabel = formatInr(itemPrice);
+            return (
             <article className="temple-card smartam-card" key={item.id}>
               <div className="card-corner corner-tl" aria-hidden="true" />
               <div className="card-corner corner-tr" aria-hidden="true" />
@@ -142,18 +169,31 @@ export default function SmartamView({ onNavigate, onBook }) {
                   </ul>
                 </div>
 
-                <div className="smartam-card-actions">
+                <div className="smartam-card-actions" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div className="service-price-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: '#FFF8E9', border: '1px solid #DCCB9B', borderRadius: 8 }}>
+                    <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#4F6354' }}>
+                      {isEn ? 'Booking Fee' : 'బుకింగ్ రుసుము'}
+                    </span>
+                    <strong style={{ fontSize: '1.08rem', color: '#073B2A' }}>{priceLabel}</strong>
+                  </div>
                   <button
                     type="button"
                     className="btn primary smartam-book-btn"
-                    onClick={() => onBook(isEn ? `${item.name} (Smartam)` : `${item.teluguName} (స్మార్తం)`)}
+                    onClick={() =>
+                      onBook({
+                        serviceName: isEn ? `${item.name} (Smartam)` : `${item.teluguName} (స్మార్తం)`,
+                        pricingType: 'fixed',
+                        amount: itemPrice
+                      })
+                    }
                   >
-                    {t('smartam.enquire')}
+                    {t('smartam.enquire')} ({priceLabel})
                   </button>
                 </div>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -173,7 +213,13 @@ export default function SmartamView({ onNavigate, onBook }) {
             <button
               type="button"
               className="btn primary"
-              onClick={() => onBook(isEn ? 'Smartam Samskara Booking' : 'స్మార్త సంస్కారాల బుకింగ్')}
+              onClick={() =>
+                onBook({
+                  serviceName: isEn ? 'Smartam Samskara Booking' : 'స్మార్త సంస్కారాల బుకింగ్',
+                  pricingType: 'fixed',
+                  amount: getServicePrice('smartam', 'default', 500)
+                })
+              }
             >
               {t('smartam.contactDirect')}
             </button>

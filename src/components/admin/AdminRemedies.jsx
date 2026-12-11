@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { REMEDIES_DATA, REMEDY_CATEGORIES } from '../../data/remediesData';
 import { getRemedies, saveRemedy, deleteRemedy } from '../../utils/adminDataService';
+import AdminImageField from './AdminImageField';
+import AdminBilingualField from './AdminBilingualField';
 
 export default function AdminRemedies() {
   const [categories, setCategories] = useState(REMEDY_CATEGORIES);
@@ -147,26 +149,14 @@ export default function AdminRemedies() {
           {editingRemedy && (
             <form onSubmit={handleSaveCategoryDetails} className="admin-form-card">
               <h3>Edit Category Overview</h3>
-              <div className="admin-form-row">
-                <div className="admin-form-group">
-                  <label>Title (English):</label>
-                  <input
-                    type="text"
-                    value={editingRemedy.title || ''}
-                    onChange={(e) => setEditingRemedy({ ...editingRemedy, title: e.target.value })}
-                    className="admin-input"
-                  />
-                </div>
-                <div className="admin-form-group">
-                  <label>Title (Telugu):</label>
-                  <input
-                    type="text"
-                    value={editingRemedy.titleTe || ''}
-                    onChange={(e) => setEditingRemedy({ ...editingRemedy, titleTe: e.target.value })}
-                    className="admin-input"
-                  />
-                </div>
-              </div>
+              <AdminBilingualField
+                labelEn="Title (English):"
+                labelTe="Title (Telugu):"
+                valueEn={editingRemedy.title || ''}
+                valueTe={editingRemedy.titleTe || ''}
+                onChangeEn={(v) => setEditingRemedy((prev) => ({ ...prev, title: v }))}
+                onChangeTe={(v) => setEditingRemedy((prev) => ({ ...prev, titleTe: v }))}
+              />
               <div className="admin-form-row">
                 <div className="admin-form-group">
                   <label>Header Video YouTube ID:</label>
@@ -177,15 +167,12 @@ export default function AdminRemedies() {
                     className="admin-input"
                   />
                 </div>
-                <div className="admin-form-group">
-                  <label>Image:</label>
-                  <input
-                    type="text"
-                    value={editingRemedy.image || ''}
-                    onChange={(e) => setEditingRemedy({ ...editingRemedy, image: e.target.value })}
-                    className="admin-input"
-                  />
-                </div>
+                <AdminImageField
+                  label="Image"
+                  value={editingRemedy.image || ''}
+                  onChange={(url) => setEditingRemedy({ ...editingRemedy, image: url })}
+                  folder="remedies"
+                />
               </div>
               <div className="admin-form-group">
                 <label>Description:</label>

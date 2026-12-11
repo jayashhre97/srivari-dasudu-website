@@ -1,21 +1,54 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { KYNKARA_CATEGORIES } from '../data/kynkaraData';
 import { useLanguage } from '../context/LanguageContext';
+import { getKynkaraCategories } from '../utils/adminDataService';
+import { KYNKARA_STORAGE_KEY } from '../components/admin/AdminKynkara';
 
 export default function KynkaraPage() {
   const { isEn } = useLanguage();
+
+  const readLocal = () => {
+    try {
+      const raw = localStorage.getItem(KYNKARA_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : KYNKARA_CATEGORIES;
+    } catch (e) {
+      return KYNKARA_CATEGORIES;
+    }
+  };
+
+  const [categories, setCategories] = useState(readLocal);
   const [activeTab, setActiveTab] = useState('all');
   const [playingId, setPlayingId] = useState(null);
 
+  useEffect(() => {
+    const syncLocal = () => setCategories(readLocal());
+    window.addEventListener('kynkara-updated', syncLocal);
+    window.addEventListener('storage', syncLocal);
+
+    getKynkaraCategories()
+      .then((data) => {
+        if (data && data.length > 0) {
+          setCategories(data);
+          localStorage.setItem(KYNKARA_STORAGE_KEY, JSON.stringify(data));
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      window.removeEventListener('kynkara-updated', syncLocal);
+      window.removeEventListener('storage', syncLocal);
+    };
+  }, []);
+
   const totalCount = useMemo(
-    () => KYNKARA_CATEGORIES.reduce((sum, cat) => sum + cat.items.length, 0),
-    []
+    () => categories.reduce((sum, cat) => sum + (cat.items?.length || 0), 0),
+    [categories]
   );
 
   const visibleCategories =
     activeTab === 'all'
-      ? KYNKARA_CATEGORIES
-      : KYNKARA_CATEGORIES.filter((cat) => cat.id === activeTab);
+      ? categories
+      : categories.filter((cat) => cat.id === activeTab);
 
   return (
     <div className="page-wrapper remedies-page-wrapper kynkara-page">
@@ -57,7 +90,7 @@ export default function KynkaraPage() {
                 <span className="tab-badge">({totalCount})</span>
               </button>
 
-              {KYNKARA_CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"

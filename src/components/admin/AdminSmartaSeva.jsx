@@ -1,8 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { SMARTA_SEVA_HAVANALU } from '../../data/smartaSevaData';
 import { getSmartaSevaHavanalu, saveSmartaSevaHavanam, deleteSmartaSevaHavanam } from '../../utils/adminDataService';
+import { getHavanamSlotInfo, setHavanamSlots, resetHavanamSlots } from '../../utils/havanamSlots';
+import { getHavanamDates, getUpcomingHavanamDates, saveHavanamDates, syncHavanamDatesFromCloud } from '../../utils/havanamDates';
+import { useAdminI18n } from '../../utils/adminI18n';
+import AdminImageField from './AdminImageField';
+import AdminBilingualField from './AdminBilingualField';
+import AdminYearCalendar from './AdminYearCalendar';
 
 export default function AdminSmartaSeva() {
+  const { label, pick } = useAdminI18n();
   const getInitialItems = () => {
     try {
       const local = localStorage.getItem('srivari_smarta_seva');
@@ -15,11 +22,52 @@ export default function AdminSmartaSeva() {
   const [items, setItems] = useState(getInitialItems);
   const [loading, setLoading] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [calendarTarget, setCalendarTarget] = useState(null); // { id, nameEn, dates }
   const [statusMsg, setStatusMsg] = useState('');
+  const [slotTick, setSlotTick] = useState(0);
+
+  const handleSlotChange = (havanamId, field, value) => {
+    const info = getHavanamSlotInfo(havanamId);
+    if (field === 'max') {
+      setHavanamSlots(havanamId, { maxSlots: value, booked: info.booked });
+    } else if (field === 'booked') {
+      setHavanamSlots(havanamId, { maxSlots: info.max, booked: value });
+    }
+    setSlotTick((t) => t + 1);
+    setStatusMsg('Slots updated!');
+    setTimeout(() => setStatusMsg(''), 2000);
+  };
+
+  const handleResetSlots = (havanamId) => {
+    resetHavanamSlots(havanamId);
+    setSlotTick((t) => t + 1);
+    setStatusMsg('Booked slots reset to 0!');
+    setTimeout(() => setStatusMsg(''), 2000);
+  };
 
   useEffect(() => {
     loadData();
+    syncHavanamDatesFromCloud().then(() => setSlotTick((t) => t + 1));
   }, []);
+
+  const handleOpenCalendar = (item) => {
+    setEditingItem(null);
+    setCalendarTarget({
+      id: item.id,
+      nameEn: item.nameEn || item.nameTe || 'Havanam',
+      dates: getHavanamDates(item.id)
+    });
+  };
+
+  const handleSaveCalendarDates = async () => {
+    if (!calendarTarget) return;
+    setStatusMsg('Saving dates...');
+    await saveHavanamDates(calendarTarget.id, calendarTarget.dates);
+    setSlotTick((t) => t + 1);
+    setCalendarTarget(null);
+    setStatusMsg('Havanam dates saved!');
+    setTimeout(() => setStatusMsg(''), 3000);
+  };
 
   const loadData = async () => {
     try {
@@ -34,20 +82,26 @@ export default function AdminSmartaSeva() {
   const handleSave = async (e) => {
     e.preventDefault();
     setStatusMsg('Saving...');
+    const { _scheduledDates, ...cleanItem } = editingItem;
     let updated;
-    const exists = items.some((i) => i.id === editingItem.id);
+    const exists = items.some((i) => i.id === cleanItem.id);
     if (exists) {
-      updated = items.map((i) => (i.id === editingItem.id ? editingItem : i));
+      updated = items.map((i) => (i.id === cleanItem.id ? cleanItem : i));
     } else {
-      updated = [...items, editingItem];
+      updated = [...items, cleanItem];
     }
     setItems(updated);
     localStorage.setItem('srivari_smarta_seva', JSON.stringify(updated));
+    window.dispatchEvent(new Event('samuhika-updated'));
 
     try {
-      await saveSmartaSevaHavanam(editingItem.id, editingItem);
+      await saveSmartaSevaHavanam(cleanItem.id, cleanItem);
     } catch (err) {
       console.warn('Firebase sync failed, stored locally');
+    }
+
+    if (Array.isArray(_scheduledDates)) {
+      await saveHavanamDates(cleanItem.id, _scheduledDates);
     }
 
     setStatusMsg('Saved successfully!');
@@ -60,6 +114,7 @@ export default function AdminSmartaSeva() {
     const updated = items.filter((i) => i.id !== id);
     setItems(updated);
     localStorage.setItem('srivari_smarta_seva', JSON.stringify(updated));
+    window.dispatchEvent(new Event('samuhika-updated'));
     try {
       await deleteSmartaSevaHavanam(id);
     } catch (e) {}
@@ -98,32 +153,34 @@ export default function AdminSmartaSeva() {
         {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
       </div>
 
+      {calendarTarget && (
+        <AdminYearCalendar
+          havanamName={calendarTarget.nameEn}
+          selectedDates={calendarTarget.dates}
+          onChange={async (nextDates) => {
+            setCalendarTarget((prev) => ({ ...prev, dates: nextDates }));
+            await saveHavanamDates(calendarTarget.id, nextDates);
+            setSlotTick((t) => t + 1);
+          }}
+          onSave={handleSaveCalendarDates}
+          onClose={() => setCalendarTarget(null)}
+        />
+      )}
+
       {editingItem && (
         <form onSubmit={handleSave} className="admin-form-card">
           <h3>{items.some((i) => i.id === editingItem.id) ? 'Edit Havanam' : 'New Havanam'}</h3>
 
-          <div className="admin-form-row">
-            <div className="admin-form-group">
-              <label>Name (English):</label>
-              <input
-                type="text"
-                value={editingItem.nameEn || ''}
-                onChange={(e) => setEditingItem({ ...editingItem, nameEn: e.target.value })}
-                required
-                className="admin-input"
-              />
-            </div>
-            <div className="admin-form-group">
-              <label>Name (Telugu):</label>
-              <input
-                type="text"
-                value={editingItem.nameTe || ''}
-                onChange={(e) => setEditingItem({ ...editingItem, nameTe: e.target.value })}
-                required
-                className="admin-input"
-              />
-            </div>
-          </div>
+          <AdminBilingualField
+            labelEn="Name (English):"
+            labelTe="Name (Telugu):"
+            valueEn={editingItem.nameEn || ''}
+            valueTe={editingItem.nameTe || ''}
+            onChangeEn={(v) => setEditingItem((prev) => ({ ...prev, nameEn: v }))}
+            onChangeTe={(v) => setEditingItem((prev) => ({ ...prev, nameTe: v }))}
+            requiredEn
+            requiredTe
+          />
 
           <div className="admin-form-row">
             <div className="admin-form-group">
@@ -148,6 +205,16 @@ export default function AdminSmartaSeva() {
             </div>
           </div>
 
+          <AdminYearCalendar
+            havanamName={editingItem.nameEn || 'New Havanam'}
+            selectedDates={editingItem._scheduledDates ?? getHavanamDates(editingItem.id)}
+            onChange={async (nextDates) => {
+              setEditingItem((prev) => ({ ...prev, _scheduledDates: nextDates }));
+              await saveHavanamDates(editingItem.id, nextDates);
+              setSlotTick((t) => t + 1);
+            }}
+          />
+
           <div className="admin-form-row">
             <div className="admin-form-group">
               <label>Deity (English):</label>
@@ -158,40 +225,28 @@ export default function AdminSmartaSeva() {
                 className="admin-input"
               />
             </div>
-            <div className="admin-form-group">
-              <label>Image URL:</label>
-              <input
-                type="text"
-                value={editingItem.image || ''}
-                onChange={(e) => setEditingItem({ ...editingItem, image: e.target.value })}
-                className="admin-input"
-              />
-            </div>
-          </div>
-
-          <div className="admin-form-group">
-            <label>Description (English):</label>
-            <textarea
-              rows="3"
-              value={editingItem.descEn || ''}
-              onChange={(e) => setEditingItem({ ...editingItem, descEn: e.target.value })}
-              className="admin-input"
+            <AdminImageField
+              label="Image"
+              value={editingItem.image || ''}
+              onChange={(url) => setEditingItem({ ...editingItem, image: url })}
+              folder="smarta-seva"
             />
           </div>
 
-          <div className="admin-form-group">
-            <label>Description (Telugu):</label>
-            <textarea
-              rows="3"
-              value={editingItem.descTe || ''}
-              onChange={(e) => setEditingItem({ ...editingItem, descTe: e.target.value })}
-              className="admin-input"
-            />
-          </div>
+          <AdminBilingualField
+            labelEn="Description (English):"
+            labelTe="Description (Telugu):"
+            valueEn={editingItem.descEn || ''}
+            valueTe={editingItem.descTe || ''}
+            onChangeEn={(v) => setEditingItem((prev) => ({ ...prev, descEn: v }))}
+            onChangeTe={(v) => setEditingItem((prev) => ({ ...prev, descTe: v }))}
+            multiline
+            rows={3}
+          />
 
           <div className="admin-form-btns">
-            <button type="submit" className="admin-btn admin-btn-success">Save</button>
-            <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingItem(null)}>Cancel</button>
+            <button type="submit" className="admin-btn admin-btn-success">{label('save')}</button>
+            <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingItem(null)}>{label('cancel')}</button>
           </div>
         </form>
       )}
@@ -204,12 +259,16 @@ export default function AdminSmartaSeva() {
               <th>Name</th>
               <th>Schedule</th>
               <th>Cost</th>
-              <th>Actions</th>
+              <th>Slots (Booked / Max)</th>
+              <th>{pick('Scheduled Dates', 'నిర్ణయించిన తేదీలు')}</th>
+              <th>{label('actions')}</th>
             </tr>
           </thead>
           <tbody>
-            {items.map((item) => (
-              <tr key={item.id}>
+            {items.map((item) => {
+              const slotInfo = getHavanamSlotInfo(item.id);
+              return (
+              <tr key={`${item.id}-${slotTick}`}>
                 <td>
                   <img
                     src={item.image}
@@ -225,11 +284,67 @@ export default function AdminSmartaSeva() {
                 <td>{item.scheduleEn}</td>
                 <td>{item.cost}</td>
                 <td>
-                  <button className="admin-btn admin-btn-sm" onClick={() => setEditingItem(item)}>Edit</button>
-                  <button className="admin-btn admin-btn-sm admin-btn-danger" style={{ marginLeft: '6px' }} onClick={() => handleDelete(item.id)}>Delete</button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                    <input
+                      type="number"
+                      min="0"
+                      max={slotInfo.max}
+                      value={slotInfo.booked}
+                      onChange={(e) => handleSlotChange(item.id, 'booked', e.target.value)}
+                      title="Booked Slots"
+                      style={{ width: '56px', padding: '4px 6px', border: '1px solid #ccc', borderRadius: '4px' }}
+                    />
+                    <span>/</span>
+                    <input
+                      type="number"
+                      min="0"
+                      value={slotInfo.max}
+                      onChange={(e) => handleSlotChange(item.id, 'max', e.target.value)}
+                      title="Max Slots"
+                      style={{ width: '56px', padding: '4px 6px', border: '1px solid #ccc', borderRadius: '4px' }}
+                    />
+                    <span className="admin-tag" style={{ background: slotInfo.isFull ? '#ffebee' : '#e8f5e9', color: slotInfo.isFull ? '#c62828' : '#2e7d32' }}>
+                      {slotInfo.isFull ? 'Full' : `${slotInfo.remaining} left`}
+                    </span>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn-sm admin-btn-secondary"
+                      onClick={() => handleResetSlots(item.id)}
+                      title="Reset booked count to 0"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </td>
+                <td>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                    <span className="admin-tag" style={{ background: '#FFF8E9', color: '#073B2A', border: '1px solid #DCCB9B' }}>
+                      {getUpcomingHavanamDates(item.id).length} {pick('upcoming', 'రాబోయేవి')}
+                    </span>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn-sm"
+                      onClick={() => handleOpenCalendar(item)}
+                    >
+                      📅 {pick('Calendar', 'క్యాలెండర్')}
+                    </button>
+                  </div>
+                </td>
+                <td>
+                  <button
+                    className="admin-btn admin-btn-sm"
+                    onClick={() => {
+                      setCalendarTarget(null);
+                      setEditingItem({ ...item, _scheduledDates: getHavanamDates(item.id) });
+                    }}
+                  >
+                    {label('edit')}
+                  </button>
+                  <button className="admin-btn admin-btn-sm admin-btn-danger" style={{ marginLeft: '6px' }} onClick={() => handleDelete(item.id)}>{label('delete')}</button>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

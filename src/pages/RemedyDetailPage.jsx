@@ -120,7 +120,6 @@ export default function RemedyDetailPage({ remedyId, onNavigate, onBook }) {
                         onClick={() => viewRemedy(item)}
                       >
                         <span>{t('remedies.viewRemedy')}</span>
-                        <span>&rarr;</span>
                       </button>
                     </div>
                   </div>
