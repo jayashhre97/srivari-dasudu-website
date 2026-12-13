@@ -4,24 +4,14 @@ import {
   saveSpiritualActivity,
   deleteSpiritualActivity,
   uploadImage,
-  isFirebaseConfigured
+  uploadVideo,
+  isCloudflareConfigured
 } from '../../utils/adminDataService';
+import { extractYouTubeId, resolveVideoSource } from '../../utils/videoPlayer';
 
 export const SPIRITUAL_ACTIVITIES_STORAGE_KEY = 'srivari_spiritual_activities';
 
-export function extractYouTubeId(input = '') {
-  const val = input.trim();
-  if (!val) return '';
-  if (/^[a-zA-Z0-9_-]{11}$/.test(val)) return val;
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/
-  ];
-  for (const re of patterns) {
-    const match = val.match(re);
-    if (match && match[1]) return match[1];
-  }
-  return '';
-}
+export { extractYouTubeId };
 
 export default function AdminSpiritualActivities() {
   const getInitialItems = () => {
@@ -59,29 +49,55 @@ export default function AdminSpiritualActivities() {
     const file = e.target.files?.[0];
     if (!file || !editingItem) return;
 
+    const isVideo = file.type.startsWith('video/');
     setUploading(true);
-    setStatusMsg('Processing media...');
+    setStatusMsg(isVideo ? 'Uploading video to Cloudflare...' : 'Processing image...');
 
     try {
-      if (isFirebaseConfigured()) {
-        const url = await uploadImage(file, `spiritual-activities/${Date.now()}-${file.name}`);
-        if (url) {
-          setEditingItem((prev) => ({
-            ...prev,
-            mediaType: file.type.startsWith('video/') ? 'video' : 'image',
-            mediaUrl: url
-          }));
-          setStatusMsg('Uploaded to cloud!');
-          setUploading(false);
-          return;
+      if (isCloudflareConfigured()) {
+        if (isVideo) {
+          const res = await uploadVideo(
+            file,
+            { folder: 'spiritual-activities' },
+            (pct) => setStatusMsg(`Uploading video to Cloudflare: ${pct}%`)
+          );
+          if (res && res.url) {
+            setEditingItem((prev) => ({
+              ...prev,
+              mediaType: 'video',
+              mediaUrl: res.url,
+              videoProvider: res.provider
+            }));
+            setStatusMsg('Uploaded to Cloudflare R2!');
+            setUploading(false);
+            return;
+          }
+        } else {
+          const url = await uploadImage(file, `spiritual-activities/${Date.now()}-${file.name}`);
+          if (url) {
+            setEditingItem((prev) => ({
+              ...prev,
+              mediaType: 'image',
+              mediaUrl: url
+            }));
+            setStatusMsg('Uploaded to Cloudflare R2!');
+            setUploading(false);
+            return;
+          }
         }
+      }
+
+      if (isVideo && file.size > 2 * 1024 * 1024) {
+        setStatusMsg('Video >2MB requires Cloudflare DB keys in Cloudflare DB & Keys settings.');
+        setUploading(false);
+        return;
       }
 
       const reader = new FileReader();
       reader.onload = () => {
         setEditingItem((prev) => ({
           ...prev,
-          mediaType: file.type.startsWith('video/') ? 'video' : 'image',
+          mediaType: isVideo ? 'video' : 'image',
           mediaUrl: reader.result
         }));
         setStatusMsg('Media ready!');
@@ -93,7 +109,7 @@ export default function AdminSpiritualActivities() {
       };
       reader.readAsDataURL(file);
     } catch (err) {
-      setStatusMsg('Upload failed.');
+      setStatusMsg(err?.message || 'Upload failed.');
       setUploading(false);
     }
   };
@@ -117,7 +133,7 @@ export default function AdminSpiritualActivities() {
     try {
       await saveSpiritualActivity(record.id, record);
     } catch (err) {
-      console.warn('Firebase sync skipped, saved locally');
+      console.warn('Cloudflare sync skipped, saved locally');
     }
 
     setStatusMsg('Saved successfully!');
@@ -148,8 +164,10 @@ export default function AdminSpiritualActivities() {
     });
   };
 
-  const previewYtId =
-    editingItem?.mediaType === 'video' ? extractYouTubeId(editingItem.mediaUrl) : '';
+  const previewVideo =
+    editingItem?.mediaType === 'video'
+      ? resolveVideoSource({ mediaUrl: editingItem.mediaUrl })
+      : null;
 
   return (
     <div className="admin-section-container">
@@ -244,13 +262,14 @@ export default function AdminSpiritualActivities() {
 
           {editingItem.mediaType === 'video' && editingItem.mediaUrl && (
             <div style={{ marginBottom: '14px' }}>
-              {previewYtId ? (
+              {previewVideo && previewVideo.kind === 'youtube' ? (
                 <iframe
                   width="320"
                   height="180"
-                  src={`https://www.youtube.com/embed/${previewYtId}`}
+                  src={previewVideo.embedUrl}
                   title="Video preview"
                   style={{ border: 0, borderRadius: '6px' }}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
               ) : (

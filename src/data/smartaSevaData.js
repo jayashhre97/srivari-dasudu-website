@@ -119,6 +119,37 @@ export const SMARTA_SEVA_HAVANALU = [
       'పరిమిత సీట్లు — ముందుగానే బుక్ చేసుకోండి',
       'పానకం, వడపప్పు మరియు స్వామి ప్రసాద వితరణ'
     ]
+  },
+  {
+    id: 'punarvasu-sankshepa-ramayana-havanam',
+    no: 5,
+    nameEn: 'Punarvasu Nakshatra Sankshepa Ramayana Havanam',
+    nameTe: 'పునర్వసు నక్షత్ర సంక్షేప రామాయణ హవనం',
+    scheduleEn: 'Every Month • Punarvasu Nakshatra',
+    scheduleTe: 'ప్రతి మాసం • పునర్వసు నక్షత్రం',
+    cost: '₹1,116',
+    maxSlots: 10,
+    limitedSeatsEn: '10 Slots Only',
+    limitedSeatsTe: '10 స్లాట్లు మాత్రమే',
+    deityEn: 'Lord Sri Sita Rama Chandra Swamy',
+    deityTe: 'శ్రీ సీతారామచంద్ర స్వామి',
+    image: '/images/cards/event-01-homam.jpg',
+    descEn:
+      'Performed every month on Punarvasu Nakshatra (the auspicious birth star of Lord Sri Rama) with Sankshepa Ramayana parayanam and sacred Vedic ahutis for dharmic strength, family harmony, obstacle removal, and divine grace.',
+    descTe:
+      'ప్రతి మాసం పునర్వసు నక్షత్రం నాడు సంక్షేప రామాయణ పారాయణం మరియు వైదిక ఆహుతులతో ధర్మ బలం, కుటుంబ సామరస్యం, విఘ్న నివారణ మరియు శ్రీరామ అనుగ్రహం కొరకు నిర్వహించే సామూహిక హవనం.',
+    highlightsEn: [
+      'Monthly Punarvasu Nakshatra Samuhika Sankalpam',
+      'Sankshepa Ramayana Parayanam & Havanam',
+      'Strictly 10 Seated Devotee Slots Per Month',
+      'Sacred Purnahuti & Sri Rama Prasadam'
+    ],
+    highlightsTe: [
+      'ప్రతి పునర్వసు నక్షత్ర సామూహిక సంకల్పం',
+      'సంక్షేప రామాయణ పారాయణం & హవనం',
+      'ప్రతి నెలా 10 భక్త సీట్లు మాత్రమే',
+      'పూర్ణాహుతి మరియు శ్రీరామ ప్రసాద వితరణ'
+    ]
   }
 ];
 

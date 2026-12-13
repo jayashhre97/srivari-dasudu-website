@@ -68,13 +68,25 @@ export function getAllServicePrices() {
   }
 }
 
+export function isServiceOnRequest(category, serviceId, item = null) {
+  if (item?.priceMode === 'on_request') return true;
+  if (typeof item?.price === 'string' && item.price.trim().toLowerCase() === 'on request') {
+    return true;
+  }
+  const all = getAllServicePrices();
+  const val = serviceId ? all[category]?.[serviceId] : undefined;
+  return val === 'on_request' || (typeof val === 'string' && val.trim().toLowerCase() === 'on request');
+}
+
 export function getServicePrice(category, serviceId, fallback) {
   const all = getAllServicePrices();
   const catMap = all[category] || {};
-  if (serviceId && catMap[serviceId] !== undefined && Number(catMap[serviceId]) >= 0) {
-    return Number(catMap[serviceId]);
+  const val = serviceId ? catMap[serviceId] : undefined;
+  if (val === 'on_request') return 0;
+  if (val !== undefined && val !== '' && Number.isFinite(Number(val)) && Number(val) >= 0) {
+    return Number(val);
   }
-  if (fallback !== undefined && Number(fallback) >= 0) {
+  if (fallback !== undefined && fallback !== '' && Number.isFinite(Number(fallback)) && Number(fallback) >= 0) {
     return Number(fallback);
   }
   return Number(all.defaults?.[category] ?? DEFAULT_SERVICE_PRICE);

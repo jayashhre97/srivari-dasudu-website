@@ -11,6 +11,10 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*.local
+.dev.vars
+cloudflare/.dev.vars
 *.zip
 hostinger_public_html.zip
 

@@ -1,82 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { KAMYAMU_PAYMENT, buildUpiPayLink, formatInr } from '../data/kamyamuPricing';
-import { getServicePrice, syncServicePricesFromCloud } from '../utils/servicePricing';
+import {
+  getServicePrice,
+  isServiceOnRequest,
+  syncServicePricesFromCloud
+} from '../utils/servicePricing';
+import { PhonePeQrCard, PaymentScreenshotProofBox } from '../components/PaymentQrProofBox';
+import { recordPaymentSubmission } from '../utils/paymentService';
+import { MUHURTHAM_CEREMONIES } from '../data/muhurthamData';
+import { getMuhurthams } from '../utils/adminDataService';
+import { useCloudCollection } from '../hooks/useCloudSyncedData';
 
 const WHATSAPP_BASE = 'https://wa.me/919014159790?text=';
-
-const CEREMONIES = [
-  {
-    id: 'vivaha',
-    titleEn: 'Vivaha Muhurtham',
-    titleTe: 'వివాహ ముహూర్తం',
-    subtitleEn: 'Sacred Wedding',
-    subtitleTe: 'పవిత్ర వివాహం',
-    descEn: 'Auspicious wedding dates and timings for a blessed sacred union.',
-    descTe: 'ఆశీర్వాదాలతో కూడిన పవిత్ర వివాహానికి శుభ తేదీలు మరియు సమయాలు.',
-    image: '/images/cards/event-02-marriage.jpg'
-  },
-  {
-    id: 'gruha',
-    titleEn: 'Gruha Pravesam & House Opening',
-    titleTe: 'గృహప్రవేశం & నూతన గృహారంభం',
-    subtitleEn: 'Housewarming & House Opening',
-    subtitleTe: 'గృహప్రవేశం & గృహారంభం',
-    descEn: 'Housewarming, shanku sthapana, and new house opening ceremonies at the right auspicious moment.',
-    descTe: 'శుభ ముహూర్తంలో గృహప్రవేశం, శంకు స్థాపన మరియు నూతన గృహారంభ కార్యక్రమాలు.',
-    image: '/images/muhurtham/house-opening.jpg'
-  },
-  {
-    id: 'upanayanam',
-    titleEn: 'Upanayanam Ceremony',
-    titleTe: 'ఉపనయన సంస్కారం',
-    subtitleEn: 'Sacred Thread Ceremony',
-    subtitleTe: 'యజ్ఞోపవీత సంస్కారం',
-    descEn: 'Sacred thread ceremony timed for spiritual initiation and wisdom.',
-    descTe: 'ఆధ్యాత్మిక ప్రారంభం మరియు జ్ఞానం కోసం యజ్ఞోపవీత సంస్కార ముహూర్తం.',
-    image: '/images/vedic/guru-teaching.jpg'
-  },
-  {
-    id: 'barasala',
-    titleEn: 'Barasala & Namakaranam (Cradle Ceremony)',
-    titleTe: 'బారసాల & నామకరణం (ఉయ్యాల సంస్కారం)',
-    subtitleEn: 'Cradle & Naming Ceremony',
-    subtitleTe: 'బారసాల & నామకరణం',
-    descEn: 'Sacred naming and cradle ceremony for the newborn with divine Vedic blessings.',
-    descTe: 'నవజాత శిశువుకు దైవాశీస్సులతో సంప్రదాయ బారసాల మరియు నామకరణ శుభ ముహూర్తం.',
-    image: '/images/muhurtham/barasala.jpg'
-  },
-  {
-    id: 'annaprasana',
-    titleEn: 'Annaprasana Ceremony (First Food)',
-    titleTe: 'అన్నప్రాశన సంస్కారం (ప్రథమ అన్నం)',
-    subtitleEn: 'First Solid Food Ceremony',
-    subtitleTe: 'ప్రథమ అన్నప్రాశన',
-    descEn: 'Auspicious first solid food feeding ceremony invoking the grace of Goddess Annapurna.',
-    descTe: 'అన్నపూర్ణా దేవి అనుగ్రహంతో శిశువుకు మొదటిసారి అన్నప్రాశన చేయించే శుభ ముహూర్తం.',
-    image: '/images/muhurtham/annaprasana.jpg'
-  },
-  {
-    id: 'aksharabhyasam',
-    titleEn: 'Aksharabhyasam & Vidhyarambham',
-    titleTe: 'అక్షరాభ్యాసం & విద్యారంభం',
-    subtitleEn: 'Learning Initiation',
-    subtitleTe: 'విద్యా ప్రారంభం',
-    descEn: 'Sacred initiation into learning under the grace of Goddess Saraswati.',
-    descTe: 'సరస్వతి దేవి అనుగ్రహంతో విద్యా ప్రారంభానికి పవిత్ర ముహూర్తం.',
-    image: '/images/vedic/rigveda.jpg'
-  },
-  {
-    id: 'vyaparam',
-    titleEn: 'New Business & Vehicle Pooja',
-    titleTe: 'నూతన వ్యాపారం & వాహన పూజ',
-    subtitleEn: 'Auspicious Beginnings',
-    subtitleTe: 'శుభ ప్రారంభాలు',
-    descEn: 'Auspicious beginnings for business inaugurations and new vehicles.',
-    descTe: 'నూతన వ్యాపారం మరియు వాహనాలకు శుభ ప్రారంభ ముహూర్తాలు.',
-    image: '/images/cards/event-14-lakshmi.jpg'
-  }
-];
 
 const INITIAL_FORM = {
   ceremonyType: '',
@@ -99,14 +35,23 @@ export default function MuhurthamPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [submittedWhatsAppUrl, setSubmittedWhatsAppUrl] = useState('');
+  const [submittedOnRequest, setSubmittedOnRequest] = useState(false);
   const [formStep, setFormStep] = useState('details'); // 'details' | 'payment'
   const [paymentMethod, setPaymentMethod] = useState('upi');
   const [paymentRef, setPaymentRef] = useState('');
   const [paymentDoneChecked, setPaymentDoneChecked] = useState(false);
+  const [screenshotFile, setScreenshotFile] = useState(null);
   const [copiedKey, setCopiedKey] = useState('');
   const [payingRazorpay, setPayingRazorpay] = useState(false);
   const [razorpayError, setRazorpayError] = useState('');
   const [, setPriceTick] = useState(0);
+  const [ceremoniesList] = useCloudCollection(
+    'srivari_muhurthams',
+    MUHURTHAM_CEREMONIES,
+    getMuhurthams,
+    'srivari-muhurtham-updated'
+  );
 
   useEffect(() => {
     syncServicePricesFromCloud();
@@ -115,8 +60,24 @@ export default function MuhurthamPage() {
     return () => window.removeEventListener('srivari-prices-updated', onPriceChange);
   }, []);
 
-  const selectedAmount = getServicePrice('muhurtham', form.ceremonyType || 'default', 500);
-  const selectedAmountLabel = formatInr(selectedAmount);
+  const selectedCeremony = ceremoniesList.find((c) => c.id === form.ceremonyType);
+  const selectedOnRequest = isServiceOnRequest(
+    'muhurtham',
+    selectedCeremony?.id || form.ceremonyType || 'default',
+    selectedCeremony
+  );
+  const selectedAmount = selectedOnRequest
+    ? 0
+    : getServicePrice(
+        'muhurtham',
+        form.ceremonyType || 'default',
+        Number(selectedCeremony?.price) > 0 ? Number(selectedCeremony.price) : 500
+      );
+  const selectedAmountLabel = selectedOnRequest
+    ? isEn
+      ? 'On Request'
+      : 'అభ్యర్థన మేరకు'
+    : formatInr(selectedAmount);
   const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID || '';
 
   const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
@@ -181,7 +142,7 @@ export default function MuhurthamPage() {
   };
 
   const buildPayload = () => {
-    const ceremony = CEREMONIES.find((c) => c.id === form.ceremonyType);
+    const ceremony = ceremoniesList.find((c) => c.id === form.ceremonyType);
     return {
       ceremonyType: ceremony ? ceremony.titleEn : form.ceremonyType,
       muhurthamSelection:
@@ -218,13 +179,15 @@ export default function MuhurthamPage() {
         payload.gotram ? `Gotram: ${payload.gotram}` : null,
         payload.nakshatram ? `Nakshatram: ${payload.nakshatram}` : null,
         payload.specialSankalpam ? `Special Sankalpam: ${payload.specialSankalpam}` : null,
-        `Fee Paid: ${selectedAmountLabel}`,
+        selectedOnRequest ? `Fee: On Request` : `Fee Paid: ${selectedAmountLabel}`,
         `Payment Details: ${paymentNote}`
       ].filter(Boolean);
 
       const url = `${WHATSAPP_BASE}${encodeURIComponent(lines.join('\n'))}`;
+      setSubmittedWhatsAppUrl(url);
+      setSubmittedOnRequest(selectedOnRequest);
       const opened = window.open(url, '_blank', 'noopener,noreferrer');
-      if (!opened) {
+      if (!opened && !selectedOnRequest) {
         throw new Error(
           isEn
             ? 'Unable to open WhatsApp. Please allow pop-ups and try again.'
@@ -245,13 +208,43 @@ export default function MuhurthamPage() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitError('');
     if (!validate()) return;
+
+    if (selectedOnRequest) {
+      setIsSubmitting(true);
+      try {
+        const ceremony = ceremoniesList.find((c) => c.id === form.ceremonyType);
+        await recordPaymentSubmission({
+          category: 'muhurtham',
+          pricingType: 'on_request',
+          serviceName: `Muhurtham: ${ceremony ? ceremony.titleEn : form.ceremonyType}`,
+          devoteeName: form.fullName,
+          phone: form.phone,
+          serviceDate: form.preferredDate1 || '',
+          notes: form.sankalpam || form.location,
+          amount: 0,
+          paymentMethod: 'on_request',
+          transactionRef: 'ON_REQUEST',
+          metadata: { requestType: 'on_request' }
+        });
+        await submitRequestAfterPayment(
+          isEn
+            ? 'On Request (Automatically Sent to Admin — No Payment Needed)'
+            : 'అభ్యర్థన మేరకు (అడ్మిన్‌కు పంపబడింది — చెల్లింపు అవసరం లేదు)'
+        );
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
+
     setRazorpayError('');
     setPaymentDoneChecked(false);
     setPaymentRef('');
+    setScreenshotFile(null);
     setFormStep('payment');
   };
 
@@ -266,7 +259,7 @@ export default function MuhurthamPage() {
   };
 
   const handleMuhurthamUpi = () => {
-    const ceremony = CEREMONIES.find((c) => c.id === form.ceremonyType);
+    const ceremony = ceremoniesList.find((c) => c.id === form.ceremonyType);
     const link = buildUpiPayLink({
       amount: selectedAmount,
       note: `Muhurtham: ${ceremony ? ceremony.titleEn : 'Request'} - ${form.fullName}`
@@ -295,7 +288,7 @@ export default function MuhurthamPage() {
           document.body.appendChild(s);
         });
       }
-      const ceremony = CEREMONIES.find((c) => c.id === form.ceremonyType);
+      const ceremony = ceremoniesList.find((c) => c.id === form.ceremonyType);
       const rzp = new window.Razorpay({
         key: razorpayKey,
         amount: selectedAmount * 100,
@@ -304,8 +297,19 @@ export default function MuhurthamPage() {
         description: `Muhurtham: ${ceremony ? ceremony.titleEn : 'Consultation'}`,
         prefill: { name: form.fullName, contact: form.phone },
         theme: { color: '#073B2A' },
-        handler: (resp) => {
+        handler: async (resp) => {
           const pid = resp?.razorpay_payment_id ? ` (${resp.razorpay_payment_id})` : '';
+          await recordPaymentSubmission({
+            category: 'muhurtham',
+            serviceName: `Muhurtham: ${ceremony ? ceremony.titleEn : form.ceremonyType}`,
+            devoteeName: form.fullName,
+            phone: form.phone,
+            serviceDate: form.preferredDate1 || '',
+            notes: form.sankalpam || form.location,
+            amount: selectedAmount,
+            paymentMethod: 'card',
+            transactionRef: resp?.razorpay_payment_id || ''
+          });
           submitRequestAfterPayment(`Razorpay Paid ${selectedAmountLabel}${pid}`);
         },
         modal: { ondismiss: () => setPayingRazorpay(false) }
@@ -318,12 +322,32 @@ export default function MuhurthamPage() {
     }
   };
 
-  const handleConfirmManualPayment = () => {
+  const handleConfirmManualPayment = async () => {
+    if (!screenshotFile) return;
+    setIsSubmitting(true);
+    try {
+      const ceremony = ceremoniesList.find((c) => c.id === form.ceremonyType);
+      await recordPaymentSubmission({
+        category: 'muhurtham',
+        serviceName: `Muhurtham: ${ceremony ? ceremony.titleEn : form.ceremonyType}`,
+        devoteeName: form.fullName,
+        phone: form.phone,
+        serviceDate: form.preferredDate1 || '',
+        notes: form.sankalpam || form.location,
+        amount: selectedAmount,
+        paymentMethod,
+        transactionRef: paymentRef,
+        screenshotFile
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+
     const refPart = paymentRef.trim() ? ` | Ref: ${paymentRef.trim()}` : '';
     const note =
       paymentMethod === 'upi'
-        ? `UPI ${selectedAmountLabel} (Completed${refPart})`
-        : `Bank Transfer ${selectedAmountLabel} (Completed${refPart})`;
+        ? `UPI ${selectedAmountLabel} (Screenshot Uploaded${refPart})`
+        : `Bank Transfer ${selectedAmountLabel} (Screenshot Uploaded${refPart})`;
     submitRequestAfterPayment(note);
   };
 
@@ -369,9 +393,20 @@ export default function MuhurthamPage() {
         </div>
 
         <div className="muh-services-grid">
-          {CEREMONIES.map((item) => {
-            const itemPrice = getServicePrice('muhurtham', item.id, 500);
-            const priceLabel = formatInr(itemPrice);
+          {ceremoniesList.map((item) => {
+            const itemOnRequest = isServiceOnRequest('muhurtham', item.id, item);
+            const itemPrice = itemOnRequest
+              ? 0
+              : getServicePrice(
+                  'muhurtham',
+                  item.id,
+                  Number(item.price) > 0 ? Number(item.price) : 500
+                );
+            const priceLabel = itemOnRequest
+              ? isEn
+                ? 'On Request'
+                : 'అభ్యర్థన మేరకు'
+              : formatInr(itemPrice);
             return (
             <article
               key={item.id}
@@ -399,7 +434,13 @@ export default function MuhurthamPage() {
                   className="btn primary muh-service-btn"
                   onClick={() => selectCeremony(item.id)}
                 >
-                  {isEn ? `Select & Request (${priceLabel})` : `ఎంచుకుని అభ్యర్థించండి (${priceLabel})`}
+                  {itemOnRequest
+                    ? isEn
+                      ? 'Select & Request'
+                      : 'ఎంచుకుని అభ్యర్థించండి'
+                    : isEn
+                      ? `Select & Request (${priceLabel})`
+                      : `ఎంచుకుని అభ్యర్థించండి (${priceLabel})`}
                 </button>
               </div>
             </article>
@@ -448,31 +489,55 @@ export default function MuhurthamPage() {
             <div className="muh-success-card" role="status">
               <div className="muh-success-icon">✓</div>
               <h3>
-                {isEn ? 'Request Ready on WhatsApp' : 'WhatsAppలో అభ్యర్థన సిద్ధం'}
+                {submittedOnRequest
+                  ? isEn
+                    ? 'Request Sent to Admin'
+                    : 'అభ్యర్థన అడ్మిన్‌కు పంపబడింది'
+                  : isEn
+                    ? 'Request Ready on WhatsApp'
+                    : 'WhatsAppలో అభ్యర్థన సిద్ధం'}
               </h3>
               <p>
-                {isEn
-                  ? 'WhatsApp has been opened with your Muhurtham request details. Please send the message to confirm with our priest.'
-                  : 'మీ ముహూర్త అభ్యర్థన వివరాలతో WhatsApp తెరవబడింది. ఆచార్యులకు సందేశం పంపి నిర్ధారించండి.'}
+                {submittedOnRequest
+                  ? isEn
+                    ? 'Your Muhurtham request has been sent to Admin automatically (no upfront payment required). You can also message us on WhatsApp below.'
+                    : 'మీ ముహూర్త అభ్యర్థన అడ్మిన్‌కు స్వయంచాలకంగా పంపబడింది (ముందస్తు చెల్లింపు అవసరం లేదు). కావాలంటే WhatsAppలో కూడా సందేశం పంపవచ్చు.'
+                  : isEn
+                    ? 'WhatsApp has been opened with your Muhurtham request details. Please send the message to confirm with our priest.'
+                    : 'మీ ముహూర్త అభ్యర్థన వివరాలతో WhatsApp తెరవబడింది. ఆచార్యులకు సందేశం పంపి నిర్ధారించండి.'}
               </p>
-              <button
-                type="button"
-                className="btn primary"
-                onClick={() => {
-                  setSubmitted(false);
-                  setForm(INITIAL_FORM);
-                  setErrors({});
-                }}
-              >
-                {isEn ? 'Submit Another Request' : 'మరో అభ్యర్థన పంపండి'}
-              </button>
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                {submittedWhatsAppUrl && (
+                  <a
+                    href={submittedWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn primary"
+                  >
+                    {isEn ? 'Open WhatsApp' : 'WhatsApp తెరవండి'}
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className="btn ghost"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setSubmittedOnRequest(false);
+                    setSubmittedWhatsAppUrl('');
+                    setForm(INITIAL_FORM);
+                    setErrors({});
+                  }}
+                >
+                  {isEn ? 'Submit Another Request' : 'మరో అభ్యర్థన పంపండి'}
+                </button>
+              </div>
             </div>
           ) : formStep === 'payment' ? (
             <div className="muh-form" style={{ padding: 24 }}>
               <div className="booking-order-card" style={{ marginBottom: 18 }}>
                 <div className="booking-order-row">
                   <span>{isEn ? 'Ceremony' : 'కార్యక్రమం'}</span>
-                  <strong>{CEREMONIES.find((c) => c.id === form.ceremonyType)?.titleEn || form.ceremonyType}</strong>
+                  <strong>{ceremoniesList.find((c) => c.id === form.ceremonyType)?.titleEn || form.ceremonyType}</strong>
                 </div>
                 <div className="booking-order-row">
                   <span>{isEn ? 'Devotee Name' : 'భక్తుని పేరు'}</span>
@@ -506,21 +571,16 @@ export default function MuhurthamPage() {
               {paymentMethod === 'upi' && (
                 <div className="booking-pay-panel">
                   <p className="booking-pay-lead">
-                    {isEn ? 'Pay instantly using any UPI app (GPay, PhonePe, Paytm, BHIM).' : 'GPay, PhonePe, Paytm, BHIM వంటి UPI యాప్‌తో చెల్లించండి.'}
+                    {isEn ? 'Scan the PhonePe QR or pay via any UPI app (GPay, PhonePe, Paytm, BHIM).' : 'PhonePe QR స్కాన్ చేయండి లేదా GPay, PhonePe, Paytm, BHIM యాప్‌తో చెల్లించండి.'}
                   </p>
-                  <div className="booking-upi-box">
-                    <div>
-                      <span className="detail-title">UPI ID</span>
-                      <div className="detail-value">{KAMYAMU_PAYMENT.upiId}</div>
-                    </div>
-                    <button type="button" className="contact-copy-btn" onClick={() => handleCopyPay('upi', KAMYAMU_PAYMENT.upiId)}>
-                      {copiedKey === 'upi' ? (isEn ? 'Copied' : 'కాపీ అయింది') : (isEn ? 'Copy' : 'కాపీ')}
-                    </button>
-                  </div>
-                  <div className="booking-amount-hero">{selectedAmountLabel}</div>
-                  <button type="button" className="btn primary btn-full" onClick={handleMuhurthamUpi}>
-                    {isEn ? 'Pay with UPI App' : 'UPI యాప్‌తో చెల్లించండి'}
-                  </button>
+                  <PhonePeQrCard
+                    isEn={isEn}
+                    amountLabel={selectedAmountLabel}
+                    upiId={KAMYAMU_PAYMENT.upiId}
+                    onCopyUpi={() => handleCopyPay('upi', KAMYAMU_PAYMENT.upiId)}
+                    copiedUpi={copiedKey === 'upi'}
+                    onOpenUpiApp={handleMuhurthamUpi}
+                  />
                 </div>
               )}
 
@@ -562,32 +622,17 @@ export default function MuhurthamPage() {
               )}
 
               {paymentMethod !== 'card' && (
-                <div style={{ marginTop: 14, padding: 14, background: '#FFFDF8', border: '1px solid #DCCB9B', borderRadius: 10 }}>
-                  <label style={{ display: 'block', marginBottom: 10, fontSize: '0.9rem', fontWeight: 600, color: '#073B2A' }}>
-                    {isEn ? 'Transaction ID / UTR (Optional)' : 'లావాదేవీ ID / UTR (ఐచ్ఛికం)'}
-                    <input
-                      type="text"
-                      className="muh-input"
-                      value={paymentRef}
-                      onChange={(e) => setPaymentRef(e.target.value)}
-                      placeholder={isEn ? 'Enter UPI / Bank reference number' : 'UPI / బ్యాంక్ రిఫరెన్స్ నంబర్'}
-                      style={{ marginTop: 6 }}
-                    />
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.92rem', fontWeight: 600, color: '#073B2A' }}>
-                    <input
-                      type="checkbox"
-                      checked={paymentDoneChecked}
-                      onChange={(e) => setPaymentDoneChecked(e.target.checked)}
-                      style={{ width: 16, height: 16 }}
-                    />
-                    <span>
-                      {isEn
-                        ? `I have completed the ${selectedAmountLabel} payment`
-                        : `నేను ${selectedAmountLabel} చెల్లింపు పూర్తి చేశాను`}
-                    </span>
-                  </label>
-                </div>
+                <PaymentScreenshotProofBox
+                  isEn={isEn}
+                  amountLabel={selectedAmountLabel}
+                  screenshotFile={screenshotFile}
+                  onScreenshotChange={setScreenshotFile}
+                  transactionRef={paymentRef}
+                  onTransactionRefChange={setPaymentRef}
+                  confirmed={paymentDoneChecked}
+                  onConfirmedChange={setPaymentDoneChecked}
+                  requireScreenshot={true}
+                />
               )}
 
               {submitError && (
@@ -604,7 +649,7 @@ export default function MuhurthamPage() {
                   <button
                     type="button"
                     className="btn primary"
-                    disabled={!paymentDoneChecked || isSubmitting}
+                    disabled={!paymentDoneChecked || !screenshotFile || isSubmitting}
                     onClick={handleConfirmManualPayment}
                   >
                     {isSubmitting
@@ -637,7 +682,7 @@ export default function MuhurthamPage() {
                     <option value="">
                       {isEn ? 'Choose a ceremony...' : 'కార్యక్రమం ఎంచుకోండి...'}
                     </option>
-                    {CEREMONIES.map((c) => (
+                    {ceremoniesList.map((c) => (
                       <option key={c.id} value={c.id}>
                         {ceremonyLabel(c)}
                       </option>
@@ -874,14 +919,26 @@ export default function MuhurthamPage() {
                 className="btn primary btn-full muh-submit-btn"
                 disabled={isSubmitting}
               >
-                {isEn
-                  ? `Proceed to Payment (${selectedAmountLabel})`
-                  : `చెల్లింపుకు వెళ్లండి (${selectedAmountLabel})`}
+                {selectedOnRequest
+                  ? isSubmitting
+                    ? isEn
+                      ? 'Sending Request...'
+                      : 'అభ్యర్థన పంపబడుతోంది...'
+                    : isEn
+                      ? 'Send Request to Admin (No Payment Needed)'
+                      : 'అడ్మిన్‌కు అభ్యర్థన పంపండి (చెల్లింపు అవసరం లేదు)'
+                  : isEn
+                    ? `Proceed to Payment (${selectedAmountLabel})`
+                    : `చెల్లింపుకు వెళ్లండి (${selectedAmountLabel})`}
               </button>
               <p className="muh-form-footnote">
-                {isEn
-                  ? 'After payment is completed, your Muhurtham request opens on WhatsApp for priest confirmation.'
-                  : 'చెల్లింపు పూర్తయిన తర్వాత మీ ముహూర్త అభ్యర్థన ఆచార్యుల నిర్ధారణ కోసం WhatsAppలో తెరవబడుతుంది.'}
+                {selectedOnRequest
+                  ? isEn
+                    ? 'No upfront payment required — your Muhurtham request goes directly to Admin.'
+                    : 'ముందస్తు చెల్లింపు అవసరం లేదు — మీ ముహూర్త అభ్యర్థన నేరుగా అడ్మిన్‌కు పంపబడుతుంది.'
+                  : isEn
+                    ? 'After payment is completed, your Muhurtham request opens on WhatsApp for priest confirmation.'
+                    : 'చెల్లింపు పూర్తయిన తర్వాత మీ ముహూర్త అభ్యర్థన ఆచార్యుల నిర్ధారణ కోసం WhatsAppలో తెరవబడుతుంది.'}
               </p>
             </form>
           )}

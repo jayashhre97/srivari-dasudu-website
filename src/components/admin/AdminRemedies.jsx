@@ -3,6 +3,7 @@ import { REMEDIES_DATA, REMEDY_CATEGORIES } from '../../data/remediesData';
 import { getRemedies, saveRemedy, deleteRemedy } from '../../utils/adminDataService';
 import AdminImageField from './AdminImageField';
 import AdminBilingualField from './AdminBilingualField';
+import AdminVideoField from './AdminVideoField';
 
 export default function AdminRemedies() {
   const [categories, setCategories] = useState(REMEDY_CATEGORIES);
@@ -45,6 +46,7 @@ export default function AdminRemedies() {
     const updated = remedies.map((r) => (r.id === editingRemedy.id ? editingRemedy : r));
     setRemedies(updated);
     localStorage.setItem('srivari_remedies', JSON.stringify(updated));
+    window.dispatchEvent(new Event('srivari-remedies-updated'));
 
     try {
       await saveRemedy(editingRemedy.id, editingRemedy);
@@ -72,6 +74,7 @@ export default function AdminRemedies() {
     const updatedAll = remedies.map((r) => (r.id === updatedCategory.id ? updatedCategory : r));
     setRemedies(updatedAll);
     localStorage.setItem('srivari_remedies', JSON.stringify(updatedAll));
+    window.dispatchEvent(new Event('srivari-remedies-updated'));
 
     try {
       await saveRemedy(updatedCategory.id, updatedCategory);
@@ -89,6 +92,7 @@ export default function AdminRemedies() {
     const updatedAll = remedies.map((r) => (r.id === updatedCategory.id ? updatedCategory : r));
     setRemedies(updatedAll);
     localStorage.setItem('srivari_remedies', JSON.stringify(updatedAll));
+    window.dispatchEvent(new Event('srivari-remedies-updated'));
 
     try {
       await saveRemedy(updatedCategory.id, updatedCategory);
@@ -104,6 +108,8 @@ export default function AdminRemedies() {
       titleTe: '',
       youtubeId: '',
       youtubeUrl: '',
+      videoUrl: '',
+      videoProvider: '',
       description: '',
       descriptionTe: ''
     });
@@ -194,34 +200,30 @@ export default function AdminRemedies() {
           {editingItem && (
             <form onSubmit={handleSaveSubItem} className="admin-form-card" style={{ marginTop: '20px' }}>
               <h3>{currentCategoryData.items?.some(i => i.no === editingItem.no) ? `Edit Remedy #${editingItem.no}` : 'New Remedy Item'}</h3>
-              <div className="admin-form-row">
-                <div className="admin-form-group">
-                  <label>Title (Telugu / Primary):</label>
-                  <input
-                    type="text"
-                    value={editingItem.title || ''}
-                    onChange={(e) => setEditingItem({ ...editingItem, title: e.target.value })}
-                    required
-                    className="admin-input"
-                  />
-                </div>
-                <div className="admin-form-group">
-                  <label>YouTube Video ID (e.g. KQNU9mrIK4k):</label>
-                  <input
-                    type="text"
-                    value={editingItem.youtubeId || ''}
-                    onChange={(e) => {
-                      const yId = e.target.value;
-                      setEditingItem({
-                        ...editingItem,
-                        youtubeId: yId,
-                        youtubeUrl: yId ? `https://youtu.be/${yId}` : ''
-                      });
-                    }}
-                    className="admin-input"
-                  />
-                </div>
+              <div className="admin-form-group">
+                <label>Title (Telugu / Primary):</label>
+                <input
+                  type="text"
+                  value={editingItem.title || ''}
+                  onChange={(e) => setEditingItem({ ...editingItem, title: e.target.value })}
+                  required
+                  className="admin-input"
+                />
               </div>
+              <AdminVideoField
+                label="Remedy Video (YouTube URL / ID or Upload Video to Cloudflare R2)"
+                value={editingItem.videoUrl || editingItem.youtubeUrl || editingItem.youtubeId || ''}
+                folder="remedies"
+                onChange={({ url, youtubeId, provider }) =>
+                  setEditingItem((prev) => ({
+                    ...prev,
+                    videoUrl: url,
+                    youtubeId,
+                    youtubeUrl: youtubeId ? `https://youtu.be/${youtubeId}` : '',
+                    videoProvider: provider
+                  }))
+                }
+              />
               <div className="admin-form-group">
                 <label>Description:</label>
                 <textarea

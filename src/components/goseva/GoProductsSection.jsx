@@ -3,6 +3,8 @@ import LotusDivider from '../LotusDivider';
 import { GO_PRODUCTS } from '../../data/gosevaData';
 import GoCartModal from './GoCartModal';
 import { getGosevaProducts } from '../../utils/adminDataService';
+import { detectMediaKind } from '../../utils/mediaType';
+import MediaDisplay from '../MediaDisplay';
 
 const CART_STORAGE_KEY = 'srivari_gouseva_cart_v1';
 const PRODUCTS_STORAGE_KEY = 'srivari_goseva_products';
@@ -170,14 +172,15 @@ export default function GoProductsSection({ isEn }) {
             const cartItem = cart.find((item) => item.product.id === product.id);
             const inCart = Boolean(cartItem);
             const isOutOfStock = product.inStock === false;
+            const media = detectMediaKind(product);
+            const fitClass = product.mediaFit === 'auto' ? 'is-auto' : product.mediaFit === 'contain' ? 'is-contain' : '';
 
             return (
               <article key={product.id} className={`temple-card goseva-product-card ${inCart ? 'is-in-cart' : ''} ${isOutOfStock ? 'is-out-of-stock' : ''}`}>
-                <div className="goseva-product-media">
-                  <img
-                    src={product.image}
+                <div className={`goseva-product-media ${media.kind === 'video' ? 'is-video' : ''} ${fitClass}`}>
+                  <MediaDisplay
+                    item={product}
                     alt={isEn ? product.nameEn : product.nameTe}
-                    loading="lazy"
                     style={isOutOfStock ? { opacity: 0.65, filter: 'grayscale(35%)' } : undefined}
                   />
                   <span className="goseva-product-tag">{product.category}</span>

@@ -22,9 +22,12 @@ export const ADMIN_LABELS = {
     'pitru-seva': { en: 'Pitru Seva', te: 'పితృ సేవ' },
     'smarta-seva': { en: 'Samuhika Havanalu', te: 'సామూహిక హవనాలు' },
     remedies: { en: 'Remedies', te: 'పరిహారాలు' },
+    muhurtham: { en: 'Muhurthams', te: 'శుభ ముహూర్తాలు' },
     goseva: { en: 'Gouseva', te: 'గోసేవ' },
     'vedic-school': { en: 'Vedic School', te: 'వేద పాఠశాల' },
-    contact: { en: 'Contact Info', te: 'సంప్రదింపు వివరాలు' }
+    contact: { en: 'Contact Info', te: 'సంప్రదింపు వివరాలు' },
+    payments: { en: 'Payments & Proofs', te: 'చెల్లింపులు & స్క్రీన్‌షాట్లు' },
+    'cloudflare-db': { en: 'Cloudflare DB & Keys', te: 'క్లౌడ్‌ఫ్లేర్ DB & కీస్' }
   }
 };
 

@@ -264,6 +264,35 @@ export default function AboutPage({ onNavigate }) {
 
       <section className="about-section" aria-label="Our Veda Pandits">
         <div className="about-page-container">
+          <div className="about-acharyulu-featured">
+            <div className="about-acharyulu-photo-wrap">
+              <img
+                src="/images/our_veda_pandits/founder-acharyulu.jpg"
+                alt="Nallacheruvu Vijayananda Ram Kishore Acharyulu (Srivari Dasudu)"
+                className="about-acharyulu-photo"
+                loading="lazy"
+              />
+            </div>
+
+            <div className="about-acharyulu-agam-pill">
+              (పాంచరాత్ర ఆగమ పండితులు)
+            </div>
+
+            <h2 className="about-acharyulu-name">
+              {isEn
+                ? 'Nallacheruvu Vijayananda Ram Kishore Acharyulu (Srivari Dasudu)'
+                : 'శ్రీ నల్లచెరువు విజయానంద రామ కిషోర్ ఆచార్యులు (శ్రీవారి దాసుడు)'}
+            </h2>
+
+            <LotusDivider />
+
+            <p className="about-acharyulu-roles">
+              {isEn
+                ? 'Remedies Specialist · Astrologer · Vasthu Instructor · Dedicated Priest to Sri Venkateswara Swamy'
+                : 'పరిహార నిపుణులు · జ్యోతిష్యులు · వాస్తు ఉపదేశకులు · శ్రీ వేంకటేశ్వర స్వామి అంకిత అర్చకులు'}
+            </p>
+          </div>
+
           <div className="about-section-header">
             <div className="about-hero-eyebrow about-section-eyebrow">
               <span>✦</span>

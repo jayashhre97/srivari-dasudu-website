@@ -1,49 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { getContactInfo } from '../utils/adminDataService';
+import { useCloudDocument } from '../hooks/useCloudSyncedData';
+import LocationMapEmbed, { GOOGLE_MAPS_DIRECTIONS_URL } from './LocationMapEmbed';
 
-const PHONE_DISPLAY = '+91 90141 59790';
-const PHONE_DIGITS = '919014159790';
-const EMAIL = 'seva@srivaridasudu.org';
-const WHATSAPP_BASE = `https://wa.me/${PHONE_DIGITS}?text=`;
-
-const BANK_DETAILS = [
-  {
-    labelEn: 'Account Name',
-    labelTe: 'ఖాతా పేరు',
-    valueEn: 'Sri Vari Dasudu Adyatmika Kuteer',
-    valueTe: 'శ్రీ వారి దాసుడు ఆధ్యాత్మిక కుటీరం'
-  },
-  {
-    labelEn: 'Bank Name',
-    labelTe: 'బ్యాంక్ పేరు',
-    valueEn: 'State Bank of India',
-    valueTe: 'స్టేట్ బ్యాంక్ ఆఫ్ ఇండియా'
-  },
-  {
-    labelEn: 'Account Number',
-    labelTe: 'ఖాతా సంఖ్య',
-    valueEn: '12345678901',
-    valueTe: '12345678901'
-  },
-  {
-    labelEn: 'IFSC Code',
-    labelTe: 'IFSC కోడ్',
-    valueEn: 'SBIN0001234',
-    valueTe: 'SBIN0001234'
-  },
-  {
-    labelEn: 'Branch',
-    labelTe: 'శాఖ',
-    valueEn: 'Visakhapatnam Main Branch',
-    valueTe: 'విశాఖపట్నం మెయిన్ బ్రాంచ్'
-  },
-  {
-    labelEn: 'Account Type',
-    labelTe: 'ఖాతా రకం',
-    valueEn: 'Current Account (Trust)',
-    valueTe: 'కరెంట్ ఖాతా (ట్రస్ట్)'
-  }
-];
+const DEFAULT_CONTACT_INFO = {
+  phoneDisplay: '+91 90141 59790',
+  phoneDigits: '919014159790',
+  email: 'srivaridasuduofficial@gmail.com',
+  addressEn: '',
+  addressTe: '',
+  bankName: 'Indian Bank',
+  accountName: 'SRIVARI.DASUDU',
+  accountNumber: '8005809745',
+  ifscCode: 'IDIB000M783',
+  branch: 'MVP Colony, Visakhapatnam'
+};
 
 const DONATION_OPTIONS = [
   { id: 'goseva', titleTe: 'గోసేవ సహాయం', titleEn: 'Gouseva Support', amountEn: '₹1,116', amountTe: '₹1,116' },
@@ -89,6 +61,24 @@ const INITIAL_FORM = {
 
 export default function ContactView({ onBook }) {
   const { t, isEn, lang } = useLanguage();
+  const contactInfo = useCloudDocument(
+    'srivari_contact_info',
+    DEFAULT_CONTACT_INFO,
+    getContactInfo,
+    'srivari-contact-updated'
+  );
+  const PHONE_DISPLAY = contactInfo.phoneDisplay || DEFAULT_CONTACT_INFO.phoneDisplay;
+  const PHONE_DIGITS = contactInfo.phoneDigits || DEFAULT_CONTACT_INFO.phoneDigits;
+  const EMAIL = contactInfo.email || DEFAULT_CONTACT_INFO.email;
+  const WHATSAPP_BASE = `https://wa.me/${PHONE_DIGITS}?text=`;
+  const BANK_DETAILS = [
+    { labelEn: 'Account Name', labelTe: 'ఖాతా పేరు', valueEn: contactInfo.accountName || DEFAULT_CONTACT_INFO.accountName, valueTe: contactInfo.accountName || 'SRIVARI.DASUDU' },
+    { labelEn: 'Bank Name', labelTe: 'బ్యాంక్ పేరు', valueEn: contactInfo.bankName || DEFAULT_CONTACT_INFO.bankName, valueTe: contactInfo.bankName || 'ఇండియన్ బ్యాంక్ (Indian Bank)' },
+    { labelEn: 'Account Number', labelTe: 'ఖాతా సంఖ్య', valueEn: contactInfo.accountNumber || DEFAULT_CONTACT_INFO.accountNumber, valueTe: contactInfo.accountNumber || DEFAULT_CONTACT_INFO.accountNumber },
+    { labelEn: 'IFSC Code', labelTe: 'IFSC కోడ్', valueEn: contactInfo.ifscCode || DEFAULT_CONTACT_INFO.ifscCode, valueTe: contactInfo.ifscCode || DEFAULT_CONTACT_INFO.ifscCode },
+    { labelEn: 'Branch', labelTe: 'శాఖ', valueEn: contactInfo.branch || DEFAULT_CONTACT_INFO.branch, valueTe: contactInfo.branch || 'MVP కాలనీ, విశాఖపట్నం' },
+    { labelEn: 'Account Type', labelTe: 'ఖాతా రకం', valueEn: 'Current Account (Trust)', valueTe: 'కరెంట్ ఖాతా (ట్రస్ట్)' }
+  ];
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
@@ -181,7 +171,8 @@ export default function ContactView({ onBook }) {
     window.open(`${WHATSAPP_BASE}${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
-  const addressLines = t('contact.addressValue').split('\n');
+  const customAddress = isEn ? contactInfo.addressEn : contactInfo.addressTe;
+  const addressLines = (customAddress || t('contact.addressValue')).split('\n');
 
   return (
     <div className="page-wrapper contact-page">
@@ -424,6 +415,26 @@ export default function ContactView({ onBook }) {
                 <p className="contact-form-hint">{t('contact.formHint')}</p>
               </form>
             )}
+          </div>
+        </div>
+
+        <div className="contact-panel" style={{ marginTop: 28, marginBottom: 28 }}>
+          <div className="contact-panel-head" style={{ marginBottom: 14 }}>
+            <h2 className="contact-panel-title" style={{ margin: 0 }}>
+              {isEn ? 'Location Map' : 'లొకేషన్ మ్యాప్'}
+            </h2>
+            <a
+              href={GOOGLE_MAPS_DIRECTIONS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="contact-copy-btn"
+              style={{ textDecoration: 'none' }}
+            >
+              {isEn ? 'Open in Google Maps ↗' : 'Google Maps లో తెరవండి ↗'}
+            </a>
+          </div>
+          <div style={{ width: '100%', height: 380, borderRadius: 12, overflow: 'hidden', border: '1px solid #DCCB9B' }}>
+            <LocationMapEmbed title="Srivari Dasudu Location Map" height="380" />
           </div>
         </div>
 

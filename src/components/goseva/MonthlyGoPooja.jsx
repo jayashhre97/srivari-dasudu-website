@@ -1,6 +1,8 @@
 import React, { useState, useRef } from 'react';
 import { MONTHLY_GO_POOJA, GOSEVA_CONTACT_INFO } from '../../data/gosevaData';
 import { validateDevoteeFields, buildGosevaWhatsAppUrl } from './gosevaHelpers';
+import { PhonePeQrCard, PaymentScreenshotProofBox } from '../PaymentQrProofBox';
+import { recordPaymentSubmission } from '../../utils/paymentService';
 
 export default function MonthlyGoPooja({ isEn }) {
   const [formOpen, setFormOpen] = useState(false);
@@ -12,6 +14,9 @@ export default function MonthlyGoPooja({ isEn }) {
   });
   const [errors, setErrors] = useState({});
   const [bookedRecord, setBookedRecord] = useState(null);
+  const [screenshotFile, setScreenshotFile] = useState(null);
+  const [transactionRef, setTransactionRef] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const nameInputRef = useRef(null);
   const formPanelRef = useRef(null);
 
@@ -32,11 +37,34 @@ export default function MonthlyGoPooja({ isEn }) {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const nextErrors = validateDevoteeFields(form, { isEn, requireEmail: true });
+    if (!screenshotFile) {
+      nextErrors.screenshot = isEn
+        ? 'Please scan the PhonePe QR and upload your ₹501 payment screenshot.'
+        : 'దయచేసి PhonePe QR స్కాన్ చేసి ₹501 చెల్లింపు స్క్రీన్‌షాట్ అప్‌లోడ్ చేయండి.';
+    }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
+
+    setSubmitting(true);
+    try {
+      await recordPaymentSubmission({
+        category: 'goseva',
+        serviceName: 'Monthly Go Pooja (₹501 / Month)',
+        devoteeName: form.name.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        notes: form.gotra.trim(),
+        amount: 501,
+        paymentMethod: 'upi',
+        transactionRef,
+        screenshotFile
+      });
+    } finally {
+      setSubmitting(false);
+    }
 
     setBookedRecord({
       name: form.name.trim(),
@@ -225,21 +253,34 @@ export default function MonthlyGoPooja({ isEn }) {
                   </div>
                 </div>
 
-                <div className="goseva-gateway-placeholder goseva-gateway-placeholder--light">
-                  <span className="goseva-gateway-pill">
-                    {isEn ? 'Payment Integration Placeholder' : 'పేమెంట్ ఇంటిగ్రేషన్ ప్లేస్‌హోల్డర్'}
-                  </span>
-                  <p>
-                    {isEn
-                      ? `Monthly Contribution: ₹501 (Single manual registration per booking — automatic recurring auto-debit is disabled unless explicitly configured). ${GOSEVA_CONTACT_INFO.paymentGatewayPlaceholderEn}`
-                      : `నెలవారీ విరాళం: ₹501 (ఆటో-డెబిట్ అమలులో లేదు). ${GOSEVA_CONTACT_INFO.paymentGatewayPlaceholderTe}`}
-                  </p>
-                </div>
+                <PhonePeQrCard
+                  compact
+                  isEn={isEn}
+                  amountLabel="₹501 / Month"
+                  upiId={GOSEVA_CONTACT_INFO.upiIdPlaceholder}
+                />
 
-                <button type="submit" className="btn primary form-submit-btn">
-                  {isEn
-                    ? 'Confirm Monthly Go Pooja Booking (₹501 / Month)'
-                    : 'నెలవారీ గోపూజ బుకింగ్ నిర్ధారించండి (₹501 / నెల)'}
+                <PaymentScreenshotProofBox
+                  isEn={isEn}
+                  amountLabel="₹501"
+                  screenshotFile={screenshotFile}
+                  onScreenshotChange={(file) => {
+                    setScreenshotFile(file);
+                    if (errors.screenshot) setErrors((prev) => ({ ...prev, screenshot: '' }));
+                  }}
+                  transactionRef={transactionRef}
+                  onTransactionRefChange={setTransactionRef}
+                  requireScreenshot={true}
+                  showCheckbox={false}
+                />
+                {errors.screenshot && <p className="goseva-field-error">{errors.screenshot}</p>}
+
+                <button type="submit" className="btn primary form-submit-btn" disabled={submitting}>
+                  {submitting
+                    ? isEn ? 'Submitting Proof...' : 'అప్‌లోడ్ అవుతోంది...'
+                    : isEn
+                      ? 'Confirm Monthly Go Pooja Booking (₹501 / Month)'
+                      : 'నెలవారీ గోపూజ బుకింగ్ నిర్ధారించండి (₹501 / నెల)'}
                 </button>
               </form>
             ) : (

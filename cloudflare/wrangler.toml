@@ -1,0 +1,32 @@
+# Cloudflare Worker + D1 (Text DB) + R2 (Images, Payment Proofs & Videos)
+# Deploy with: npx wrangler deploy --config ./cloudflare/wrangler.toml
+
+name = "srivari-dasudu-api"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+ALLOWED_ORIGIN = "*"
+ADMIN_EMAIL = "admin@srivaridasudu.org"
+# Optional: set your public R2 custom domain if you enabled R2 public access
+R2_PUBLIC_URL = ""
+# Set to "true" ONLY for local unauthenticated `wrangler dev` testing
+ALLOW_UNAUTHENTICATED_DEV = "false"
+
+# Text Database (Cloudflare D1)
+# Create with: npx wrangler d1 create srivari_dasudu_db
+[[d1_databases]]
+binding = "DB"
+database_name = "srivari_dasudu_website_text_data"
+database_id = "4ff9943c-17c5-41b1-b79b-ffa04cd49abb"
+
+# Media / Image / Fallback Video Storage (Cloudflare R2)
+# Create with: npx wrangler r2 bucket create srivari-dasudu-media
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "srivari-dasudu-media"
+
+# Set secrets before deploying (NEVER commit real tokens here):
+#   npx wrangler secret put TEXT_DB_API_KEY --config ./cloudflare/wrangler.toml
+#   npx wrangler secret put ADMIN_PASSWORD --config ./cloudflare/wrangler.toml
+

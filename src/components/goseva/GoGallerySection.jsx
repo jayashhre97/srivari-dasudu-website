@@ -4,9 +4,12 @@ import { GOSEVA_GALLERY } from '../../data/gosevaData';
 import { useEscapeKey } from './gosevaHelpers';
 import { getGosevaGallery } from '../../utils/adminDataService';
 import { GOSEVA_GALLERY_STORAGE_KEY } from '../admin/AdminGoseva';
+import { detectMediaKind } from '../../utils/mediaType';
+import MediaDisplay from '../MediaDisplay';
 
 const GALLERY_FILTERS = [
   { id: 'All', labelEn: 'All Moments', labelTe: 'అన్నీ' },
+  { id: 'Videos', labelEn: 'Videos', labelTe: 'వీడియోలు' },
   { id: 'Feeding', labelEn: 'Cow Feeding', labelTe: 'ఆహార సేవ' },
   { id: 'Pooja', labelEn: 'Monthly Go Pooja', labelTe: 'నెలవారీ గోపూజ' },
   { id: 'Healthcare', labelEn: 'Cow Healthcare', labelTe: 'వైద్య సేవ' },
@@ -52,7 +55,9 @@ export default function GoGallerySection({ isEn }) {
   const visibleItems =
     activeCategory === 'All'
       ? galleryItems
-      : galleryItems.filter((item) => item.category === activeCategory);
+      : activeCategory === 'Videos'
+        ? galleryItems.filter((item) => detectMediaKind(item).kind === 'video')
+        : galleryItems.filter((item) => item.category === activeCategory);
 
   return (
     <section
@@ -68,17 +73,17 @@ export default function GoGallerySection({ isEn }) {
             <span aria-hidden="true">✦</span>
           </div>
           <h2 id="gallery-heading" className="goseva-sec-heading">
-            {isEn ? 'Photo Gallery' : 'ఫోటో గ్యాలరీ'}
+            {isEn ? 'Photo & Video Gallery' : 'ఫోటో & వీడియో గ్యాలరీ'}
           </h2>
           <LotusDivider />
           <p className="goseva-sec-sub">
             {isEn
               ? 'Glimpses of daily cow feeding, Monthly Go Pooja, cow healthcare, dedicated volunteers, and sacred community Go Seva events.'
-              : 'నిత్య గోఆహార సేవ, నెలవారీ గోపూజ, వైద్య సంరక్షణ, స్వచ్ఛంద సేవకులు మరియు గోసేవ కార్యక్రమాల చిత్రమాలిక.'}
+              : 'నిత్య గోఆహార సేవ, నెలవారీ గోపూజ, వైద్య సంరక్షణ, స్వచ్ఛంద సేవకులు మరియు గోసేవ కార్యక్రమాల చిత్రమాలిక & వీడియోలు.'}
           </p>
         </div>
 
-        <div className="goseva-gallery-filters" role="tablist" aria-label="Filter gallery photos">
+        <div className="goseva-gallery-filters" role="tablist" aria-label="Filter gallery media">
           {GALLERY_FILTERS.map((filter) => {
             const active = activeCategory === filter.id;
             return (
@@ -97,26 +102,53 @@ export default function GoGallerySection({ isEn }) {
         </div>
 
         <div className="goseva-gallery-grid">
-          {visibleItems.map((item) => (
-            <figure key={item.id} className="goseva-gallery-item">
-              <button
-                type="button"
-                className="goseva-gallery-trigger"
-                onClick={() => setLightboxItem(item)}
-                aria-label={`View larger image: ${isEn ? item.titleEn : item.titleTe}`}
+          {visibleItems.map((item) => {
+            const media = detectMediaKind(item);
+            const title = isEn ? item.titleEn : item.titleTe || item.titleEn;
+            const caption = isEn ? item.captionEn : item.captionTe || item.captionEn;
+            const fitClass = item.mediaFit === 'auto' ? 'is-auto' : item.mediaFit === 'contain' ? 'is-contain' : '';
+
+            return (
+              <figure
+                key={item.id}
+                className={`goseva-gallery-item ${media.kind === 'video' ? 'has-video' : ''} ${media.kind === 'none' ? 'no-media' : ''}`}
               >
-                <img
-                  src={item.image}
-                  alt={isEn ? item.titleEn : item.titleTe}
-                  loading="lazy"
-                />
-                <figcaption className="goseva-gallery-overlay">
-                  <strong>{isEn ? item.titleEn : item.titleTe}</strong>
-                  <span>{isEn ? item.captionEn : item.captionTe}</span>
+                {media.kind === 'image' && (
+                  <button
+                    type="button"
+                    className={`goseva-gallery-trigger ${fitClass}`}
+                    onClick={() => setLightboxItem(item)}
+                    aria-label={`View larger image: ${title}`}
+                  >
+                    <MediaDisplay item={item} alt={title} />
+                  </button>
+                )}
+
+                {media.kind === 'video' && (
+                  <div className={`goseva-gallery-trigger is-video ${fitClass}`}>
+                    <MediaDisplay item={item} alt={title} />
+                  </div>
+                )}
+
+                <figcaption className="goseva-gallery-body">
+                  <div className="goseva-gallery-body-head">
+                    <strong>{title}</strong>
+                    {media.kind !== 'none' && (
+                      <button
+                        type="button"
+                        className="goseva-gallery-expand-btn"
+                        onClick={() => setLightboxItem(item)}
+                        title={isEn ? 'View full size' : 'పూర్తిగా చూడండి'}
+                      >
+                        ⤢
+                      </button>
+                    )}
+                  </div>
+                  {caption && <p>{caption}</p>}
                 </figcaption>
-              </button>
-            </figure>
-          ))}
+              </figure>
+            );
+          })}
         </div>
       </div>
 
@@ -133,15 +165,27 @@ export default function GoGallerySection({ isEn }) {
               type="button"
               className="goseva-modal-close"
               onClick={() => setLightboxItem(null)}
-              aria-label="Close image preview"
+              aria-label="Close media preview"
             >
               ✕
             </button>
-            <img
-              src={lightboxItem.image}
-              alt={isEn ? lightboxItem.titleEn : lightboxItem.titleTe}
-              className="goseva-lightbox-img"
-            />
+            {detectMediaKind(lightboxItem).kind === 'video' ? (
+              <div className="goseva-lightbox-video-wrap">
+                <MediaDisplay
+                  item={lightboxItem}
+                  alt={isEn ? lightboxItem.titleEn : lightboxItem.titleTe}
+                  fit="contain"
+                  autoPlay={true}
+                  showVideoOverlay={false}
+                />
+              </div>
+            ) : (
+              <img
+                src={detectMediaKind(lightboxItem).url || lightboxItem.image}
+                alt={isEn ? lightboxItem.titleEn : lightboxItem.titleTe}
+                className="goseva-lightbox-img"
+              />
+            )}
             <div className="goseva-lightbox-caption">
               <h3>{isEn ? lightboxItem.titleEn : lightboxItem.titleTe}</h3>
               <p>{isEn ? lightboxItem.captionEn : lightboxItem.captionTe}</p>

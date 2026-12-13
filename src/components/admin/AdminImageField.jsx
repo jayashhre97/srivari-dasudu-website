@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { uploadImage, isFirebaseConfigured } from '../../utils/adminDataService';
+import { uploadImage, isCloudflareConfigured } from '../../utils/adminDataService';
 
 export default function AdminImageField({
   label = 'Image',
@@ -17,7 +17,7 @@ export default function AdminImageField({
 
     setUploading(true);
     try {
-      if (isFirebaseConfigured()) {
+      if (isCloudflareConfigured()) {
         const url = await uploadImage(file, `${folder}/${Date.now()}-${file.name}`);
         if (url) {
           onChange(url);

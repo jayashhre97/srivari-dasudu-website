@@ -1,30 +1,43 @@
 import React, { useState, useMemo } from 'react';
 import { KAMYAMU_HOMAMS } from '../data/kamyamuData';
-import { KAMYAMU_PRICE_WITHOUT_SAMAGRI, formatInr } from '../data/kamyamuPricing';
+import {
+  KAMYAMU_PRICE_WITHOUT_SAMAGRI,
+  KAMYAMU_PRICE_WITH_SAMAGRI,
+  resolveHomamPrices,
+  formatInr
+} from '../data/kamyamuPricing';
 import { useLanguage } from '../context/LanguageContext';
+import { getKamyamuHomams } from '../utils/adminDataService';
+import { useCloudCollection } from '../hooks/useCloudSyncedData';
 
-const openKamyamuBooking = (onBook, serviceName) => {
-  onBook({ serviceName, pricingType: 'kamyamu' });
+const openKamyamuBooking = (onBook, serviceName, kamyamuPricing = null) => {
+  onBook({ serviceName, pricingType: 'kamyamu', category: 'kamyamu', kamyamuPricing });
 };
 
 export default function KamyamuView({ onNavigate, onBook }) {
   const { t, isEn } = useLanguage();
   const [search, setSearch] = useState('');
+  const homamsList = useCloudCollection(
+    'srivari_kamyamu',
+    KAMYAMU_HOMAMS,
+    getKamyamuHomams,
+    'srivari-kamyamu-updated'
+  );
 
   const filteredHomams = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return KAMYAMU_HOMAMS;
-    return KAMYAMU_HOMAMS.filter((h) => {
+    if (!q) return homamsList;
+    return homamsList.filter((h) => {
       const desc = isEn ? h.desc : h.descTe;
       const fruits = isEn ? h.fruits : h.fruitsTe;
       return (
-        h.name.toLowerCase().includes(q) ||
-        h.teluguName.toLowerCase().includes(q) ||
+        (h.name || '').toLowerCase().includes(q) ||
+        (h.teluguName || '').toLowerCase().includes(q) ||
         (desc || '').toLowerCase().includes(q) ||
         (fruits || '').toLowerCase().includes(q)
       );
     });
-  }, [search, isEn]);
+  }, [search, isEn, homamsList]);
 
   const handleReset = () => {
     setSearch('');
@@ -70,13 +83,15 @@ export default function KamyamuView({ onNavigate, onBook }) {
         <div className="kamyamu-result-count">
           {t('kamyamu.showing', {
             shown: filteredHomams.length,
-            total: KAMYAMU_HOMAMS.length
+            total: homamsList.length
           })}
         </div>
 
         <div className="rituals-devotional-grid">
-          {filteredHomams.map((item) => (
-            <article className="temple-card ritual-card" key={item.no}>
+          {filteredHomams.map((item) => {
+            const { isOnRequest, withoutPrice, withPrice } = resolveHomamPrices(item);
+            return (
+            <article className="temple-card ritual-card" key={item.id || item.no}>
               <div className="card-corner corner-tl" aria-hidden="true" />
               <div className="card-corner corner-tr" aria-hidden="true" />
               <div className="card-corner corner-bl" aria-hidden="true" />
@@ -133,10 +148,25 @@ export default function KamyamuView({ onNavigate, onBook }) {
                 </div>
 
                 <div className="kamyamu-price-box kamyamu-price-box--simple">
-                  <span className="meta-lbl">{t('kamyamu.dakshina')}</span>
-                  <strong className="kamyamu-price-single">
-                    {formatInr(KAMYAMU_PRICE_WITHOUT_SAMAGRI)}
-                  </strong>
+                  {isOnRequest ? (
+                    <>
+                      <span className="meta-lbl">{t('kamyamu.dakshina')}</span>
+                      <strong className="kamyamu-price-single">
+                        {isEn ? 'On Request' : 'అభ్యర్థన మేరకు'}
+                      </strong>
+                    </>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, width: '100%' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                        <span className="meta-lbl">{isEn ? 'Without Samagri:' : 'సామగ్రి లేకుండా:'}</span>
+                        <strong className="kamyamu-price-single">{formatInr(withoutPrice)}</strong>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                        <span className="meta-lbl">{isEn ? 'With Samagri:' : 'సామగ్రితో:'}</span>
+                        <strong style={{ color: '#073B2A', fontSize: '0.96rem' }}>{formatInr(withPrice)}</strong>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="card-action-bar">
@@ -148,16 +178,22 @@ export default function KamyamuView({ onNavigate, onBook }) {
                         onBook,
                         isEn
                           ? `${item.no}. ${item.name} (Kamyamu)`
-                          : `${item.no}. ${item.teluguName} (కామ్యము)`
+                          : `${item.no}. ${item.teluguName} (కామ్యము)`,
+                        { isOnRequest, without: withoutPrice, with: withPrice }
                       )
                     }
                   >
-                    {t('kamyamu.book')}
+                    {isOnRequest
+                      ? isEn
+                        ? 'Request Quote'
+                        : 'అభ్యర్థన పంపండి'
+                      : t('kamyamu.book')}
                   </button>
                 </div>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
 
         {filteredHomams.length === 0 && (

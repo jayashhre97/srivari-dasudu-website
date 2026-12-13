@@ -2,34 +2,30 @@ import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { PITRU_SERVICES } from '../data/pitruSevaData';
 import { formatInr } from '../data/kamyamuPricing';
-import { getServicePrice, syncServicePricesFromCloud } from '../utils/servicePricing';
+import {
+  getServicePrice,
+  isServiceOnRequest,
+  syncServicePricesFromCloud
+} from '../utils/servicePricing';
+import { getPitruSevaServices } from '../utils/adminDataService';
+import { useCloudCollection } from '../hooks/useCloudSyncedData';
 
 export default function PitruSevaPage({ onNavigate, onBook }) {
   const { t, isEn } = useLanguage();
-  const [services, setServices] = useState(() => {
-    try {
-      const local = localStorage.getItem('srivari_pitru_seva');
-      return local ? JSON.parse(local) : PITRU_SERVICES;
-    } catch {
-      return PITRU_SERVICES;
-    }
-  });
+  const services = useCloudCollection(
+    'srivari_pitru_seva',
+    PITRU_SERVICES,
+    getPitruSevaServices,
+    'srivari-pitru-updated'
+  );
   const [, setPriceTick] = useState(0);
 
   useEffect(() => {
     syncServicePricesFromCloud();
     const onPriceChange = () => setPriceTick((n) => n + 1);
-    const onPitruChange = () => {
-      try {
-        const local = localStorage.getItem('srivari_pitru_seva');
-        if (local) setServices(JSON.parse(local));
-      } catch {}
-    };
     window.addEventListener('srivari-prices-updated', onPriceChange);
-    window.addEventListener('srivari-pitru-updated', onPitruChange);
     return () => {
       window.removeEventListener('srivari-prices-updated', onPriceChange);
-      window.removeEventListener('srivari-pitru-updated', onPitruChange);
     };
   }, []);
 
@@ -50,8 +46,13 @@ export default function PitruSevaPage({ onNavigate, onBook }) {
             const desc = isEn ? srv.desc : srv.descTe;
             const benefits = isEn ? srv.benefits : srv.benefitsTe;
             const action = isEn ? srv.action : srv.actionTe;
-            const price = getServicePrice('pitruSeva', srv.id, srv.price ?? 500);
-            const priceLabel = formatInr(price);
+            const onRequest = isServiceOnRequest('pitruSeva', srv.id, srv);
+            const price = onRequest ? 0 : getServicePrice('pitruSeva', srv.id, srv.price ?? 500);
+            const priceLabel = onRequest
+              ? isEn
+                ? 'On Request'
+                : 'అభ్యర్థన మేరకు'
+              : formatInr(price);
 
             return (
               <article key={srv.id} className="temple-card seva-service-card">
@@ -78,12 +79,13 @@ export default function PitruSevaPage({ onNavigate, onBook }) {
                     onClick={() =>
                       onBook({
                         serviceName: `${t('pitru.bookPrefix')} ${title}`,
-                        pricingType: 'fixed',
-                        amount: price
+                        pricingType: onRequest ? 'on_request' : 'fixed',
+                        amount: price,
+                        category: 'pitru-seva'
                       })
                     }
                   >
-                    {action} ({priceLabel})
+                    {onRequest ? action : `${action} (${priceLabel})`}
                   </button>
                 </div>
               </article>
@@ -102,7 +104,8 @@ export default function PitruSevaPage({ onNavigate, onBook }) {
                 onBook({
                   serviceName: t('pitru.consultBook'),
                   pricingType: 'fixed',
-                  amount: getServicePrice('pitruSeva', 'default', 500)
+                  amount: getServicePrice('pitruSeva', 'default', 500),
+                  category: 'pitru-seva'
                 })
               }
             >

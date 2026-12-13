@@ -1,13 +1,14 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SMARTA_SEVA_HAVANALU } from '../data/smartaSevaData';
 import { useLanguage } from '../context/LanguageContext';
-import { getHavanamSlotInfo, HAVANAM_MAX_SLOTS } from '../utils/havanamSlots';
+import { getHavanamSlotInfo, syncHavanamSlotsFromCloud } from '../utils/havanamSlots';
 import { formatHavanamDate, getUpcomingHavanamDates, syncHavanamDatesFromCloud } from '../utils/havanamDates';
 import { getSmartaSevaHavanalu } from '../utils/adminDataService';
+import LocationMapEmbed, { GOOGLE_MAPS_DIRECTIONS_URL } from './LocationMapEmbed';
 
-const GOOGLE_MAPS_LOCATION_URL = 'https://share.google/wLXyppd4gw1rIU1w1';
+const GOOGLE_MAPS_LOCATION_URL = GOOGLE_MAPS_DIRECTIONS_URL;
 const VENUE_FULL_ADDRESS =
-  'Bilva Patra Trust / Sri Vari Dasudu Adhyatmika Kuteer, Flat No. 503, Sri Kaustubh Nillayam, Vivekananda Nagar, Yendada, Visakhapatnam, Andhra Pradesh 530045';
+  'Srivari Dasudu Adyatmika Kuteer, Peetam Street, Opp Govt ZP High School, Majjivalasa Village, Bheemili Mandal, Visakhapatnam – 531162';
 
 function readLocalHavanalu() {
   try {
@@ -20,15 +21,24 @@ function readLocalHavanalu() {
 
 function readAllSlotInfo(list = SMARTA_SEVA_HAVANALU) {
   const map = {};
-  list.forEach((item) => {
-    map[item.id] = getHavanamSlotInfo(item.id);
+  (list || []).forEach((item) => {
+    map[item.id] = getHavanamSlotInfo(item.id, item.maxSlots);
   });
   return map;
+}
+
+function parseSamuhikaCost(costStr) {
+  const raw = String(costStr || '').trim();
+  if (/on\s*request/i.test(raw)) return 0;
+  const num = Number(raw.replace(/[^\d.]/g, ''));
+  return Number.isFinite(num) && num > 0 ? num : 1116;
 }
 
 export default function SmartaSevaView({ onNavigate, onBook }) {
   const { isEn } = useLanguage();
   const [havanaluList, setHavanaluList] = useState(readLocalHavanalu);
+  const havanaluRef = useRef(havanaluList);
+  havanaluRef.current = havanaluList;
   const [slotsById, setSlotsById] = useState(() => readAllSlotInfo(readLocalHavanalu()));
   const [, setDatesTick] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -45,6 +55,7 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
     window.addEventListener('srivari-havanam-dates-updated', syncLocal);
     window.addEventListener('storage', syncLocal);
     syncHavanamDatesFromCloud().then(() => setDatesTick((t) => t + 1));
+    syncHavanamSlotsFromCloud().then(() => setSlotsById(readAllSlotInfo(havanaluRef.current)));
 
     getSmartaSevaHavanalu()
       .then((data) => {
@@ -58,6 +69,7 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
 
     return () => {
       window.removeEventListener('samuhika-updated', syncLocal);
+      window.removeEventListener('srivari-havanam-dates-updated', syncLocal);
       window.removeEventListener('storage', syncLocal);
     };
   }, []);
@@ -94,7 +106,7 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
   };
 
   const refreshSlots = useCallback(() => {
-    setSlotsById(readAllSlotInfo());
+    setSlotsById(readAllSlotInfo(havanaluRef.current));
   }, []);
 
   useEffect(() => {
@@ -113,12 +125,16 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
   }, [refreshSlots]);
 
   const openBooking = (item) => {
-    const info = getHavanamSlotInfo(item.id);
+    const info = getHavanamSlotInfo(item.id, item.maxSlots);
     if (info.isFull) return;
+    const isOnRequest = item.priceMode === 'on_request' || /on\s*request/i.test(String(item.cost || ''));
+    const fee = isOnRequest ? 0 : parseSamuhikaCost(item.cost);
     onBook({
       serviceName: isEn ? item.nameEn : item.nameTe,
-      pricingType: 'samuhika',
+      pricingType: isOnRequest ? 'on_request' : 'samuhika',
+      amount: fee,
       havanamId: item.id,
+      category: 'samuhika',
       onBooked: refreshSlots
     });
   };
@@ -136,8 +152,8 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
 
           <div className="smartam-hero-subtitle">
             {isEn
-              ? 'Sacred monthly Samuhika Havanalu performed on Chitta, Moola, Amavasya, and Swathi Nakshatra with personal Gotra Sankalpam.'
-              : 'చిత్తా, మూలా, అమావాస్య మరియు స్వాతి నక్షత్రాల నాడు భక్తుల గోత్ర నామ సంకల్పంతో నిర్వహించబడే పవిత్ర మాస సామూహిక హవనాలు.'}
+              ? 'Sacred monthly Samuhika Havanalu performed on Chitta, Moola, Amavasya, Swathi, and Punarvasu Nakshatra with personal Gotra Sankalpam.'
+              : 'చిత్తా, మూలా, అమావాస్య, స్వాతి మరియు పునర్వసు నక్షత్రాల నాడు భక్తుల గోత్ర నామ సంకల్పంతో నిర్వహించబడే పవిత్ర మాస సామూహిక హవనాలు.'}
           </div>
         </div>
       </section>
@@ -155,8 +171,14 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
 
         <div className="smartam-cards-grid">
           {havanaluList.map((item) => {
-            const slots = slotsById[item.id] || getHavanamSlotInfo(item.id);
+            const slots = slotsById[item.id] || getHavanamSlotInfo(item.id, item.maxSlots);
             const isFull = slots.isFull;
+            const isOnRequest = item.priceMode === 'on_request' || /on\s*request/i.test(String(item.cost || ''));
+            const displayCost = isOnRequest
+              ? isEn
+                ? 'On Request'
+                : 'అభ్యర్థన మేరకు'
+              : item.cost || '₹1,116';
 
             return (
               <article className="temple-card smartam-card" key={item.id}>
@@ -184,7 +206,7 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
                         {isEn ? 'Seva Contribution:' : 'సేవా రుసుము:'}
                       </span>
                       <span className="smarta-price-val">
-                        {item.cost || (isEn ? 'Confirm at Seva Desk' : 'సేవా డెస్క్ వద్ద తెలుసుకోండి')}
+                        {displayCost}
                       </span>
                     </div>
                     {slots.remaining > 0 && (
@@ -225,9 +247,13 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
                         ? isEn
                           ? 'No Slots Available'
                           : 'స్లాట్లు లేవు'
-                        : isEn
-                          ? `Book Seat (${item.cost || '₹1,116'})`
-                          : `సీటు బుక్ చేయండి (${item.cost || '₹1,116'})`}
+                        : isOnRequest
+                          ? isEn
+                            ? 'Request Seat (On Request)'
+                            : 'సీటు అభ్యర్థించండి'
+                          : isEn
+                            ? `Book Seat (${displayCost})`
+                            : `సీటు బుక్ చేయండి (${displayCost})`}
                     </button>
                   </div>
                 </div>
@@ -263,12 +289,12 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
             </div>
 
             <h3 className="samuhika-venue-name">
-              {isEn ? 'Bilva Patra Trust' : 'బిల్వ పత్ర ట్రస్ట్'}
+              {isEn ? 'Srivari Dasudu Adyatmika Kuteer' : 'శ్రీ వారి దాసుడు ఆధ్యాత్మిక కుటీరం'}
             </h3>
             <div className="samuhika-venue-subname">
               {isEn
-                ? 'Sri Vari Dasudu Adhyatmika Kuteer'
-                : 'శ్రీ వారి దాసుడు ఆధ్యాత్మిక కుటీరం'}
+                ? 'Majjivalasa Village, Bheemili Mandal'
+                : 'మజ్జివలస గ్రామం, భీమిలి మండలం'}
             </div>
 
             <div className="samuhika-address-box">
@@ -277,9 +303,10 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
                 <span className="samuhika-address-label">
                   {isEn ? 'Full Venue Address:' : 'పూర్తి చిరునామా వివరాలు:'}
                 </span>
-                <p className="addr-strong">Flat No. 503, Sri Kaustubh Nillayam</p>
-                <p>Vivekananda Nagar, Yendada</p>
-                <p>Visakhapatnam, Andhra Pradesh – 530045</p>
+                <p className="addr-strong">Srivari Dasudu Adyatmika Kuteer,</p>
+                <p>Peetam Street, Opp Govt ZP High School,</p>
+                <p>Majjivalasa Village, Bheemili Mandal,</p>
+                <p>Visakhapatnam – 531162</p>
               </div>
             </div>
 
@@ -314,8 +341,8 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
                   <strong>{isEn ? 'Easy Accessibility' : 'సులభ ప్రవేశం'}</strong>
                   <span>
                     {isEn
-                      ? 'Convenient road connectivity & devotee parking in Yendada'
-                      : 'ఎండడ వద్ద సులభమైన ప్రయాణ మార్గం మరియు భక్తుల పార్కింగ్'}
+                      ? 'Convenient road connectivity & devotee parking in Majjivalasa, Bheemili'
+                      : 'మజ్జివలస, భీమిలి వద్ద సులభమైన ప్రయాణ మార్గం మరియు భక్తుల పార్కింగ్'}
                   </span>
                 </div>
               </div>
@@ -368,21 +395,12 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
 
           <div className="samuhika-venue-map-wrap">
             <div className="samuhika-map-frame-container">
-              <iframe
-                title="Bilva Patra Trust Havanam Venue Map"
-                src="https://maps.google.com/maps?q=Bilva%20Patra%20Trust%2C%20Vivekananda%20Nagar%2C%20Yendada%2C%20Visakhapatnam&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen=""
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
+              <LocationMapEmbed title="Samuhika Havanalu Venue Map" />
             </div>
             <div className="samuhika-map-overlay-bar">
               <div className="map-overlay-text">
                 <span className="map-overlay-pin">📍</span>
-                <span className="map-overlay-title">Bilva Patra Trust · Yendada, Vizag</span>
+                <span className="map-overlay-title">Srivari Dasudu Adyatmika Kuteer · Majjivalasa, Vizag</span>
               </div>
               <a
                 href={GOOGLE_MAPS_LOCATION_URL}

@@ -78,11 +78,12 @@ export default function AdminRecentActivities() {
     }
     setItems(updated);
     localStorage.setItem('srivari_recent_activities', JSON.stringify(updated));
+    window.dispatchEvent(new Event('recent-activities-updated'));
 
     try {
       await saveRecentActivity(editingItem.id, editingItem);
     } catch (err) {
-      console.warn('Firebase sync failed, saved locally');
+      console.warn('Cloudflare sync failed, saved locally');
     }
 
     setStatusMsg('Saved successfully!');
@@ -95,6 +96,7 @@ export default function AdminRecentActivities() {
     const updated = items.filter((it) => it.id !== id);
     setItems(updated);
     localStorage.setItem('srivari_recent_activities', JSON.stringify(updated));
+    window.dispatchEvent(new Event('recent-activities-updated'));
     try {
       await deleteRecentActivity(id);
     } catch (e) {}

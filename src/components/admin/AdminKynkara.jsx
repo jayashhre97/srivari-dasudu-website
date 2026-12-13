@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { KYNKARA_CATEGORIES } from '../../data/kynkaraData';
 import { getKynkaraCategories, saveKynkaraCategory } from '../../utils/adminDataService';
-import { extractYouTubeId } from './AdminSpiritualActivities';
+import { extractYouTubeId } from '../../utils/videoPlayer';
+import AdminVideoField from './AdminVideoField';
 
 export const KYNKARA_STORAGE_KEY = 'srivari_kynkara_categories';
 
@@ -47,11 +48,12 @@ export default function AdminKynkara() {
     if (!currentCat) return;
     setStatusMsg('Saving...');
 
-    const ytId = extractYouTubeId(editingItem.youtubeUrl || editingItem.youtubeId) || editingItem.youtubeId;
+    const ytId = extractYouTubeId(editingItem.youtubeUrl || editingItem.youtubeId || editingItem.videoUrl) || editingItem.youtubeId || '';
     const cleaned = {
       ...editingItem,
       youtubeId: ytId,
-      youtubeUrl: ytId ? `https://www.youtube.com/watch?v=${ytId}` : editingItem.youtubeUrl
+      youtubeUrl: ytId ? `https://www.youtube.com/watch?v=${ytId}` : (editingItem.youtubeUrl || ''),
+      videoUrl: editingItem.videoUrl || (ytId ? `https://www.youtube.com/watch?v=${ytId}` : '')
     };
 
     const existingItems = currentCat.items || [];
@@ -87,7 +89,9 @@ export default function AdminKynkara() {
       title: '',
       duration: '',
       youtubeId: '',
-      youtubeUrl: ''
+      youtubeUrl: '',
+      videoUrl: '',
+      videoProvider: ''
     });
   };
 
@@ -138,28 +142,31 @@ export default function AdminKynkara() {
                 />
               </div>
 
-              <div className="admin-form-row">
-                <div className="admin-form-group">
-                  <label>YouTube URL or Video ID:</label>
-                  <input
-                    type="text"
-                    value={editingItem.youtubeUrl || editingItem.youtubeId || ''}
-                    onChange={(e) => setEditingItem({ ...editingItem, youtubeUrl: e.target.value, youtubeId: extractYouTubeId(e.target.value) })}
-                    required
-                    placeholder="https://www.youtube.com/watch?v=..."
-                    className="admin-input"
-                  />
-                </div>
-                <div className="admin-form-group">
-                  <label>Duration (e.g. 15:02):</label>
-                  <input
-                    type="text"
-                    value={editingItem.duration || ''}
-                    onChange={(e) => setEditingItem({ ...editingItem, duration: e.target.value })}
-                    placeholder="12:35"
-                    className="admin-input"
-                  />
-                </div>
+              <AdminVideoField
+                label="YouTube URL / ID or Upload Video (Cloudflare R2)"
+                value={editingItem.videoUrl || editingItem.youtubeUrl || editingItem.youtubeId || ''}
+                folder="kynkara"
+                required
+                onChange={({ url, youtubeId, provider }) =>
+                  setEditingItem((prev) => ({
+                    ...prev,
+                    videoUrl: url,
+                    youtubeId,
+                    youtubeUrl: youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : '',
+                    videoProvider: provider
+                  }))
+                }
+              />
+
+              <div className="admin-form-group">
+                <label>Duration (e.g. 15:02):</label>
+                <input
+                  type="text"
+                  value={editingItem.duration || ''}
+                  onChange={(e) => setEditingItem({ ...editingItem, duration: e.target.value })}
+                  placeholder="12:35"
+                  className="admin-input"
+                />
               </div>
 
               <div className="admin-form-btns">
@@ -176,7 +183,7 @@ export default function AdminKynkara() {
                   <th>#</th>
                   <th>Title</th>
                   <th>Duration</th>
-                  <th>YouTube</th>
+                  <th>Source</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -187,9 +194,15 @@ export default function AdminKynkara() {
                     <td><strong>{it.title}</strong></td>
                     <td>{it.duration || '-'}</td>
                     <td>
-                      <a href={it.youtubeUrl || `https://youtu.be/${it.youtubeId}`} target="_blank" rel="noreferrer" style={{ color: '#0066cc' }}>
-                        <code>{it.youtubeId}</code>
-                      </a>
+                      {it.videoProvider === 'cloudflare-r2' ? (
+                        <a href={it.videoUrl} target="_blank" rel="noreferrer" style={{ color: '#073B2A' }}>
+                          <code>Cloudflare R2 Video</code>
+                        </a>
+                      ) : (
+                        <a href={it.youtubeUrl || `https://youtu.be/${it.youtubeId}`} target="_blank" rel="noreferrer" style={{ color: '#0066cc' }}>
+                          <code>{it.youtubeId || 'Video'}</code>
+                        </a>
+                      )}
                     </td>
                     <td>
                       <button className="admin-btn admin-btn-sm" onClick={() => setEditingItem(it)}>Edit</button>

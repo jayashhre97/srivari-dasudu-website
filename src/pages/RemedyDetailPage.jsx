@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { REMEDIES_DATA, YOUTUBE_CHANNEL_URL } from '../data/remediesData';
 import { useLanguage } from '../context/LanguageContext';
+import { getRemedies } from '../utils/adminDataService';
+import { useCloudCollection } from '../hooks/useCloudSyncedData';
 import {
   getCategoryDesc,
   getCategorySubtitle,
@@ -23,7 +25,13 @@ const CARD_IMAGES = [
 
 export default function RemedyDetailPage({ remedyId, onNavigate, onBook }) {
   const { t, isEn } = useLanguage();
-  const remedy = REMEDIES_DATA.find((r) => r.id === remedyId) || REMEDIES_DATA[0];
+  const remediesList = useCloudCollection(
+    'srivari_remedies',
+    REMEDIES_DATA,
+    getRemedies,
+    'srivari-remedies-updated'
+  );
+  const remedy = remediesList.find((r) => r.id === remedyId) || remediesList[0];
   const items = remedy.items || [];
 
   useEffect(() => {

@@ -39,6 +39,7 @@ export default function AdminVedicSchool() {
     const updated = vedas.map((v) => (v.id === editingVeda.id ? editingVeda : v));
     setVedas(updated);
     localStorage.setItem('srivari_vedic_data', JSON.stringify(updated));
+    window.dispatchEvent(new Event('srivari-vedic-updated'));
 
     try {
       await saveVedicItem(editingVeda.id, editingVeda);

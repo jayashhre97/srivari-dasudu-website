@@ -2,46 +2,8 @@ import React, { useState } from 'react';
 import LotusDivider from '../LotusDivider';
 import { DONATION_AMOUNTS, GOSEVA_CONTACT_INFO } from '../../data/gosevaData';
 import { validateDevoteeFields, buildGosevaWhatsAppUrl } from './gosevaHelpers';
-
-function UpiQrPlaceholderSvg() {
-  return (
-    <svg
-      viewBox="0 0 160 160"
-      className="goseva-qr-svg"
-      role="img"
-      aria-label="UPI QR Code Placeholder"
-    >
-      <rect x="4" y="4" width="152" height="152" rx="10" fill="#FFFDF8" stroke="#C9972D" strokeWidth="2.5" />
-      <rect x="16" y="16" width="38" height="38" rx="4" fill="none" stroke="#063829" strokeWidth="6" />
-      <rect x="26" y="26" width="18" height="18" fill="#063829" />
-      <rect x="106" y="16" width="38" height="38" rx="4" fill="none" stroke="#063829" strokeWidth="6" />
-      <rect x="116" y="26" width="18" height="18" fill="#063829" />
-      <rect x="16" y="106" width="38" height="38" rx="4" fill="none" stroke="#063829" strokeWidth="6" />
-      <rect x="26" y="116" width="18" height="18" fill="#063829" />
-      <rect x="66" y="20" width="8" height="8" fill="#063829" />
-      <rect x="82" y="20" width="8" height="8" fill="#063829" />
-      <rect x="66" y="36" width="8" height="16" fill="#063829" />
-      <rect x="86" y="40" width="8" height="12" fill="#063829" />
-      <rect x="20" y="66" width="16" height="8" fill="#063829" />
-      <rect x="44" y="66" width="12" height="8" fill="#063829" />
-      <rect x="20" y="82" width="8" height="12" fill="#063829" />
-      <rect x="66" y="66" width="28" height="28" rx="4" fill="#F4EAD4" stroke="#C9972D" strokeWidth="2" />
-      <text x="80" y="84" textAnchor="middle" fontSize="11" fontWeight="700" fill="#063829">
-        UPI
-      </text>
-      <rect x="106" y="66" width="10" height="10" fill="#063829" />
-      <rect x="124" y="66" width="20" height="8" fill="#063829" />
-      <rect x="106" y="84" width="16" height="8" fill="#063829" />
-      <rect x="132" y="82" width="12" height="14" fill="#063829" />
-      <rect x="66" y="106" width="12" height="10" fill="#063829" />
-      <rect x="86" y="106" width="10" height="20" fill="#063829" />
-      <rect x="106" y="106" width="24" height="10" fill="#063829" />
-      <rect x="66" y="128" width="20" height="14" fill="#063829" />
-      <rect x="108" y="124" width="14" height="18" fill="#063829" />
-      <rect x="130" y="124" width="14" height="18" fill="#063829" />
-    </svg>
-  );
-}
+import { PhonePeQrCard, PaymentScreenshotProofBox } from '../PaymentQrProofBox';
+import { recordPaymentSubmission } from '../../utils/paymentService';
 
 export default function GosevaDonation({ isEn }) {
   const [selectedOption, setSelectedOption] = useState('501');
@@ -55,6 +17,9 @@ export default function GosevaDonation({ isEn }) {
   const [errors, setErrors] = useState({});
   const [submittedRecord, setSubmittedRecord] = useState(null);
   const [copiedUpi, setCopiedUpi] = useState(false);
+  const [screenshotFile, setScreenshotFile] = useState(null);
+  const [transactionRef, setTransactionRef] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const effectiveAmount =
     selectedOption === 'custom' ? Number(customAmount) || 0 : Number(selectedOption);
@@ -87,7 +52,7 @@ export default function GosevaDonation({ isEn }) {
     }
   };
 
-  const handleDonateSubmit = (e) => {
+  const handleDonateSubmit = async (e) => {
     e.preventDefault();
     const nextErrors = validateDevoteeFields(form, { isEn, requireEmail: false });
     if (!effectiveAmount || effectiveAmount < 11) {
@@ -95,15 +60,39 @@ export default function GosevaDonation({ isEn }) {
         ? 'Please select an amount or enter a valid custom amount (minimum ₹11).'
         : 'దయచేసి విరాళ మొత్తాన్ని ఎంచుకోండి లేదా కనీసం ₹11 నమోదు చేయండి.';
     }
+    if (!screenshotFile) {
+      nextErrors.screenshot = isEn
+        ? 'Please scan the PhonePe QR and upload your payment screenshot.'
+        : 'దయచేసి PhonePe QR స్కాన్ చేసి చెల్లింపు స్క్రీన్‌షాట్ అప్‌లోడ్ చేయండి.';
+    }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
+
+    setSubmitting(true);
+    try {
+      await recordPaymentSubmission({
+        category: 'goseva',
+        serviceName: 'Go Seva Donation',
+        devoteeName: form.name.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        notes: form.gotram.trim(),
+        amount: effectiveAmount,
+        paymentMethod: 'upi',
+        transactionRef,
+        screenshotFile
+      });
+    } finally {
+      setSubmitting(false);
+    }
 
     setSubmittedRecord({
       amount: effectiveAmount,
       name: form.name.trim(),
       phone: form.phone.trim(),
       email: form.email.trim(),
-      gotram: form.gotram.trim()
+      gotram: form.gotram.trim(),
+      transactionRef: transactionRef.trim()
     });
   };
 
@@ -263,21 +252,27 @@ export default function GosevaDonation({ isEn }) {
                   </div>
                 </div>
 
-                <div className="goseva-gateway-placeholder">
-                  <span className="goseva-gateway-pill">
-                    {isEn ? 'Payment Gateway Placeholder' : 'పేమెంట్ గేట్‌వే ప్లేస్‌హోల్డర్'}
-                  </span>
-                  <p>
-                    {isEn
-                      ? GOSEVA_CONTACT_INFO.paymentGatewayPlaceholderEn
-                      : GOSEVA_CONTACT_INFO.paymentGatewayPlaceholderTe}
-                  </p>
-                </div>
+                <PaymentScreenshotProofBox
+                  isEn={isEn}
+                  amountLabel={effectiveAmount ? `₹${effectiveAmount.toLocaleString('en-IN')}` : ''}
+                  screenshotFile={screenshotFile}
+                  onScreenshotChange={(file) => {
+                    setScreenshotFile(file);
+                    if (errors.screenshot) setErrors((prev) => ({ ...prev, screenshot: '' }));
+                  }}
+                  transactionRef={transactionRef}
+                  onTransactionRefChange={setTransactionRef}
+                  requireScreenshot={true}
+                  showCheckbox={false}
+                />
+                {errors.screenshot && <p className="goseva-field-error">{errors.screenshot}</p>}
 
-                <button type="submit" className="btn primary form-submit-btn">
-                  {isEn
-                    ? `Donate Now${effectiveAmount ? ` (₹${effectiveAmount.toLocaleString('en-IN')})` : ''}`
-                    : `ఇప్పుడే విరాళం ఇవ్వండి${effectiveAmount ? ` (₹${effectiveAmount.toLocaleString('en-IN')})` : ''}`}
+                <button type="submit" className="btn primary form-submit-btn" disabled={submitting}>
+                  {submitting
+                    ? isEn ? 'Submitting Proof...' : 'అప్‌లోడ్ అవుతోంది...'
+                    : isEn
+                      ? `Submit Donation Proof${effectiveAmount ? ` (₹${effectiveAmount.toLocaleString('en-IN')})` : ''}`
+                      : `విరాళం స్క్రీన్‌షాట్ సమర్పించండి${effectiveAmount ? ` (₹${effectiveAmount.toLocaleString('en-IN')})` : ''}`}
                 </button>
               </form>
             ) : (
@@ -314,28 +309,29 @@ export default function GosevaDonation({ isEn }) {
 
           <aside className="goseva-upi-panel" aria-label="UPI QR Code and Payment Details">
             <div className="goseva-upi-badge">
-              {isEn ? 'UPI QR CODE PLACEHOLDER' : 'UPI QR కోడ్ ప్లేస్‌హోల్డర్'}
+              {isEn ? 'OFFICIAL PHONEPE QR' : 'అధికారిక PhonePe QR కోడ్'}
             </div>
             <h3 className="goseva-upi-title">
-              {isEn ? 'Scan & Offer via UPI' : 'UPI ద్వారా స్కాన్ చేసి సహకరించండి'}
+              {isEn ? 'Scan & Offer via PhonePe / UPI' : 'PhonePe / UPI ద్వారా స్కాన్ చేసి సహకరించండి'}
             </h3>
-            <UpiQrPlaceholderSvg />
-            <div className="goseva-upi-id-box">
-              <code>{GOSEVA_CONTACT_INFO.upiIdPlaceholder}</code>
-              <button type="button" className="btn ghost goseva-copy-btn" onClick={handleCopyUpi}>
-                {copiedUpi ? (isEn ? 'Copied!' : 'కాపీ అయింది!') : isEn ? 'Copy UPI' : 'కాపీ'}
-              </button>
-            </div>
+            <PhonePeQrCard
+              compact
+              isEn={isEn}
+              amountLabel={effectiveAmount ? `₹${effectiveAmount.toLocaleString('en-IN')}` : ''}
+              upiId={GOSEVA_CONTACT_INFO.upiIdPlaceholder}
+              onCopyUpi={handleCopyUpi}
+              copiedUpi={copiedUpi}
+            />
             <ul className="goseva-upi-notes">
               <li>
                 {isEn
-                  ? 'Replace this QR graphic and UPI ID with verified Srivari Dasudu trust credentials before going live.'
-                  : 'లైవ్‌లో పెట్టే ముందు ధృవీకరించబడిన QR కోడ్ మరియు UPI IDని ఇక్కడ చేర్చండి.'}
+                  ? 'Scan the QR with PhonePe, GPay, or Paytm, then upload the payment screenshot in the form.'
+                  : 'PhonePe, GPay లేదా Paytm ద్వారా స్కాన్ చేసి, ఫారంలో చెల్లింపు స్క్రీన్‌షాట్ అప్‌లోడ్ చేయండి.'}
               </li>
               <li>
                 {isEn
-                  ? 'Supports UPI, Debit/Credit Card & NetBanking gateway integration.'
-                  : 'UPI, కార్డ్ మరియు నెట్ బ్యాంకింగ్ గేట్‌వే ఇంటిగ్రేషన్‌కు అనుకూలం.'}
+                  ? 'All uploaded payment screenshots are reviewed in the Admin Panel.'
+                  : 'అప్‌లోడ్ చేసిన చెల్లింపు స్క్రీన్‌షాట్లు అడ్మిన్ ప్యానెల్‌లో పరిశీలించబడతాయి.'}
               </li>
             </ul>
           </aside>

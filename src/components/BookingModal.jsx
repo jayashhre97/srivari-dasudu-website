@@ -8,7 +8,11 @@ import {
   formatInr,
   getKamyamuAmount
 } from '../data/kamyamuPricing';
-import { bookHavanamSlot, getHavanamSlotInfo } from '../utils/havanamSlots';
+import {
+  bookHavanamSlot,
+  getHavanamSlotInfo,
+  syncHavanamSlotsFromCloud
+} from '../utils/havanamSlots';
 import {
   formatHavanamDate,
   getUpcomingHavanamDates,
@@ -16,6 +20,8 @@ import {
   syncHavanamDatesFromCloud
 } from '../utils/havanamDates';
 import { getKamyamuSamagri, syncKamyamuSamagriFromCloud } from '../data/kamyamuSamagriData';
+import { PhonePeQrCard, PaymentScreenshotProofBox } from './PaymentQrProofBox';
+import { recordPaymentSubmission } from '../utils/paymentService';
 
 const SAMAGRI_MODES = [
   {
@@ -89,13 +95,17 @@ export default function BookingModal({
   pricingType = null,
   fixedAmount = 0,
   havanamId = null,
+  category = null,
+  kamyamuPricing = null,
   onBooked = null,
   onClose
 }) {
   const { t, isEn } = useLanguage();
   const isKamyamu = pricingType === 'kamyamu';
-  const isFixedPrice = pricingType === 'fixed' && Number(fixedAmount) > 0;
-  const hasPayment = isKamyamu || isFixedPrice;
+  const isKamyamuOnRequest = isKamyamu && Boolean(kamyamuPricing?.isOnRequest);
+  const isOnRequest = pricingType === 'on_request' || isKamyamuOnRequest;
+  const isFixedPrice = (pricingType === 'fixed' || pricingType === 'samuhika') && Number(fixedAmount) > 0;
+  const hasPayment = (isKamyamu && !isOnRequest) || isFixedPrice;
   const isSamuhika = pricingType === 'samuhika' || Boolean(havanamId);
 
   const [step, setStep] = useState('details');
@@ -115,13 +125,32 @@ export default function BookingModal({
   const [paymentStatus, setPaymentStatus] = useState(null);
   const [paymentDoneChecked, setPaymentDoneChecked] = useState(false);
   const [paymentRef, setPaymentRef] = useState('');
+  const [screenshotFile, setScreenshotFile] = useState(null);
+  const [uploadingProof, setUploadingProof] = useState(false);
+  const [submittingRequest, setSubmittingRequest] = useState(false);
   const [showSamagriModal, setShowSamagriModal] = useState(false);
   const [datesTick, setDatesTick] = useState(0);
 
+  const samagriModes = useMemo(() => {
+    const withoutAmt =
+      Number(kamyamuPricing?.without) > 0
+        ? Number(kamyamuPricing.without)
+        : KAMYAMU_PRICE_WITHOUT_SAMAGRI;
+    const withAmt =
+      Number(kamyamuPricing?.with) > 0
+        ? Number(kamyamuPricing.with)
+        : KAMYAMU_PRICE_WITH_SAMAGRI;
+    return SAMAGRI_MODES.map((m) => ({
+      ...m,
+      amount: m.id === 'with' ? withAmt : withoutAmt
+    }));
+  }, [kamyamuPricing]);
+
   const todayStr = new Date().toISOString().slice(0, 10);
+  const activeSamagri = samagriModes.find((s) => s.id === formData.samagriMode) || samagriModes[0];
   const amount = useMemo(
-    () => (isKamyamu ? getKamyamuAmount(formData.samagriMode) : isFixedPrice ? Number(fixedAmount) : 0),
-    [isKamyamu, isFixedPrice, fixedAmount, formData.samagriMode]
+    () => (isKamyamu && !isKamyamuOnRequest ? activeSamagri.amount : isFixedPrice ? Number(fixedAmount) : 0),
+    [isKamyamu, isKamyamuOnRequest, isFixedPrice, fixedAmount, activeSamagri]
   );
   const amountLabel = formatInr(amount);
   const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID || '';
@@ -129,8 +158,6 @@ export default function BookingModal({
     () => (isKamyamu ? getKamyamuSamagri(serviceName) : null),
     [isKamyamu, serviceName, datesTick]
   );
-
-  const activeSamagri = SAMAGRI_MODES.find((s) => s.id === formData.samagriMode) || SAMAGRI_MODES[0];
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -163,10 +190,14 @@ export default function BookingModal({
       setPaymentStatus(null);
       setPaymentDoneChecked(false);
       setPaymentRef('');
+      setScreenshotFile(null);
+      setUploadingProof(false);
+      setSubmittingRequest(false);
       if (isKamyamu) {
         syncKamyamuSamagriFromCloud().then(() => setDatesTick((n) => n + 1));
       }
       if (isSamuhika && havanamId) {
+        syncHavanamSlotsFromCloud().then(() => setDatesTick((n) => n + 1));
         syncHavanamDatesFromCloud().then(() => {
           const fresh = getUpcomingHavanamDates(havanamId);
           setDatesTick((n) => n + 1);
@@ -187,10 +218,12 @@ export default function BookingModal({
       }
     };
     window.addEventListener('srivari-havanam-dates-updated', onDatesUpdate);
+    window.addEventListener('havanam-slots-updated', onDatesUpdate);
     window.addEventListener('srivari-samagri-updated', onDatesUpdate);
     window.addEventListener('storage', onStorage);
     return () => {
       window.removeEventListener('srivari-havanam-dates-updated', onDatesUpdate);
+      window.removeEventListener('havanam-slots-updated', onDatesUpdate);
       window.removeEventListener('srivari-samagri-updated', onDatesUpdate);
       window.removeEventListener('storage', onStorage);
     };
@@ -225,7 +258,10 @@ export default function BookingModal({
       msg += `\n*${t('booking.msgSamagri')}:* ${samagriLabel}`;
     }
 
-    if (hasPayment) {
+    if (isOnRequest) {
+      msg += `\n*${t('booking.msgAmount')}:* ${isEn ? 'On Request' : 'అభ్యర్థన మేరకు'}`;
+      msg += `\n*${t('booking.msgPayMethod')}:* ${paymentNote}`;
+    } else if (hasPayment) {
       msg += `\n*${t('booking.msgAmount')}:* ${amountLabel}`;
       msg += `\n*${t('booking.msgPayMethod')}:* ${paymentNote}`;
     }
@@ -236,7 +272,7 @@ export default function BookingModal({
     return msg;
   };
 
-  const finishBooking = (paymentNote) => {
+  const finishBooking = async (paymentNote) => {
     if (isSamuhika && havanamId) {
       const before = getHavanamSlotInfo(havanamId);
       if (before.isFull) {
@@ -249,34 +285,38 @@ export default function BookingModal({
         setStep('done');
         return;
       }
-      bookHavanamSlot(havanamId);
+      await bookHavanamSlot(havanamId);
       if (typeof onBooked === 'function') onBooked();
     }
 
     const msg = buildWhatsAppMessage(paymentNote);
     setSummary(
-      isKamyamu
+      isOnRequest
         ? isEn
-          ? `${serviceName} on ${formData.date} — ${amountLabel} (${samagriLabel}) for ${formData.name}.`
-          : `${serviceName} ${t('booking.summaryOn')} ${formData.date} — ${amountLabel} (${samagriLabel}) ${t('booking.summaryFor')} ${formData.name}.`
-        : isFixedPrice
+          ? `${serviceName} on ${formData.date} — Request sent to Admin${isKamyamu ? ` (${samagriLabel})` : ''} for ${formData.name}.`
+          : `${serviceName} ${t('booking.summaryOn')} ${formData.date} — అభ్యర్థన అడ్మిన్‌కు పంపబడింది${isKamyamu ? ` (${samagriLabel})` : ''} ${t('booking.summaryFor')} ${formData.name}.`
+        : isKamyamu
           ? isEn
-            ? `${serviceName} on ${formData.date} — Paid ${amountLabel} for ${formData.name}.`
-            : `${serviceName} ${t('booking.summaryOn')} ${formData.date} — ${amountLabel} చెల్లింపు ${t('booking.summaryFor')} ${formData.name}.`
+            ? `${serviceName} on ${formData.date} — ${amountLabel} (${samagriLabel}) for ${formData.name}.`
+            : `${serviceName} ${t('booking.summaryOn')} ${formData.date} — ${amountLabel} (${samagriLabel}) ${t('booking.summaryFor')} ${formData.name}.`
           : isSamuhika
             ? isEn
-              ? `${serviceName}${formData.date ? ` on ${formatHavanamDate(formData.date)}` : ''} seat booked for ${formData.name}.`
-              : `${serviceName}${formData.date ? ` (${formatHavanamDate(formData.date, 'te-IN')})` : ''} సీటు ${formData.name} కోసం బుక్ అయింది.`
-            : isEn
-              ? `${serviceName} on ${formData.date} for ${formData.name}.`
-              : `${serviceName} ${t('booking.summaryOn')} ${formData.date} ${t('booking.summaryFor')} ${formData.name}.`
+              ? `${serviceName}${formData.date ? ` on ${formatHavanamDate(formData.date)}` : ''} seat booked${isFixedPrice ? ` (${amountLabel} paid)` : ''} for ${formData.name}.`
+              : `${serviceName}${formData.date ? ` (${formatHavanamDate(formData.date, 'te-IN')})` : ''} సీటు ${formData.name} కోసం బుక్ అయింది${isFixedPrice ? ` (${amountLabel} చెల్లించబడింది)` : ''}.`
+            : isFixedPrice
+              ? isEn
+                ? `${serviceName} on ${formData.date} — Paid ${amountLabel} for ${formData.name}.`
+                : `${serviceName} ${t('booking.summaryOn')} ${formData.date} — ${amountLabel} చెల్లింపు ${t('booking.summaryFor')} ${formData.name}.`
+              : isEn
+                ? `${serviceName} on ${formData.date} for ${formData.name}.`
+                : `${serviceName} ${t('booking.summaryOn')} ${formData.date} ${t('booking.summaryFor')} ${formData.name}.`
     );
     setWhatsappUrl(`https://wa.me/919014159790?text=${encodeURIComponent(msg)}`);
     setSubmitted(true);
     setStep('done');
   };
 
-  const handleDetailsContinue = (e) => {
+  const handleDetailsContinue = async (e) => {
     e.preventDefault();
     if (isSamuhika && havanamId && getHavanamSlotInfo(havanamId).isFull) {
       setSummary(
@@ -292,7 +332,35 @@ export default function BookingModal({
       setStep('payment');
       return;
     }
-    finishBooking(isEn ? 'Confirm via WhatsApp' : 'WhatsApp ద్వారా నిర్ధారణ');
+    if (isOnRequest) {
+      setSubmittingRequest(true);
+      try {
+        await recordPaymentSubmission({
+          category: category || (isKamyamu ? 'kamyamu' : 'general'),
+          pricingType: pricingType || 'on_request',
+          serviceName,
+          devoteeName: formData.name,
+          phone: formData.phone,
+          serviceDate: formData.date,
+          samagriMode: isKamyamu ? samagriLabel : '',
+          notes: formData.notes,
+          amount: 0,
+          paymentMethod: 'on_request',
+          transactionRef: 'ON_REQUEST',
+          metadata: { requestType: 'on_request' }
+        });
+        setPaymentStatus('on_request');
+        await finishBooking(
+          isEn
+            ? 'On Request (Automatically Sent to Admin — No Payment Needed)'
+            : 'అభ్యర్థన మేరకు (అడ్మిన్‌కు పంపబడింది — చెల్లింపు అవసరం లేదు)'
+        );
+      } finally {
+        setSubmittingRequest(false);
+      }
+      return;
+    }
+    await finishBooking(isEn ? 'Confirm via WhatsApp' : 'WhatsApp ద్వారా నిర్ధారణ');
   };
 
   const handleCopy = async (key, value) => {
@@ -394,9 +462,23 @@ export default function BookingModal({
           samagri: formData.samagriMode
         },
         theme: { color: '#073B2A' },
-        handler: () => {
+        handler: async (resp) => {
+          await recordPaymentSubmission({
+            category,
+            pricingType,
+            havanamId,
+            serviceName,
+            devoteeName: formData.name,
+            phone: formData.phone,
+            serviceDate: formData.date,
+            samagriMode: isKamyamu ? samagriLabel : '',
+            notes: formData.notes,
+            amount,
+            paymentMethod: 'card',
+            transactionRef: resp?.razorpay_payment_id || ''
+          });
           setPaymentStatus('paid');
-          finishBooking(
+          await finishBooking(
             isEn
               ? `Razorpay Paid ${amountLabel}`
               : `Razorpay చెల్లింపు ${amountLabel}`
@@ -414,22 +496,44 @@ export default function BookingModal({
     }
   };
 
-  const confirmAfterManualPay = () => {
+  const confirmAfterManualPay = async () => {
+    if (!screenshotFile) return;
+    setUploadingProof(true);
+    try {
+      await recordPaymentSubmission({
+        category,
+        pricingType,
+        havanamId,
+        serviceName,
+        devoteeName: formData.name,
+        phone: formData.phone,
+        serviceDate: formData.date,
+        samagriMode: isKamyamu ? samagriLabel : '',
+        notes: formData.notes,
+        amount,
+        paymentMethod: formData.paymentMethod,
+        transactionRef: paymentRef,
+        screenshotFile
+      });
+    } finally {
+      setUploadingProof(false);
+    }
+
     const refSuffix = paymentRef.trim() ? ` | Ref: ${paymentRef.trim()}` : '';
     const methodLabel =
       formData.paymentMethod === 'upi'
         ? isEn
-          ? `UPI ${amountLabel} (Completed${refSuffix})`
-          : `UPI ${amountLabel} (చెల్లింపు పూర్తయింది${refSuffix})`
+          ? `UPI ${amountLabel} (Screenshot Uploaded${refSuffix})`
+          : `UPI ${amountLabel} (స్క్రీన్‌షాట్ అప్‌లోడ్ చేయబడింది${refSuffix})`
         : formData.paymentMethod === 'bank'
           ? isEn
-            ? `Bank Transfer ${amountLabel} (Completed${refSuffix})`
-            : `బ్యాంక్ బదిలీ ${amountLabel} (చెల్లింపు పూర్తయింది${refSuffix})`
+            ? `Bank Transfer ${amountLabel} (Screenshot Uploaded${refSuffix})`
+            : `బ్యాంక్ బదిలీ ${amountLabel} (స్క్రీన్‌షాట్ అప్‌లోడ్ చేయబడింది${refSuffix})`
           : isEn
             ? `Card/Netbanking ${amountLabel}${refSuffix}`
             : `కార్డు/నెట్‌బ్యాంకింగ్ ${amountLabel}${refSuffix}`;
     setPaymentStatus('paid');
-    finishBooking(methodLabel);
+    await finishBooking(methodLabel);
   };
 
   return (
@@ -465,10 +569,21 @@ export default function BookingModal({
             <div className="tick">✓</div>
             <h3 className="booking-success-title">{t('booking.ready')}</h3>
             <p className="booking-success-text">{summary}</p>
+            {isOnRequest && (
+              <div className="booking-paid-badge">
+                {isEn
+                  ? '✓ Request sent to Admin automatically — no upfront payment needed'
+                  : '✓ అభ్యర్థన అడ్మిన్‌కు స్వయంచాలకంగా పంపబడింది — ముందస్తు చెల్లింపు అవసరం లేదు'}
+              </div>
+            )}
             {hasPayment && (
               <div className="booking-paid-badge">
                 {paymentStatus === 'paid'
-                  ? t('booking.paymentSuccess')
+                  ? isSamuhika
+                    ? isEn
+                      ? '✓ Payment recorded & Havanam seat booked'
+                      : '✓ చెల్లింపు నమోదైంది & హవనం సీటు బుక్ అయింది'
+                    : t('booking.paymentSuccess')
                   : t('booking.paymentPendingVerify')}
               </div>
             )}
@@ -497,6 +612,12 @@ export default function BookingModal({
                 <span>{t('booking.msgCeremony')}</span>
                 <strong>{serviceName}</strong>
               </div>
+              {isSamuhika && formData.date && (
+                <div className="booking-order-row">
+                  <span>{t('booking.msgDate')}</span>
+                  <strong>{formatHavanamDate(formData.date, isEn ? 'en-IN' : 'te-IN')}</strong>
+                </div>
+              )}
               {isKamyamu && (
                 <div className="booking-order-row">
                   <span>{t('booking.msgSamagri')}</span>
@@ -531,23 +652,14 @@ export default function BookingModal({
             {formData.paymentMethod === 'upi' && (
               <div className="booking-pay-panel">
                 <p className="booking-pay-lead">{t('booking.upiLead')}</p>
-                <div className="booking-upi-box">
-                  <div>
-                    <span className="detail-title">UPI ID</span>
-                    <div className="detail-value">{KAMYAMU_PAYMENT.upiId}</div>
-                  </div>
-                  <button
-                    type="button"
-                    className="contact-copy-btn"
-                    onClick={() => handleCopy('upi', KAMYAMU_PAYMENT.upiId)}
-                  >
-                    {copied === 'upi' ? t('contact.copied') : t('contact.copy')}
-                  </button>
-                </div>
-                <div className="booking-amount-hero">{amountLabel}</div>
-                <button type="button" className="btn primary btn-full" onClick={openUpiApp}>
-                  {t('booking.payWithUpi')}
-                </button>
+                <PhonePeQrCard
+                  isEn={isEn}
+                  amountLabel={amountLabel}
+                  upiId={KAMYAMU_PAYMENT.upiId}
+                  onCopyUpi={() => handleCopy('upi', KAMYAMU_PAYMENT.upiId)}
+                  copiedUpi={copied === 'upi'}
+                  onOpenUpiApp={openUpiApp}
+                />
                 <p className="booking-pay-hint">{t('booking.upiHint')}</p>
               </div>
             )}
@@ -607,31 +719,17 @@ export default function BookingModal({
             )}
 
             {formData.paymentMethod !== 'card' && (
-              <div className="booking-pay-confirm-gate" style={{ marginTop: 12, padding: '12px', background: '#FFFDF8', border: '1px solid #DCCB9B', borderRadius: 10 }}>
-                <label style={{ display: 'block', marginBottom: 8, fontSize: '0.88rem', fontWeight: 600, color: '#073B2A' }}>
-                  {isEn ? 'Transaction ID / UTR (Optional)' : 'లావాదేవీ ID / UTR (ఐచ్ఛికం)'}
-                  <input
-                    type="text"
-                    value={paymentRef}
-                    onChange={(e) => setPaymentRef(e.target.value)}
-                    placeholder={isEn ? 'Enter UPI / Bank reference number' : 'UPI / బ్యాంక్ రిఫరెన్స్ నంబర్'}
-                    style={{ marginTop: 4 }}
-                  />
-                </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600, color: '#073B2A' }}>
-                  <input
-                    type="checkbox"
-                    checked={paymentDoneChecked}
-                    onChange={(e) => setPaymentDoneChecked(e.target.checked)}
-                    style={{ width: 16, height: 16 }}
-                  />
-                  <span>
-                    {isEn
-                      ? `I have completed the ${amountLabel} payment`
-                      : `నేను ${amountLabel} చెల్లింపు పూర్తి చేశాను`}
-                  </span>
-                </label>
-              </div>
+              <PaymentScreenshotProofBox
+                isEn={isEn}
+                amountLabel={amountLabel}
+                screenshotFile={screenshotFile}
+                onScreenshotChange={setScreenshotFile}
+                transactionRef={paymentRef}
+                onTransactionRefChange={setPaymentRef}
+                confirmed={paymentDoneChecked}
+                onConfirmedChange={setPaymentDoneChecked}
+                requireScreenshot={true}
+              />
             )}
 
             <div className="booking-pay-actions">
@@ -641,10 +739,15 @@ export default function BookingModal({
               <button
                 type="button"
                 className="btn primary"
-                disabled={formData.paymentMethod !== 'card' && !paymentDoneChecked}
+                disabled={
+                  uploadingProof ||
+                  (formData.paymentMethod !== 'card' && (!paymentDoneChecked || !screenshotFile))
+                }
                 onClick={confirmAfterManualPay}
               >
-                {t('booking.iHavePaid')}
+                {uploadingProof
+                  ? isEn ? 'Submitting Proof...' : 'స్క్రీన్‌షాట్ అప్‌లోడ్ అవుతోంది...'
+                  : t('booking.iHavePaid')}
               </button>
             </div>
           </div>
@@ -764,7 +867,7 @@ export default function BookingModal({
                 <fieldset className="booking-fieldset">
                   <legend>{t('booking.samagriLegend')}</legend>
                   <div className="muh-checkbox-grid booking-option-grid">
-                    {SAMAGRI_MODES.map((option) => {
+                    {samagriModes.map((option) => {
                       const checked = formData.samagriMode === option.id;
                       const inputId = `booking-samagri-${option.id}`;
                       return (
@@ -822,7 +925,13 @@ export default function BookingModal({
                             )}
 
                             <div className="booking-card-price-row">
-                              <div className="booking-card-price">{formatInr(option.amount)}</div>
+                              <div className="booking-card-price">
+                                {isKamyamuOnRequest
+                                  ? isEn
+                                    ? 'On Request'
+                                    : 'అభ్యర్థన మేరకు'
+                                  : formatInr(option.amount)}
+                              </div>
                             </div>
                           </div>
                         </label>
@@ -837,12 +946,22 @@ export default function BookingModal({
                 <div className="booking-amount-strip" role="status">
                   <div>
                     <span className="booking-amount-label">{t('booking.selectedAmount')}</span>
-                    <strong className="booking-amount-value">{amountLabel}</strong>
+                    <strong className="booking-amount-value">
+                      {isKamyamuOnRequest
+                        ? isEn
+                          ? 'On Request'
+                          : 'అభ్యర్థన మేరకు'
+                        : amountLabel}
+                    </strong>
                   </div>
                   <span className="booking-amount-note">
-                    {formData.samagriMode === 'with'
-                      ? t('booking.priceWithSamagri')
-                      : t('booking.priceWithoutSamagri')}
+                    {isKamyamuOnRequest
+                      ? isEn
+                        ? 'No payment required — Request goes directly to Admin'
+                        : 'చెల్లింపు అవసరం లేదు — అభ్యర్థన నేరుగా అడ్మిన్‌కు వెళ్తుంది'
+                      : formData.samagriMode === 'with'
+                        ? t('booking.priceWithSamagri')
+                        : t('booking.priceWithoutSamagri')}
                   </span>
                 </div>
               </>
@@ -859,6 +978,20 @@ export default function BookingModal({
               />
             </label>
 
+            {isOnRequest && !isKamyamu && (
+              <div className="booking-order-card" style={{ marginBottom: 12 }}>
+                <div className="booking-order-row booking-order-total">
+                  <span>{isEn ? 'Dakshina / Fee' : 'సేవా రుసుము'}</span>
+                  <strong>{isEn ? 'On Request' : 'అభ్యర్థన మేరకు'}</strong>
+                </div>
+                <div style={{ fontSize: '0.8rem', color: '#4F6354', marginTop: 4 }}>
+                  {isEn
+                    ? 'No upfront payment needed — your request will be sent directly to Admin.'
+                    : 'ముందస్తు చెల్లింపు అవసరం లేదు — మీ అభ్యర్థన నేరుగా అడ్మిన్‌కు వెళ్తుంది.'}
+                </div>
+              </div>
+            )}
+
             {isFixedPrice && (
               <div className="booking-order-card" style={{ marginBottom: 12 }}>
                 <div className="booking-order-row booking-order-total">
@@ -871,19 +1004,27 @@ export default function BookingModal({
             <button
               className="btn primary btn-full booking-submit-btn"
               type="submit"
-              disabled={Boolean(isSamuhika && samuhikaSlots?.isFull)}
+              disabled={Boolean(isSamuhika && samuhikaSlots?.isFull) || submittingRequest}
             >
-              {hasPayment
-                ? isFixedPrice
+              {isOnRequest
+                ? submittingRequest
                   ? isEn
-                    ? `Proceed to Payment (${amountLabel})`
-                    : `చెల్లింపుకు వెళ్లండి (${amountLabel})`
-                  : t('booking.continuePayment')
-                : isSamuhika
-                  ? isEn
-                    ? 'Confirm Seat Booking'
-                    : 'సీటు బుకింగ్ నిర్ధారించండి'
-                  : t('booking.confirm')}
+                    ? 'Sending Request...'
+                    : 'అభ్యర్థన పంపబడుతోంది...'
+                  : isEn
+                    ? 'Send Request to Admin'
+                    : 'అడ్మిన్‌కు అభ్యర్థన పంపండి'
+                : hasPayment
+                  ? isFixedPrice
+                    ? isEn
+                      ? `Proceed to Payment (${amountLabel})`
+                      : `చెల్లింపుకు వెళ్లండి (${amountLabel})`
+                    : t('booking.continuePayment')
+                  : isSamuhika
+                    ? isEn
+                      ? 'Confirm Seat Booking'
+                      : 'సీటు బుకింగ్ నిర్ధారించండి'
+                    : t('booking.confirm')}
             </button>
           </form>
         )}

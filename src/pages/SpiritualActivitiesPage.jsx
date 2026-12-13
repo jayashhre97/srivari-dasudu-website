@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { getSpiritualActivities } from '../utils/adminDataService';
 import {
-  SPIRITUAL_ACTIVITIES_STORAGE_KEY,
-  extractYouTubeId
+  SPIRITUAL_ACTIVITIES_STORAGE_KEY
 } from '../components/admin/AdminSpiritualActivities';
+import { resolveVideoSource } from '../utils/videoPlayer';
 
 export default function SpiritualActivitiesPage() {
   const { isEn } = useLanguage();
@@ -75,7 +75,9 @@ export default function SpiritualActivitiesPage() {
             {activities.map((item) => {
               const title = isEn ? item.titleEn : item.titleTe || item.titleEn;
               const desc = isEn ? item.descriptionEn : item.descriptionTe || item.descriptionEn;
-              const ytId = item.mediaType === 'video' ? extractYouTubeId(item.mediaUrl) : '';
+              const videoSrc = item.mediaType === 'video'
+                ? resolveVideoSource({ mediaUrl: item.mediaUrl })
+                : null;
 
               return (
                 <article className="temple-card smartam-card" key={item.id}>
@@ -92,9 +94,9 @@ export default function SpiritualActivitiesPage() {
 
                   {item.mediaType === 'video' && item.mediaUrl && (
                     <div className="smartam-card-media" style={{ background: '#000' }}>
-                      {ytId ? (
+                      {videoSrc && videoSrc.kind === 'youtube' ? (
                         <iframe
-                          src={`https://www.youtube.com/embed/${ytId}`}
+                          src={videoSrc.embedUrl}
                           title={title}
                           style={{ width: '100%', height: '100%', minHeight: '220px', border: 0 }}
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

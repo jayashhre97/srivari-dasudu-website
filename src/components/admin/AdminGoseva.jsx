@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import AdminImageField from './AdminImageField';
+import AdminMediaField from './AdminMediaField';
 import AdminBilingualField from './AdminBilingualField';
+import { detectMediaKind } from '../../utils/mediaType';
 import { GO_PRODUCTS, GOSEVA_ACTIVITIES, GOSEVA_GALLERY } from '../../data/gosevaData';
 import {
   getGosevaProducts,
@@ -11,9 +12,7 @@ import {
   deleteGosevaActivity,
   getGosevaGallery,
   saveGosevaGalleryItem,
-  deleteGosevaGalleryItem,
-  uploadImage,
-  isFirebaseConfigured
+  deleteGosevaGalleryItem
 } from '../../utils/adminDataService';
 
 export const GOSEVA_GALLERY_STORAGE_KEY = 'srivari_goseva_gallery';
@@ -143,6 +142,7 @@ export default function AdminGoseva() {
     }
     setActivities(updated);
     localStorage.setItem('srivari_goseva_activities', JSON.stringify(updated));
+    window.dispatchEvent(new Event('goseva-activities-updated'));
 
     try {
       await saveGosevaActivity(editingActivity.id, editingActivity);
@@ -158,36 +158,13 @@ export default function AdminGoseva() {
     const updated = activities.filter((a) => a.id !== id);
     setActivities(updated);
     localStorage.setItem('srivari_goseva_activities', JSON.stringify(updated));
+    window.dispatchEvent(new Event('goseva-activities-updated'));
     try {
       await deleteGosevaActivity(id);
     } catch (e) {}
   };
 
-  // Gallery photo upload & save/delete
-  const handlePhotoUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file || !editingPhoto) return;
-    setStatusMsg('Uploading photo...');
-    try {
-      if (isFirebaseConfigured()) {
-        const url = await uploadImage(file, `goseva-gallery/${Date.now()}-${file.name}`);
-        if (url) {
-          setEditingPhoto((prev) => ({ ...prev, image: url }));
-          setStatusMsg('Photo uploaded!');
-          return;
-        }
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        setEditingPhoto((prev) => ({ ...prev, image: reader.result }));
-        setStatusMsg('Photo ready!');
-      };
-      reader.readAsDataURL(file);
-    } catch (err) {
-      setStatusMsg('Upload failed.');
-    }
-  };
-
+  // Gallery item save/delete
   const handleSavePhoto = async (e) => {
     e.preventDefault();
     setStatusMsg('Saving photo...');
@@ -265,6 +242,9 @@ export default function AdminGoseva() {
                   unit: '500 ml',
                   category: 'Sacred Dairy',
                   image: '',
+                  mediaType: 'image',
+                  mediaUrl: '',
+                  mediaFit: 'cover',
                   featured: false,
                   inStock: true
                 })
@@ -313,32 +293,42 @@ export default function AdminGoseva() {
                 </div>
               </div>
 
-              <div className="admin-form-row">
-                <AdminImageField
-                  label="Image"
-                  value={editingProduct.image || ''}
-                  onChange={(url) => setEditingProduct({ ...editingProduct, image: url })}
-                  folder="goseva-products"
-                />
-                <div className="admin-form-group">
-                  <label>Stock Status:</label>
-                  <select
-                    value={editingProduct.inStock === false ? 'out' : 'in'}
-                    onChange={(e) =>
-                      setEditingProduct({ ...editingProduct, inStock: e.target.value === 'in' })
-                    }
-                    className="admin-input"
-                  >
-                    <option value="in">In Stock</option>
-                    <option value="out">Out of Stock</option>
-                  </select>
-                </div>
+              <AdminMediaField
+                label="Product Media"
+                mediaType={editingProduct.mediaType || (detectMediaKind(editingProduct).kind === 'video' ? 'video' : 'image')}
+                mediaUrl={editingProduct.mediaUrl || editingProduct.image || ''}
+                mediaFit={editingProduct.mediaFit || 'cover'}
+                folder="goseva-products"
+                allowNone={false}
+                onChange={({ mediaType, mediaUrl, mediaFit }) =>
+                  setEditingProduct((prev) => ({
+                    ...prev,
+                    mediaType,
+                    mediaUrl,
+                    mediaFit,
+                    image: mediaType === 'image' ? mediaUrl : (prev.image || '')
+                  }))
+                }
+              />
+
+              <div className="admin-form-group">
+                <label>Stock Status:</label>
+                <select
+                  value={editingProduct.inStock === false ? 'out' : 'in'}
+                  onChange={(e) =>
+                    setEditingProduct({ ...editingProduct, inStock: e.target.value === 'in' })
+                  }
+                  className="admin-input"
+                >
+                  <option value="in">In Stock</option>
+                  <option value="out">Out of Stock</option>
+                </select>
               </div>
 
               <div className="admin-form-group">
                 <label>Short Description (English):</label>
-                <input
-                  type="text"
+                <textarea
+                  rows="2"
                   value={editingProduct.shortDescEn || ''}
                   onChange={(e) => setEditingProduct({ ...editingProduct, shortDescEn: e.target.value })}
                   className="admin-input"
@@ -347,8 +337,8 @@ export default function AdminGoseva() {
 
               <div className="admin-form-group">
                 <label>Short Description (Telugu):</label>
-                <input
-                  type="text"
+                <textarea
+                  rows="2"
                   value={editingProduct.shortDescTe || ''}
                   onChange={(e) => setEditingProduct({ ...editingProduct, shortDescTe: e.target.value })}
                   className="admin-input"
@@ -377,15 +367,20 @@ export default function AdminGoseva() {
               <tbody>
                 {products.map((p) => {
                   const isInStock = p.inStock !== false;
+                  const pMedia = detectMediaKind(p);
                   return (
                   <tr key={p.id}>
                     <td>
-                      <img
-                        src={p.image}
-                        alt={p.nameEn}
-                        style={{ width: '45px', height: '45px', objectFit: 'cover', borderRadius: '4px' }}
-                        onError={(e) => { e.target.style.display = 'none'; }}
-                      />
+                      {pMedia.kind === 'video' ? (
+                        <span className="admin-tag">Video</span>
+                      ) : (
+                        <img
+                          src={pMedia.url || p.image}
+                          alt={p.nameEn}
+                          style={{ width: '45px', height: '45px', objectFit: 'cover', borderRadius: '4px' }}
+                          onError={(e) => { e.target.style.display = 'none'; }}
+                        />
+                      )}
                     </td>
                     <td>
                       <strong>{p.nameEn}</strong>
@@ -434,7 +429,10 @@ export default function AdminGoseva() {
                   titleTe: '',
                   descEn: '',
                   descTe: '',
-                  image: ''
+                  image: '',
+                  mediaType: 'image',
+                  mediaUrl: '',
+                  mediaFit: 'cover'
                 })
               }
             >
@@ -457,11 +455,22 @@ export default function AdminGoseva() {
                 requiredTe
               />
 
-              <AdminImageField
-                label="Image"
-                value={editingActivity.image || ''}
-                onChange={(url) => setEditingActivity({ ...editingActivity, image: url })}
+              <AdminMediaField
+                label="Activity Media"
+                mediaType={editingActivity.mediaType || (detectMediaKind(editingActivity).kind === 'video' ? 'video' : 'image')}
+                mediaUrl={editingActivity.mediaUrl || editingActivity.image || ''}
+                mediaFit={editingActivity.mediaFit || 'cover'}
                 folder="goseva-activities"
+                allowNone={true}
+                onChange={({ mediaType, mediaUrl, mediaFit }) =>
+                  setEditingActivity((prev) => ({
+                    ...prev,
+                    mediaType,
+                    mediaUrl,
+                    mediaFit,
+                    image: mediaType === 'image' ? mediaUrl : mediaType === 'none' ? '' : (prev.image || '')
+                  }))
+                }
               />
 
               <AdminBilingualField
@@ -493,15 +502,23 @@ export default function AdminGoseva() {
                 </tr>
               </thead>
               <tbody>
-                {activities.map((a) => (
+                {activities.map((a) => {
+                  const aMedia = detectMediaKind(a);
+                  return (
                   <tr key={a.id}>
                     <td>
-                      <img
-                        src={a.image}
-                        alt={a.titleEn}
-                        style={{ width: '50px', height: '35px', objectFit: 'cover', borderRadius: '4px' }}
-                        onError={(e) => { e.target.style.display = 'none'; }}
-                      />
+                      {aMedia.kind === 'video' ? (
+                        <span className="admin-tag">Video</span>
+                      ) : aMedia.kind === 'none' ? (
+                        <span className="admin-tag">Text</span>
+                      ) : (
+                        <img
+                          src={aMedia.url || a.image}
+                          alt={a.titleEn}
+                          style={{ width: '50px', height: '35px', objectFit: 'cover', borderRadius: '4px' }}
+                          onError={(e) => { e.target.style.display = 'none'; }}
+                        />
+                      )}
                     </td>
                     <td>
                       <strong>{a.titleEn}</strong>
@@ -513,7 +530,8 @@ export default function AdminGoseva() {
                       <button className="admin-btn admin-btn-sm admin-btn-danger" style={{ marginLeft: '6px' }} onClick={() => handleDeleteActivity(a.id)}>Delete</button>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -534,64 +552,52 @@ export default function AdminGoseva() {
                   titleTe: '',
                   captionEn: '',
                   captionTe: '',
-                  image: ''
+                  image: '',
+                  mediaType: 'image',
+                  mediaUrl: '',
+                  mediaFit: 'cover'
                 })
               }
             >
-              + Add New Photo
+              + Add Media (Photo / Video)
             </button>
           </div>
 
           {editingPhoto && (
             <form onSubmit={handleSavePhoto} className="admin-form-card">
-              <h3>{gallery.some((g) => g.id === editingPhoto.id) ? 'Edit Gallery Photo' : 'Add Gallery Photo'}</h3>
-
-              <div className="admin-form-row">
-                <div className="admin-form-group">
-                  <label>Category:</label>
-                  <select
-                    value={editingPhoto.category || 'Feeding'}
-                    onChange={(e) => setEditingPhoto({ ...editingPhoto, category: e.target.value })}
-                    className="admin-input"
-                  >
-                    <option value="Feeding">Cow Feeding</option>
-                    <option value="Pooja">Monthly Go Pooja</option>
-                    <option value="Healthcare">Cow Healthcare</option>
-                    <option value="Volunteers & Events">Volunteers &amp; Events</option>
-                  </select>
-                </div>
-                <div className="admin-form-group">
-                  <label>Upload Photo File:</label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handlePhotoUpload}
-                    className="admin-input"
-                  />
-                </div>
-              </div>
+              <h3>{gallery.some((g) => g.id === editingPhoto.id) ? 'Edit Gallery Media' : 'Add Gallery Media'}</h3>
 
               <div className="admin-form-group">
-                <label>Or Image URL / Path:</label>
-                <input
-                  type="text"
-                  value={editingPhoto.image || ''}
-                  onChange={(e) => setEditingPhoto({ ...editingPhoto, image: e.target.value })}
-                  required
-                  placeholder="/images/goseva/..."
+                <label>Category:</label>
+                <select
+                  value={editingPhoto.category || 'Feeding'}
+                  onChange={(e) => setEditingPhoto({ ...editingPhoto, category: e.target.value })}
                   className="admin-input"
-                />
+                >
+                  <option value="Feeding">Cow Feeding</option>
+                  <option value="Pooja">Monthly Go Pooja</option>
+                  <option value="Healthcare">Cow Healthcare</option>
+                  <option value="Volunteers & Events">Volunteers &amp; Events</option>
+                </select>
               </div>
 
-              {editingPhoto.image && (
-                <div style={{ marginBottom: '14px' }}>
-                  <img
-                    src={editingPhoto.image}
-                    alt="Preview"
-                    style={{ maxHeight: '140px', borderRadius: '6px', border: '1px solid #ddd' }}
-                  />
-                </div>
-              )}
+              <AdminMediaField
+                label="Gallery Media"
+                mediaType={editingPhoto.mediaType || (detectMediaKind(editingPhoto).kind === 'video' ? 'video' : 'image')}
+                mediaUrl={editingPhoto.mediaUrl || editingPhoto.image || ''}
+                mediaFit={editingPhoto.mediaFit || 'cover'}
+                folder="goseva-gallery"
+                allowNone={true}
+                onChange={({ mediaType, mediaUrl, mediaFit }) =>
+                  setEditingPhoto((prev) => ({
+                    ...prev,
+                    mediaType,
+                    mediaUrl,
+                    mediaFit,
+                    image: mediaType === 'image' ? mediaUrl : mediaType === 'none' ? '' : (prev.image || '')
+                  }))
+                }
+              />
 
               <div className="admin-form-row">
                 <div className="admin-form-group">
@@ -617,18 +623,18 @@ export default function AdminGoseva() {
 
               <div className="admin-form-row">
                 <div className="admin-form-group">
-                  <label>Caption (English):</label>
-                  <input
-                    type="text"
+                  <label>Description / Caption (English):</label>
+                  <textarea
+                    rows="2"
                     value={editingPhoto.captionEn || ''}
                     onChange={(e) => setEditingPhoto({ ...editingPhoto, captionEn: e.target.value })}
                     className="admin-input"
                   />
                 </div>
                 <div className="admin-form-group">
-                  <label>Caption (Telugu):</label>
-                  <input
-                    type="text"
+                  <label>Description / Caption (Telugu):</label>
+                  <textarea
+                    rows="2"
                     value={editingPhoto.captionTe || ''}
                     onChange={(e) => setEditingPhoto({ ...editingPhoto, captionTe: e.target.value })}
                     className="admin-input"
@@ -637,7 +643,7 @@ export default function AdminGoseva() {
               </div>
 
               <div className="admin-form-btns">
-                <button type="submit" className="admin-btn admin-btn-success">Save Photo</button>
+                <button type="submit" className="admin-btn admin-btn-success">Save Gallery Item</button>
                 <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingPhoto(null)}>Cancel</button>
               </div>
             </form>
@@ -647,23 +653,31 @@ export default function AdminGoseva() {
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th>Photo</th>
+                  <th>Media</th>
                   <th>Title</th>
                   <th>Category</th>
-                  <th>Caption</th>
+                  <th>Description</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {gallery.map((g) => (
+                {gallery.map((g) => {
+                  const gMedia = detectMediaKind(g);
+                  return (
                   <tr key={g.id}>
                     <td>
-                      <img
-                        src={g.image}
-                        alt={g.titleEn}
-                        style={{ width: '64px', height: '44px', objectFit: 'cover', borderRadius: '4px' }}
-                        onError={(e) => { e.target.style.display = 'none'; }}
-                      />
+                      {gMedia.kind === 'video' ? (
+                        <span className="admin-tag">Video</span>
+                      ) : gMedia.kind === 'none' ? (
+                        <span className="admin-tag">Text</span>
+                      ) : (
+                        <img
+                          src={gMedia.url || g.image}
+                          alt={g.titleEn}
+                          style={{ width: '64px', height: '44px', objectFit: 'cover', borderRadius: '4px' }}
+                          onError={(e) => { e.target.style.display = 'none'; }}
+                        />
+                      )}
                     </td>
                     <td>
                       <strong>{g.titleEn}</strong>
@@ -676,7 +690,8 @@ export default function AdminGoseva() {
                       <button className="admin-btn admin-btn-sm admin-btn-danger" style={{ marginLeft: '6px' }} onClick={() => handleDeletePhoto(g.id)}>Delete</button>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

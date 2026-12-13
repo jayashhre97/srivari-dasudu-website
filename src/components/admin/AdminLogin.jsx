@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { auth } from '../../firebase/config';
-import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'firebase/auth';
 import { useAdminI18n } from '../../utils/adminI18n';
+import { isCloudflareConfigured } from '../../cloudflare/config';
+import { loginWithCloudflare, verifyCloudflareSession } from '../../cloudflare/client';
 
 export default function AdminLogin({ onAuthenticated }) {
   const { setLang, isEn, pick } = useAdminI18n();
@@ -12,11 +12,21 @@ export default function AdminLogin({ onAuthenticated }) {
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (user) => {
-      if (user) onAuthenticated(user);
-      setChecking(false);
-    });
-    return () => unsub();
+    let active = true;
+    async function verifyExisting() {
+      if (isCloudflareConfigured()) {
+        const user = await verifyCloudflareSession();
+        if (active && user) {
+          onAuthenticated(user);
+          return;
+        }
+      }
+      if (active) setChecking(false);
+    }
+    verifyExisting();
+    return () => {
+      active = false;
+    };
   }, [onAuthenticated]);
 
   const handleLogin = async (e) => {
@@ -24,27 +34,46 @@ export default function AdminLogin({ onAuthenticated }) {
     setError('');
     setLoading(true);
 
-    // 1. Direct Master Admin bypass credentials for instant access without Firebase setup
+    // 1. Direct Master Admin credentials for local / instant access
     if (
       (email === 'admin@srivaridasudu.org' || email === 'admin') &&
       password === 'admin123'
     ) {
+      // If Cloudflare Worker auth is configured, attempt to obtain a session JWT too
+      if (isCloudflareConfigured()) {
+        try {
+          const res = await loginWithCloudflare(email, password);
+          if (res?.user) {
+            onAuthenticated(res.user);
+            setLoading(false);
+            return;
+          }
+        } catch {
+          // Fall back to local master session if Worker ADMIN_PASSWORD differs or isn't set yet
+        }
+      }
       onAuthenticated({ email: 'admin@srivaridasudu.org', uid: 'master-admin' });
       setLoading(false);
       return;
     }
 
-    // 2. Firebase Authentication
+    // 2. Cloudflare Worker Authentication
+    if (!isCloudflareConfigured()) {
+      setError(
+        pick(
+          'Cloudflare Worker is not connected yet. Use default credentials: admin@srivaridasudu.org / admin123',
+          'క్లౌడ్‌ఫ్లేర్ వర్కర్ ఇంకా కనెక్ట్ కాలేదు. డిఫాల్ట్ వివరాలను ఉపయోగించండి: admin@srivaridasudu.org / admin123'
+        )
+      );
+      setLoading(false);
+      return;
+    }
+
     try {
-      const cred = await signInWithEmailAndPassword(auth, email, password);
-      onAuthenticated(cred.user);
+      const res = await loginWithCloudflare(email, password);
+      onAuthenticated(res?.user || { email, uid: 'cf-admin' });
     } catch (err) {
-      // If Firebase project credentials are not configured yet, notify user with hint
-      if (err.message && err.message.includes('api-key-not-valid')) {
-        setError('Firebase API Key not yet configured. Use master credentials: admin@srivaridasudu.org / admin123');
-      } else {
-        setError(err.code === 'auth/invalid-credential' ? 'Invalid email or password' : err.message);
-      }
+      setError(err?.message || 'Invalid email or password');
     }
     setLoading(false);
   };
@@ -135,4 +164,3 @@ export default function AdminLogin({ onAuthenticated }) {
     </div>
   );
 }
-

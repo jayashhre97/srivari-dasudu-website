@@ -4645,6 +4645,68 @@ footer button.footer-link:hover {
   }
 }
 
+/* About Us — Centered Principal Priest Showcase above Vedic Leadership */
+.about-acharyulu-featured {
+  max-width: 480px;
+  margin: 0 auto 32px;
+  padding: 20px 22px;
+  background: var(--about-cream);
+  border: 1.5px solid var(--about-gold);
+  border-radius: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 24px rgba(7, 59, 42, 0.09);
+}
+
+.about-acharyulu-photo-wrap {
+  width: 140px;
+  height: 140px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2.5px solid var(--about-gold);
+  background: #FFF8E9;
+  box-shadow: 0 6px 18px rgba(7, 59, 42, 0.16);
+}
+
+.about-acharyulu-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.about-acharyulu-agam-pill {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(7, 59, 42, 0.08);
+  color: var(--about-maroon);
+  border: 1px solid var(--about-gold);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.about-acharyulu-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.12rem, 2vw, 1.32rem);
+  color: var(--about-maroon);
+  line-height: 1.32;
+}
+
+.about-acharyulu-roles {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--about-text);
+  max-width: 430px;
+}
+
 /* About Us — Our Veda Pandits Horizontal Cards */
 .about-pandits-grid {
   display: grid;
@@ -13018,12 +13080,32 @@ html[data-lang='te'] body {
   aspect-ratio: 4 / 3;
 }
 
+.goseva-product-media.is-video {
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.goseva-product-media.is-auto {
+  aspect-ratio: auto;
+  max-height: 320px;
+}
+
+.goseva-product-media.is-contain {
+  background: #fff8e9;
+}
+
 .goseva-product-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
   transition: transform 0.35s ease;
+}
+
+.goseva-product-media.is-auto img,
+.goseva-product-media.is-auto video {
+  height: auto;
+  max-height: 320px;
 }
 
 .goseva-product-card:hover .goseva-product-media img {
@@ -13055,6 +13137,7 @@ html[data-lang='te'] body {
   font-size: 1.32rem;
   color: var(--color-primary);
   margin: 0 0 6px;
+  overflow-wrap: anywhere;
 }
 
 .goseva-product-desc {
@@ -13063,6 +13146,7 @@ html[data-lang='te'] body {
   color: var(--color-text-dark);
   margin: 0 0 18px;
   flex: 1;
+  overflow-wrap: anywhere;
 }
 
 .goseva-product-footer {
@@ -13101,8 +13185,9 @@ html[data-lang='te'] body {
 
 .goseva-activity-cards-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 22px;
+  align-items: stretch;
 }
 
 .goseva-activity-img-card {
@@ -13112,9 +13197,29 @@ html[data-lang='te'] body {
   flex-direction: column;
 }
 
+.goseva-activity-img-card.no-media {
+  justify-content: center;
+  background: #fffefa;
+}
+
 .goseva-activity-media {
   aspect-ratio: 4 / 3;
   overflow: hidden;
+  background: #063829;
+}
+
+.goseva-activity-media.is-video {
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.goseva-activity-media.is-auto {
+  aspect-ratio: auto;
+  max-height: 320px;
+}
+
+.goseva-activity-media.is-contain {
+  background: #fff8e9;
 }
 
 .goseva-activity-media img {
@@ -13127,6 +13232,8 @@ html[data-lang='te'] body {
 .goseva-activity-content {
   padding: 18px 18px 20px;
   flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .goseva-activity-content h3 {
@@ -13134,6 +13241,7 @@ html[data-lang='te'] body {
   font-size: 1.24rem;
   color: var(--color-primary);
   margin: 0 0 8px;
+  overflow-wrap: anywhere;
 }
 
 .goseva-activity-content p {
@@ -13141,6 +13249,8 @@ html[data-lang='te'] body {
   line-height: 1.62;
   color: var(--color-text-dark);
   margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 /* Section 10: Photo Gallery */
@@ -13178,8 +13288,9 @@ html[data-lang='te'] body {
 
 .goseva-gallery-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 20px;
+  align-items: stretch;
 }
 
 .goseva-gallery-item {
@@ -13188,6 +13299,13 @@ html[data-lang='te'] body {
   overflow: hidden;
   border: 1.5px solid rgba(201, 151, 45, 0.45);
   box-shadow: 0 8px 24px rgba(5, 41, 31, 0.08);
+  background: #fffefa;
+  display: flex;
+  flex-direction: column;
+}
+
+.goseva-gallery-item.no-media {
+  justify-content: center;
 }
 
 .goseva-gallery-trigger {
@@ -13200,6 +13318,86 @@ html[data-lang='te'] body {
   cursor: pointer;
   text-align: left;
   aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.goseva-gallery-trigger.is-video {
+  aspect-ratio: 4 / 3;
+  background: #0b1411;
+  cursor: pointer;
+}
+
+.media-video-poster-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #0b1411;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.media-video-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(4, 24, 18, 0.52), rgba(4, 24, 18, 0.14) 50%, rgba(4, 24, 18, 0.25));
+  pointer-events: none;
+}
+
+.media-video-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(7, 59, 42, 0.92);
+  color: #fde68a;
+  border: 1px solid #c9972d;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.goseva-product-media .media-video-badge {
+  top: 12px;
+  right: 12px;
+  left: auto;
+}
+
+.media-video-play-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(201, 151, 45, 0.94);
+  color: #073b2a;
+  border: 2px solid #fff8e9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  padding-left: 3px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease, background 0.2s ease;
+  pointer-events: none;
+}
+
+.media-video-poster-wrap:hover .media-video-play-btn {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: #e8b94f;
+}
+
+.goseva-gallery-trigger.is-auto {
+  aspect-ratio: auto;
+  max-height: 340px;
+}
+
+.goseva-gallery-trigger.is-contain {
+  background: #fff8e9;
 }
 
 .goseva-gallery-trigger img {
@@ -13211,30 +13409,68 @@ html[data-lang='te'] body {
 }
 
 .goseva-gallery-trigger:hover img {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
-.goseva-gallery-overlay {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 28px 16px 14px;
-  background: linear-gradient(to top, rgba(5, 34, 25, 0.92), rgba(5, 34, 25, 0.45) 60%, transparent);
-  color: #fff8e9;
+.goseva-gallery-body {
+  padding: 14px 16px 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.goseva-gallery-overlay strong {
+.goseva-gallery-body-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.goseva-gallery-body strong {
   display: block;
   font-family: var(--font-serif);
   font-size: 1.15rem;
-  color: var(--color-light-gold);
-  margin-bottom: 2px;
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
 }
 
-.goseva-gallery-overlay span {
-  display: block;
-  font-size: 0.82rem;
-  line-height: 1.4;
-  color: rgba(255, 248, 233, 0.92);
+.goseva-gallery-body p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--color-text-dark);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.goseva-gallery-expand-btn {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 151, 45, 0.45);
+  background: #fff8e9;
+  color: var(--color-primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.goseva-gallery-expand-btn:hover {
+  background: var(--color-primary);
+  color: var(--color-light-gold);
+}
+
+.goseva-lightbox-video-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 /* Section 11: Contact & Footer Tagline */
@@ -15251,7 +15487,7 @@ html[data-lang='te'] body {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 20px;
+  padding: 9px 18px;
   background: transparent;
   border: none;
   color: rgba(255, 255, 255, 0.85);

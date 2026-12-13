@@ -3,6 +3,7 @@ import { KYNKARA_CATEGORIES } from '../data/kynkaraData';
 import { useLanguage } from '../context/LanguageContext';
 import { getKynkaraCategories } from '../utils/adminDataService';
 import { KYNKARA_STORAGE_KEY } from '../components/admin/AdminKynkara';
+import { resolveVideoSource } from '../utils/videoPlayer';
 
 export default function KynkaraPage() {
   const { isEn } = useLanguage();
@@ -115,9 +116,12 @@ export default function KynkaraPage() {
 
               <div className="remedies-cards-grid" aria-live="polite">
                 {cat.items.map((item) => {
-                  const isPlaying = playingId === item.youtubeId;
+                  const itemKey = item.youtubeId || item.videoUrl || `kyn-${item.no}`;
+                  const isPlaying = playingId === itemKey;
+                  const video = resolveVideoSource(item, true);
+                  const preview = resolveVideoSource(item, false);
                   return (
-                    <article key={item.youtubeId} className="remedy-devotional-card">
+                    <article key={itemKey} className="remedy-devotional-card">
                       <span className="card-corner corner-tl" aria-hidden="true" />
                       <span className="card-corner corner-tr" aria-hidden="true" />
                       <span className="card-corner corner-bl" aria-hidden="true" />
@@ -126,24 +130,37 @@ export default function KynkaraPage() {
                       <div
                         className="remedy-card-image-wrap is-clickable"
                         style={{ background: '#000', position: 'relative' }}
-                        onClick={() => !isPlaying && setPlayingId(item.youtubeId)}
+                        onClick={() => !isPlaying && setPlayingId(itemKey)}
                       >
                         {isPlaying ? (
-                          <iframe
-                            src={`https://www.youtube.com/embed/${item.youtubeId}?autoplay=1`}
-                            title={item.title}
-                            style={{ width: '100%', height: '100%', border: 0 }}
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                          />
+                          video.kind === 'youtube' ? (
+                            <iframe
+                              src={video.embedUrl}
+                              title={item.title}
+                              style={{ width: '100%', height: '100%', border: 0 }}
+                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                              allowFullScreen
+                            />
+                          ) : (
+                            <video
+                              src={video.src}
+                              controls
+                              autoPlay
+                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            />
+                          )
                         ) : (
                           <>
-                            <img
-                              src={`https://img.youtube.com/vi/${item.youtubeId}/hqdefault.jpg`}
-                              alt={item.title}
-                              className="remedy-card-img"
-                              loading="lazy"
-                            />
+                            {preview.thumbnailUrl ? (
+                              <img
+                                src={preview.thumbnailUrl}
+                                alt={item.title}
+                                className="remedy-card-img"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <div className="remedy-card-img" style={{ background: '#073B2A', width: '100%', height: '100%' }} />
+                            )}
                             <div className="remedy-img-gradient" aria-hidden="true" />
                             <span
                               style={{
@@ -192,7 +209,7 @@ export default function KynkaraPage() {
                         <div className="remedy-title-group">
                           <h3
                             className="remedy-card-heading is-clickable"
-                            onClick={() => setPlayingId(item.youtubeId)}
+                            onClick={() => setPlayingId(itemKey)}
                           >
                             {item.title}
                           </h3>
@@ -204,19 +221,21 @@ export default function KynkaraPage() {
                           <button
                             type="button"
                             className="btn primary remedy-view-action-btn"
-                            onClick={() => setPlayingId(item.youtubeId)}
+                            onClick={() => setPlayingId(itemKey)}
                           >
                             <span>▶ {isEn ? 'Watch Video' : 'వీడియో చూడండి'}</span>
                           </button>
-                          <a
-                            href={item.youtubeUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn ghost"
-                            style={{ fontSize: '0.85rem' }}
-                          >
-                            YouTube ↗
-                          </a>
+                          {preview.externalUrl && (
+                            <a
+                              href={preview.externalUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="btn ghost"
+                              style={{ fontSize: '0.85rem' }}
+                            >
+                              {preview.kind === 'youtube' ? 'YouTube ↗' : 'Open Video ↗'}
+                            </a>
+                          )}
                         </div>
                       </div>
                     </article>

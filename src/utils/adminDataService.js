@@ -1,26 +1,30 @@
-// Admin Data Service - Firebase CRUD Operations
-// Provides read/write operations for all manageable sections
-import { db, storage } from '../firebase/config';
+// Admin Data Service - Cloudflare D1 (Text DB), Cloudflare Stream (Video DB), & R2 (Media)
+// Provides read/write operations for all manageable sections with localStorage fallback.
+import { isCloudflareConfigured } from '../cloudflare/config';
 import {
-  collection,
-  doc,
-  getDocs,
-  getDoc,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  addDoc,
-  query,
-  orderBy
-} from 'firebase/firestore';
-import {
-  ref,
-  uploadBytes,
-  getDownloadURL,
-  deleteObject
-} from 'firebase/storage';
+  cfGetCollection,
+  cfGetDoc,
+  cfSaveDoc,
+  cfCreateDoc,
+  cfDeleteDoc,
+  cfSeedCollection,
+  cfUploadMedia,
+  cfDeleteMedia,
+  cfUploadVideo,
+  cfListVideos,
+  cfDeleteVideo
+} from '../cloudflare/client';
+import { KYNKARA_CATEGORIES } from '../data/kynkaraData';
+import { KAMYAMU_HOMAMS } from '../data/kamyamuData';
+import { SMARTAM_FUNCTIONS } from '../data/smartamData';
+import { PITRU_SERVICES } from '../data/pitruSevaData';
+import { SMARTA_SEVA_HAVANALU } from '../data/smartaSevaData';
+import { REMEDIES_DATA } from '../data/remediesData';
+import { GO_PRODUCTS, GOSEVA_ACTIVITIES, GOSEVA_GALLERY } from '../data/gosevaData';
+import { VEDIC_DATA } from '../data/vedicData';
+import { MUHURTHAM_CEREMONIES } from '../data/muhurthamData';
 
-// ─── Collection Names ────────────────────────────────────
+// ─── Collection Names ────────────────────────────────────────────────────────
 const COLLECTIONS = {
   recentActivities: 'recentActivities',
   spiritualActivities: 'spiritualActivities',
@@ -43,54 +47,30 @@ const COLLECTIONS = {
   dailyRoutine: 'dailyRoutine',
   contactInfo: 'contactInfo',
   eventsData: 'eventsData',
+  muhurthams: 'muhurthams',
+  payments: 'payments',
   settings: 'settings'
 };
 
-// Check if Firebase is actually configured with real credentials
+export { isCloudflareConfigured };
+
+// Backward-compatible alias so existing callers continue working without edits
 export function isFirebaseConfigured() {
-  try {
-    return Boolean(
-      db &&
-      db.app &&
-      db.app.options &&
-      db.app.options.apiKey &&
-      db.app.options.apiKey !== 'YOUR_API_KEY'
-    );
-  } catch (e) {
-    return false;
-  }
+  return isCloudflareConfigured();
 }
 
-// Timeout wrapper so network calls never hang the UI
-function withTimeout(promise, ms = 1200) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      resolve(null);
-    }, ms);
-    promise
-      .then((res) => {
-        clearTimeout(timer);
-        resolve(res);
-      })
-      .catch((err) => {
-        clearTimeout(timer);
-        resolve(null);
-      });
-  });
+export function isCloudConfigured() {
+  return isCloudflareConfigured();
 }
 
-// ─── Generic CRUD ─────────────────────────────────────────
+// ─── Generic CRUD (Cloudflare D1 Text Database) ──────────────────────────────
 
 export async function getAllDocs(collectionName) {
-  if (!isFirebaseConfigured()) {
+  if (!isCloudflareConfigured()) {
     return [];
   }
   try {
-    const fetchPromise = getDocs(collection(db, collectionName)).then((snap) =>
-      snap.docs.map((d) => ({ _id: d.id, ...d.data() }))
-    );
-    const result = await withTimeout(fetchPromise, 1200);
-    return result || [];
+    return await cfGetCollection(collectionName);
   } catch (err) {
     console.warn(`[adminDataService] Skipped ${collectionName}:`, err?.message || err);
     return [];
@@ -98,15 +78,11 @@ export async function getAllDocs(collectionName) {
 }
 
 export async function getDocById(collectionName, docId) {
-  if (!isFirebaseConfigured()) {
+  if (!isCloudflareConfigured()) {
     return null;
   }
   try {
-    const fetchPromise = getDoc(doc(db, collectionName, docId)).then((snap) =>
-      snap.exists() ? { _id: snap.id, ...snap.data() } : null
-    );
-    const result = await withTimeout(fetchPromise, 1200);
-    return result || null;
+    return await cfGetDoc(collectionName, docId);
   } catch (err) {
     console.warn(`[adminDataService] Skipped ${collectionName}/${docId}:`, err?.message || err);
     return null;
@@ -114,23 +90,24 @@ export async function getDocById(collectionName, docId) {
 }
 
 export async function saveDoc(collectionName, docId, data) {
-  if (!isFirebaseConfigured()) {
+  if (!isCloudflareConfigured()) {
     return true; // saved to local storage
   }
   try {
-    const savePromise = setDoc(doc(db, collectionName, docId), data, { merge: true });
-    await withTimeout(savePromise, 1500);
+    await cfSaveDoc(collectionName, docId, data, true);
     return true;
   } catch (err) {
-    console.warn(`[adminDataService] Error saving ${collectionName}/${docId}:`, err);
+    console.warn(`[adminDataService] Error saving ${collectionName}/${docId}:`, err?.message || err);
     return false;
   }
 }
 
 export async function addNewDoc(collectionName, data) {
+  if (!isCloudflareConfigured()) {
+    return null;
+  }
   try {
-    const docRef = await addDoc(collection(db, collectionName), data);
-    return docRef.id;
+    return await cfCreateDoc(collectionName, data);
   } catch (err) {
     console.error(`Error adding to ${collectionName}:`, err);
     return null;
@@ -138,8 +115,11 @@ export async function addNewDoc(collectionName, data) {
 }
 
 export async function removeDoc(collectionName, docId) {
+  if (!isCloudflareConfigured()) {
+    return true;
+  }
   try {
-    await deleteDoc(doc(db, collectionName, docId));
+    await cfDeleteDoc(collectionName, docId);
     return true;
   } catch (err) {
     console.error(`Error deleting ${collectionName}/${docId}:`, err);
@@ -147,32 +127,58 @@ export async function removeDoc(collectionName, docId) {
   }
 }
 
-// ─── Image Upload ─────────────────────────────────────────
+// ─── Image & Media Upload (Cloudflare R2) ────────────────────────────────────
 
 export async function uploadImage(file, path) {
+  if (!isCloudflareConfigured()) {
+    return null;
+  }
   try {
-    const storageRef = ref(storage, path);
-    const snap = await uploadBytes(storageRef, file);
-    const url = await getDownloadURL(snap.ref);
-    return url;
+    const folder = path && path.includes('/') ? path.split('/')[0] : 'admin-uploads';
+    const result = await cfUploadMedia(file, folder, path);
+    return result?.url || null;
   } catch (err) {
-    console.error('Error uploading image:', err);
+    console.error('Error uploading media to Cloudflare:', err);
     return null;
   }
 }
 
-export async function deleteImage(path) {
+export async function deleteImage(pathOrUrl) {
+  if (!isCloudflareConfigured()) {
+    return false;
+  }
   try {
-    const storageRef = ref(storage, path);
-    await deleteObject(storageRef);
-    return true;
+    return await cfDeleteMedia(pathOrUrl);
   } catch (err) {
-    console.error('Error deleting image:', err);
+    console.error('Error deleting media from Cloudflare:', err);
     return false;
   }
 }
 
-// ─── Section-Specific Helpers ─────────────────────────────
+// ─── Video Database (Cloudflare Stream / R2 Fallback) ────────────────────────
+
+export async function uploadVideo(file, metadata = {}, onProgress) {
+  if (!isCloudflareConfigured()) {
+    return null;
+  }
+  return cfUploadVideo(file, metadata, onProgress);
+}
+
+export async function listVideos() {
+  if (!isCloudflareConfigured()) {
+    return { items: [], streamConfigured: false };
+  }
+  return cfListVideos();
+}
+
+export async function deleteVideo(uid) {
+  if (!isCloudflareConfigured()) {
+    return false;
+  }
+  return cfDeleteVideo(uid);
+}
+
+// ─── Section-Specific Helpers ────────────────────────────────────────────────
 
 // Recent Activities
 export const getRecentActivities = () => getAllDocs(COLLECTIONS.recentActivities);
@@ -250,18 +256,26 @@ export const getEventsData = () => getAllDocs(COLLECTIONS.eventsData);
 export const saveEvent = (id, data) => saveDoc(COLLECTIONS.eventsData, id, data);
 export const deleteEvent = (id) => removeDoc(COLLECTIONS.eventsData, id);
 
-// Settings (admin password hash, site settings, etc.)
+// Muhurthams
+export const getMuhurthams = () => getAllDocs(COLLECTIONS.muhurthams);
+export const saveMuhurtham = (id, data) => saveDoc(COLLECTIONS.muhurthams, id, data);
+export const deleteMuhurtham = (id) => removeDoc(COLLECTIONS.muhurthams, id);
+
+// Payments (Devotee Payment Proofs & Category Tracking)
+export const getPayments = () => getAllDocs(COLLECTIONS.payments);
+export const savePayment = (id, data) => saveDoc(COLLECTIONS.payments, id, data);
+export const deletePayment = (id) => removeDoc(COLLECTIONS.payments, id);
+
+// Settings (admin settings, site settings, etc.)
 export const getSettings = () => getDocById(COLLECTIONS.settings, 'admin');
 export const saveSettings = (data) => saveDoc(COLLECTIONS.settings, 'admin', data);
 
-// ─── Seed Defaults (one-time population from hardcoded data) ─
+// ─── Seed & Bulk Sync Helpers ────────────────────────────────────────────────
+
 export async function seedCollection(collectionName, items) {
+  if (!isCloudflareConfigured()) return false;
   try {
-    for (const item of items) {
-      const docId = item.id || item._id || `item-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      const { _id, ...data } = item;
-      await setDoc(doc(db, collectionName, docId), data);
-    }
+    await cfSeedCollection(collectionName, items);
     return true;
   } catch (err) {
     console.error(`Error seeding ${collectionName}:`, err);
@@ -269,71 +283,210 @@ export async function seedCollection(collectionName, items) {
   }
 }
 
+function readLocalJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export async function syncAllLocalDataToCloudflare() {
+  if (!isCloudflareConfigured()) {
+    throw new Error('Cloudflare Worker URL is not configured.');
+  }
+
+  const datasets = [
+    [COLLECTIONS.recentActivities, readLocalJson('srivari_recent_activities', [])],
+    [COLLECTIONS.spiritualActivities, readLocalJson('srivari_spiritual_activities', [])],
+    [COLLECTIONS.kynkaraCategories, readLocalJson('srivari_kynkara_categories', KYNKARA_CATEGORIES)],
+    [COLLECTIONS.kamyamuHomams, readLocalJson('srivari_kamyamu', KAMYAMU_HOMAMS)],
+    [COLLECTIONS.smartamFunctions, readLocalJson('srivari_smartam', SMARTAM_FUNCTIONS)],
+    [COLLECTIONS.pitruSeva, readLocalJson('srivari_pitru_seva', PITRU_SERVICES)],
+    [COLLECTIONS.smartaSevaHavanalu, readLocalJson('srivari_smarta_seva', SMARTA_SEVA_HAVANALU)],
+    [COLLECTIONS.remedies, readLocalJson('srivari_remedies', REMEDIES_DATA)],
+    [COLLECTIONS.gosevaProducts, readLocalJson('srivari_goseva_products', GO_PRODUCTS)],
+    [COLLECTIONS.gosevaActivities, readLocalJson('srivari_goseva_activities', GOSEVA_ACTIVITIES)],
+    [COLLECTIONS.gosevaGallery, readLocalJson('srivari_goseva_gallery', GOSEVA_GALLERY)],
+    [COLLECTIONS.vedicData, readLocalJson('srivari_vedic_data', VEDIC_DATA)],
+    [COLLECTIONS.muhurthams, readLocalJson('srivari_muhurthams', MUHURTHAM_CEREMONIES)],
+    [COLLECTIONS.payments, readLocalJson('srivari_payments', [])]
+  ];
+
+  let totalDocs = 0;
+  for (const [col, items] of datasets) {
+    if (Array.isArray(items) && items.length > 0) {
+      await cfSeedCollection(col, items);
+      totalDocs += items.length;
+    }
+  }
+
+  const contact = readLocalJson('srivari_contact_info', null);
+  if (contact) {
+    await saveContactInfo(contact);
+    totalDocs += 1;
+  }
+
+  const prices = readLocalJson('srivari_service_prices', null);
+  if (prices) {
+    await saveServicePricesToCloud(prices);
+    totalDocs += 1;
+  }
+
+  const dates = readLocalJson('srivari_havanam_dates', null);
+  if (dates) {
+    await saveHavanamDatesToCloud(dates);
+    totalDocs += 1;
+  }
+
+  const slots = readLocalJson('srivari_havanam_slots_v1', null);
+  if (slots) {
+    await saveHavanamSlotsToCloud(slots);
+    totalDocs += 1;
+  }
+
+  const samagri = readLocalJson('srivari_kamyamu_samagri', null);
+  if (samagri) {
+    await saveKamyamuSamagriToCloud(samagri);
+    totalDocs += 1;
+  }
+
+  return { ok: true, syncedCount: totalDocs };
+}
+
+export async function pullAllDataFromCloudflare() {
+  if (!isCloudflareConfigured()) {
+    throw new Error('Cloudflare Worker URL is not configured.');
+  }
+
+  const mappings = [
+    [COLLECTIONS.recentActivities, 'srivari_recent_activities'],
+    [COLLECTIONS.spiritualActivities, 'srivari_spiritual_activities', 'spiritual-activities-updated'],
+    [COLLECTIONS.kynkaraCategories, 'srivari_kynkara_categories', 'kynkara-updated'],
+    [COLLECTIONS.kamyamuHomams, 'srivari_kamyamu'],
+    [COLLECTIONS.smartamFunctions, 'srivari_smartam'],
+    [COLLECTIONS.pitruSeva, 'srivari_pitru_seva', 'srivari-pitru-updated'],
+    [COLLECTIONS.smartaSevaHavanalu, 'srivari_smarta_seva', 'samuhika-updated'],
+    [COLLECTIONS.remedies, 'srivari_remedies'],
+    [COLLECTIONS.gosevaProducts, 'srivari_goseva_products', 'goseva-products-updated'],
+    [COLLECTIONS.gosevaActivities, 'srivari_goseva_activities'],
+    [COLLECTIONS.gosevaGallery, 'srivari_goseva_gallery', 'goseva-gallery-updated'],
+    [COLLECTIONS.vedicData, 'srivari_vedic_data'],
+    [COLLECTIONS.muhurthams, 'srivari_muhurthams', 'srivari-muhurtham-updated'],
+    [COLLECTIONS.payments, 'srivari_payments', 'srivari-payments-updated']
+  ];
+
+  let pulled = 0;
+  for (const [col, storageKey, eventName] of mappings) {
+    const items = await getAllDocs(col);
+    if (items && items.length > 0) {
+      localStorage.setItem(storageKey, JSON.stringify(items));
+      if (eventName) window.dispatchEvent(new Event(eventName));
+      pulled += items.length;
+    }
+  }
+
+  const contact = await getContactInfo();
+  if (contact) {
+    localStorage.setItem('srivari_contact_info', JSON.stringify(contact));
+    pulled += 1;
+  }
+
+  const slots = await getHavanamSlotsFromCloud();
+  if (slots && typeof slots === 'object') {
+    localStorage.setItem('srivari_havanam_slots_v1', JSON.stringify(slots));
+    window.dispatchEvent(new Event('havanam-slots-updated'));
+    pulled += 1;
+  }
+
+  return { ok: true, pulledCount: pulled };
+}
+
 export { COLLECTIONS };
 
+// ─── Settings Documents (Prices, Havanam Dates, Samagri) ─────────────────────
+
 export async function getServicePricesFromCloud() {
-  if (!isFirebaseConfigured()) return null;
+  if (!isCloudflareConfigured()) return null;
   try {
-    const snap = await withTimeout(getDoc(doc(db, COLLECTIONS.settings, 'service_prices')));
-    return snap && snap.exists() ? snap.data() : null;
+    return await cfGetDoc(COLLECTIONS.settings, 'service_prices');
   } catch (err) {
-    console.warn('Could not load service prices from cloud:', err);
+    console.warn('Could not load service prices from Cloudflare:', err?.message || err);
     return null;
   }
 }
 
 export async function saveServicePricesToCloud(prices) {
-  if (!isFirebaseConfigured()) return false;
+  if (!isCloudflareConfigured()) return false;
   try {
-    await setDoc(doc(db, COLLECTIONS.settings, 'service_prices'), prices);
+    await cfSaveDoc(COLLECTIONS.settings, 'service_prices', prices, false);
     return true;
   } catch (err) {
-    console.warn('Could not save service prices to cloud:', err);
+    console.warn('Could not save service prices to Cloudflare:', err?.message || err);
     return false;
   }
 }
 
 export async function getHavanamDatesFromCloud() {
-  if (!isFirebaseConfigured()) return null;
+  if (!isCloudflareConfigured()) return null;
   try {
-    const snap = await withTimeout(getDoc(doc(db, COLLECTIONS.settings, 'havanam_dates')));
-    return snap && snap.exists() ? snap.data() : null;
+    return await cfGetDoc(COLLECTIONS.settings, 'havanam_dates');
   } catch (err) {
-    console.warn('Could not load havanam dates from cloud:', err);
+    console.warn('Could not load havanam dates from Cloudflare:', err?.message || err);
     return null;
   }
 }
 
 export async function saveHavanamDatesToCloud(datesMap) {
-  if (!isFirebaseConfigured()) return false;
+  if (!isCloudflareConfigured()) return false;
   try {
-    await setDoc(doc(db, COLLECTIONS.settings, 'havanam_dates'), datesMap);
+    await cfSaveDoc(COLLECTIONS.settings, 'havanam_dates', datesMap, false);
     return true;
   } catch (err) {
-    console.warn('Could not save havanam dates to cloud:', err);
+    console.warn('Could not save havanam dates to Cloudflare:', err?.message || err);
+    return false;
+  }
+}
+
+export async function getHavanamSlotsFromCloud() {
+  if (!isCloudflareConfigured()) return null;
+  try {
+    return await cfGetDoc(COLLECTIONS.settings, 'havanam_slots');
+  } catch (err) {
+    console.warn('Could not load havanam slots from Cloudflare:', err?.message || err);
+    return null;
+  }
+}
+
+export async function saveHavanamSlotsToCloud(slotsMap) {
+  if (!isCloudflareConfigured()) return false;
+  try {
+    await cfSaveDoc(COLLECTIONS.settings, 'havanam_slots', slotsMap, false);
+    return true;
+  } catch (err) {
+    console.warn('Could not save havanam slots to Cloudflare:', err?.message || err);
     return false;
   }
 }
 
 export async function getKamyamuSamagriFromCloud() {
-  if (!isFirebaseConfigured()) return null;
+  if (!isCloudflareConfigured()) return null;
   try {
-    const snap = await withTimeout(getDoc(doc(db, COLLECTIONS.settings, 'kamyamu_samagri')));
-    return snap && snap.exists() ? snap.data() : null;
+    return await cfGetDoc(COLLECTIONS.settings, 'kamyamu_samagri');
   } catch (err) {
-    console.warn('Could not load kamyamu samagri from cloud:', err);
+    console.warn('Could not load kamyamu samagri from Cloudflare:', err?.message || err);
     return null;
   }
 }
 
 export async function saveKamyamuSamagriToCloud(samagriMap) {
-  if (!isFirebaseConfigured()) return false;
+  if (!isCloudflareConfigured()) return false;
   try {
-    await setDoc(doc(db, COLLECTIONS.settings, 'kamyamu_samagri'), samagriMap);
+    await cfSaveDoc(COLLECTIONS.settings, 'kamyamu_samagri', samagriMap, false);
     return true;
   } catch (err) {
-    console.warn('Could not save kamyamu samagri to cloud:', err);
+    console.warn('Could not save kamyamu samagri to Cloudflare:', err?.message || err);
     return false;
   }
 }
-

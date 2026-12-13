@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { GOSEVA_CONTACT_INFO } from '../../data/gosevaData';
 import { useEscapeKey, isValidIndianMobile, isValidEmail, buildGosevaWhatsAppUrl } from './gosevaHelpers';
+import { PhonePeQrCard, PaymentScreenshotProofBox } from '../PaymentQrProofBox';
+import { recordPaymentSubmission } from '../../utils/paymentService';
 
 export default function GoCartModal({
   isOpen,
@@ -26,6 +28,7 @@ export default function GoCartModal({
   const [errors, setErrors] = useState({});
   const [paymentMethod, setPaymentMethod] = useState('upi'); // 'upi' | 'gateway' | 'cod'
   const [upiRef, setUpiRef] = useState('');
+  const [screenshotFile, setScreenshotFile] = useState(null);
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [completedOrder, setCompletedOrder] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -95,30 +98,51 @@ export default function GoCartModal({
     }
   };
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
     setIsProcessing(true);
-    setTimeout(() => {
-      const orderId = `SVD-GOU-${Math.floor(10000 + Math.random() * 90000)}`;
-      const orderData = {
-        orderId,
-        date: new Date().toLocaleDateString(isEn ? 'en-IN' : 'te-IN', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric'
-        }),
-        items: [...cart],
-        itemsTotal,
-        shippingCost,
-        grandTotal,
-        address: { ...address },
-        paymentMethod,
-        upiRef: upiRef.trim()
-      };
-      setCompletedOrder(orderData);
-      onClearCart();
-      setIsProcessing(false);
-      setStep('success');
-    }, 700);
+    const orderId = `SVD-GOU-${Math.floor(10000 + Math.random() * 90000)}`;
+    const itemSummary = cart
+      .map((i) => `${isEn ? i.product.nameEn : i.product.nameTe} x${i.quantity}`)
+      .join(', ');
+
+    if (paymentMethod !== 'cod') {
+      try {
+        await recordPaymentSubmission({
+          category: 'goseva',
+          serviceName: `Goshala Order (${orderId}): ${itemSummary}`,
+          devoteeName: address.name,
+          phone: address.phone,
+          email: address.email,
+          notes: `${address.street}, ${address.city} - ${address.pincode}`,
+          amount: grandTotal,
+          paymentMethod,
+          transactionRef: upiRef,
+          screenshotFile,
+          metadata: { orderId }
+        });
+      } catch {}
+    }
+
+    const orderData = {
+      orderId,
+      date: new Date().toLocaleDateString(isEn ? 'en-IN' : 'te-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      }),
+      items: [...cart],
+      itemsTotal,
+      shippingCost,
+      grandTotal,
+      address: { ...address },
+      paymentMethod,
+      upiRef: upiRef.trim()
+    };
+    setCompletedOrder(orderData);
+    onClearCart();
+    setScreenshotFile(null);
+    setIsProcessing(false);
+    setStep('success');
   };
 
   if (!isOpen) return null;
@@ -623,65 +647,25 @@ export default function GoCartModal({
 
               {/* Dynamic Gateway Detail Box */}
               {paymentMethod === 'upi' && (
-                <div className="payment-detail-box upi-detail-box">
-                  <div className="upi-qr-col">
-                    <div className="upi-qr-frame">
-                      {/* Generative QR Code visual */}
-                      <svg viewBox="0 0 100 100" width="130" height="130" className="upi-qr-svg">
-                        <rect width="100" height="100" fill="#FFFFFF" rx="4" />
-                        <rect x="8" y="8" width="28" height="28" fill="#073B2A" />
-                        <rect x="12" y="12" width="20" height="20" fill="#FFFFFF" />
-                        <rect x="16" y="16" width="12" height="12" fill="#073B2A" />
-
-                        <rect x="64" y="8" width="28" height="28" fill="#073B2A" />
-                        <rect x="68" y="12" width="20" height="20" fill="#FFFFFF" />
-                        <rect x="72" y="16" width="12" height="12" fill="#073B2A" />
-
-                        <rect x="8" y="64" width="28" height="28" fill="#073B2A" />
-                        <rect x="12" y="68" width="20" height="20" fill="#FFFFFF" />
-                        <rect x="16" y="72" width="12" height="12" fill="#073B2A" />
-
-                        <rect x="42" y="12" width="16" height="8" fill="#073B2A" />
-                        <rect x="42" y="24" width="8" height="12" fill="#C9972D" />
-                        <rect x="54" y="28" width="6" height="16" fill="#073B2A" />
-                        <rect x="42" y="44" width="16" height="12" fill="#073B2A" />
-                        <rect x="12" y="42" width="12" height="14" fill="#073B2A" />
-                        <rect x="28" y="42" width="8" height="12" fill="#C9972D" />
-                        <rect x="64" y="44" width="14" height="8" fill="#073B2A" />
-                        <rect x="82" y="44" width="10" height="14" fill="#C9972D" />
-                        <rect x="42" y="64" width="12" height="14" fill="#073B2A" />
-                        <rect x="58" y="64" width="14" height="8" fill="#C9972D" />
-                        <rect x="76" y="64" width="16" height="14" fill="#073B2A" />
-                        <rect x="42" y="82" width="28" height="10" fill="#073B2A" />
-                        <rect x="74" y="82" width="18" height="10" fill="#C9972D" />
-                      </svg>
-                    </div>
-                    <span className="qr-caption">{isEn ? 'Scan to Pay ₹' + grandTotal : 'స్కాన్ చేసి ₹' + grandTotal + ' చెల్లించండి'}</span>
-                  </div>
-
-                  <div className="upi-info-col">
-                    <span className="upi-info-lbl">{isEn ? 'Official Goshala UPI ID:' : 'గోశాల అధికారిక UPI ID:'}</span>
-                    <div className="upi-id-badge">
-                      <code>srivaridasudu.gouseva@upi</code>
-                      <button type="button" className="btn ghost upi-copy-btn" onClick={handleCopyUpi}>
-                        {copiedUpi ? (isEn ? '✓ Copied' : '✓ కాపీ చేయబడింది') : (isEn ? 'Copy UPI' : 'కాపీ చేయండి')}
-                      </button>
-                    </div>
-
-                    <div className="upi-ref-input-group">
-                      <label htmlFor="upi-ref-id" className="form-field-label">
-                        {isEn ? 'UPI Reference / UTR Number (Optional)' : 'UPI ట్రాన్సాక్షన్ నంబర్ (ఐచ్ఛికం)'}
-                      </label>
-                      <input
-                        id="upi-ref-id"
-                        type="text"
-                        value={upiRef}
-                        onChange={(e) => setUpiRef(e.target.value)}
-                        placeholder={isEn ? 'E.g., 402918491029 or leave blank' : 'ట్రాన్సాక్షన్ సంఖ్య'}
-                        className="form-input"
-                      />
-                    </div>
-                  </div>
+                <div className="payment-detail-box upi-detail-box" style={{ display: 'block' }}>
+                  <PhonePeQrCard
+                    compact
+                    isEn={isEn}
+                    amountLabel={`₹${grandTotal}`}
+                    upiId={GOSEVA_CONTACT_INFO.upiIdPlaceholder.split(' ')[0]}
+                    onCopyUpi={handleCopyUpi}
+                    copiedUpi={copiedUpi}
+                  />
+                  <PaymentScreenshotProofBox
+                    isEn={isEn}
+                    amountLabel={`₹${grandTotal}`}
+                    screenshotFile={screenshotFile}
+                    onScreenshotChange={setScreenshotFile}
+                    transactionRef={upiRef}
+                    onTransactionRefChange={setUpiRef}
+                    requireScreenshot={true}
+                    showCheckbox={false}
+                  />
                 </div>
               )}
 
@@ -717,7 +701,7 @@ export default function GoCartModal({
                 <button
                   type="button"
                   className="btn primary cart-proceed-btn"
-                  disabled={isProcessing}
+                  disabled={isProcessing || (paymentMethod === 'upi' && !screenshotFile)}
                   onClick={handlePlaceOrder}
                 >
                   {isProcessing

@@ -55,6 +55,8 @@ export default function App() {
     pricingType: null,
     fixedAmount: 0,
     havanamId: null,
+    category: null,
+    kamyamuPricing: null,
     onBooked: null,
   });
 
@@ -122,8 +124,10 @@ export default function App() {
         isOpen: true,
         serviceName: serviceNameOrOptions.serviceName || '',
         pricingType: serviceNameOrOptions.pricingType || null,
-        fixedAmount: Number(serviceNameOrOptions.amount || 0),
+        fixedAmount: Number(serviceNameOrOptions.amount ?? serviceNameOrOptions.fixedAmount ?? 0),
         havanamId: serviceNameOrOptions.havanamId || null,
+        category: serviceNameOrOptions.category || null,
+        kamyamuPricing: serviceNameOrOptions.kamyamuPricing || null,
         onBooked: serviceNameOrOptions.onBooked || null,
       });
       return;
@@ -134,6 +138,8 @@ export default function App() {
       pricingType: null,
       fixedAmount: 0,
       havanamId: null,
+      category: null,
+      kamyamuPricing: null,
       onBooked: null,
     });
   };
@@ -145,6 +151,8 @@ export default function App() {
       pricingType: null,
       fixedAmount: 0,
       havanamId: null,
+      category: null,
+      kamyamuPricing: null,
       onBooked: null,
     });
   };
@@ -259,6 +267,8 @@ export default function App() {
           pricingType={modalState.pricingType}
           fixedAmount={modalState.fixedAmount}
           havanamId={modalState.havanamId}
+          category={modalState.category}
+          kamyamuPricing={modalState.kamyamuPricing}
           onBooked={modalState.onBooked}
           onClose={handleCloseBooking}
         />

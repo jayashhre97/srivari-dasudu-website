@@ -5,14 +5,14 @@ import AdminBilingualField from './AdminBilingualField';
 const DEFAULT_CONTACT = {
   phoneDisplay: '+91 90141 59790',
   phoneDigits: '919014159790',
-  email: 'seva@srivaridasudu.org',
+  email: 'srivaridasuduofficial@gmail.com',
   addressEn: 'Srivari Dasudu Adyatmika Kuteer, Peetam Street, Opp Govt ZP High School, Majjivalasa Village, Bheemili Mandal, Visakhapatnam – 531162',
   addressTe: 'శ్రీవారి దాసుడు ఆధ్యాత్మిక కుటీరం, పీఠం వీధి, ప్రభుత్వ జడ్‌పి హైస్కూల్ ఎదురుగా, మజ్జివలస గ్రామం, భీమిలి మండలం, విశాఖపట్నం – 531162',
-  bankName: 'State Bank of India',
-  accountName: 'Sri Vari Dasudu Adyatmika Kuteer',
-  accountNumber: '12345678901',
-  ifscCode: 'SBIN0001234',
-  branch: 'Visakhapatnam Main Branch'
+  bankName: 'Indian Bank',
+  accountName: 'SRIVARI.DASUDU',
+  accountNumber: '8005809745',
+  ifscCode: 'IDIB000M783',
+  branch: 'MVP Colony, Visakhapatnam'
 };
 
 export default function AdminContact() {
@@ -47,6 +47,7 @@ export default function AdminContact() {
     e.preventDefault();
     setStatusMsg('Saving contact details...');
     localStorage.setItem('srivari_contact_info', JSON.stringify(contact));
+    window.dispatchEvent(new Event('srivari-contact-updated'));
 
     try {
       await saveContactInfo(contact);

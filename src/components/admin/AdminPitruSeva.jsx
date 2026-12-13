@@ -1,9 +1,48 @@
 import React, { useState, useEffect } from 'react';
 import { PITRU_SERVICES } from '../../data/pitruSevaData';
 import { getPitruSevaServices, savePitruSevaService, deletePitruSevaService } from '../../utils/adminDataService';
-import { getAllServicePrices, getServicePrice, saveAllServicePrices } from '../../utils/servicePricing';
+import {
+  DEFAULT_SERVICE_PRICE,
+  getAllServicePrices,
+  getServicePrice,
+  isServiceOnRequest,
+  saveAllServicePrices
+} from '../../utils/servicePricing';
 import AdminBilingualField from './AdminBilingualField';
 import { useAdminI18n } from '../../utils/adminI18n';
+
+function buildDraftFromItem(item) {
+  const onRequest = isServiceOnRequest('pitruSeva', item.id, item);
+  const resolvedPrice = getServicePrice('pitruSeva', item.id, item.price ?? DEFAULT_SERVICE_PRICE);
+  return {
+    priceMode: onRequest ? 'on_request' : 'fixed',
+    price: onRequest ? DEFAULT_SERVICE_PRICE : resolvedPrice
+  };
+}
+
+function buildDraftMap(list) {
+  const map = {};
+  (list || []).forEach((item) => {
+    map[item.id] = buildDraftFromItem(item);
+  });
+  return map;
+}
+
+function applyPricingToPitruItem(item, priceMode, rawPrice) {
+  if (priceMode === 'on_request') {
+    return {
+      ...item,
+      priceMode: 'on_request',
+      price: 'On Request'
+    };
+  }
+  const numeric = Math.max(0, Number(rawPrice ?? DEFAULT_SERVICE_PRICE) || 0);
+  return {
+    ...item,
+    priceMode: 'fixed',
+    price: numeric
+  };
+}
 
 export default function AdminPitruSeva() {
   const { label, pick } = useAdminI18n();
@@ -17,6 +56,8 @@ export default function AdminPitruSeva() {
   };
 
   const [items, setItems] = useState(getInitialItems);
+  const [priceDrafts, setPriceDrafts] = useState(() => buildDraftMap(getInitialItems()));
+  const [dirtyRows, setDirtyRows] = useState({});
   const [editingItem, setEditingItem] = useState(null);
   const [statusMsg, setStatusMsg] = useState('');
 
@@ -29,50 +70,92 @@ export default function AdminPitruSeva() {
       const data = await getPitruSevaServices();
       if (data && data.length > 0) {
         setItems(data);
+        setPriceDrafts(buildDraftMap(data));
         localStorage.setItem('srivari_pitru_seva', JSON.stringify(data));
+        window.dispatchEvent(new Event('srivari-pitru-updated'));
       }
-    } catch {}
+    } catch {
+      // keep local fallback
+    }
+  };
+
+  const persistPitruUpdate = async (itemToSave, updatedList, okMsg) => {
+    setItems(updatedList);
+    localStorage.setItem('srivari_pitru_seva', JSON.stringify(updatedList));
+    window.dispatchEvent(new Event('srivari-pitru-updated'));
+    setPriceDrafts((prev) => ({ ...prev, [itemToSave.id]: buildDraftFromItem(itemToSave) }));
+    setDirtyRows((prev) => ({ ...prev, [itemToSave.id]: false }));
+
+    const allPrices = getAllServicePrices();
+    allPrices.pitruSeva = {
+      ...(allPrices.pitruSeva || {}),
+      [itemToSave.id]: itemToSave.priceMode === 'on_request' ? 'on_request' : Number(itemToSave.price)
+    };
+    await saveAllServicePrices(allPrices);
+
+    try {
+      await savePitruSevaService(itemToSave.id, itemToSave);
+    } catch {
+      console.warn('Cloudflare sync failed, stored locally');
+    }
+
+    setStatusMsg(okMsg);
+    setTimeout(() => setStatusMsg(''), 3000);
   };
 
   const handleSave = async (e) => {
     e.preventDefault();
-    setStatusMsg('Saving...');
-    const itemPrice = Math.max(0, Number(editingItem.price ?? 500));
-    const itemToSave = { ...editingItem, price: itemPrice };
+    setStatusMsg(pick('Saving...', 'సేవ్ అవుతోంది...'));
+    const itemToSave = applyPricingToPitruItem(
+      editingItem,
+      editingItem.priceMode || 'fixed',
+      editingItem.price
+    );
 
     const exists = items.some((i) => i.id === itemToSave.id);
     const updated = exists
       ? items.map((i) => (i.id === itemToSave.id ? itemToSave : i))
       : [...items, itemToSave];
 
-    setItems(updated);
-    localStorage.setItem('srivari_pitru_seva', JSON.stringify(updated));
-    window.dispatchEvent(new Event('srivari-pitru-updated'));
-
-    const allPrices = getAllServicePrices();
-    allPrices.pitruSeva = { ...(allPrices.pitruSeva || {}), [itemToSave.id]: itemPrice };
-    await saveAllServicePrices(allPrices);
-
-    try {
-      await savePitruSevaService(itemToSave.id, itemToSave);
-    } catch {
-      console.warn('Firebase sync failed, stored locally');
-    }
-
-    setStatusMsg('Saved successfully!');
     setEditingItem(null);
-    setTimeout(() => setStatusMsg(''), 3000);
+    await persistPitruUpdate(
+      itemToSave,
+      updated,
+      pick('Saved successfully!', 'విజయవంతంగా సేవ్ అయింది!')
+    );
+  };
+
+  const updateRowDraft = (id, patch) => {
+    setPriceDrafts((prev) => {
+      const base = prev[id] || { priceMode: 'fixed', price: DEFAULT_SERVICE_PRICE };
+      return { ...prev, [id]: { ...base, ...patch } };
+    });
+    setDirtyRows((prev) => ({ ...prev, [id]: true }));
+  };
+
+  const handleSaveRowPrice = async (item) => {
+    const draft = priceDrafts[item.id] || buildDraftFromItem(item);
+    setStatusMsg(pick('Saving price...', 'ధర సేవ్ అవుతోంది...'));
+    const itemToSave = applyPricingToPitruItem(item, draft.priceMode, draft.price);
+    const updated = items.map((i) => (i.id === item.id ? itemToSave : i));
+    await persistPitruUpdate(
+      itemToSave,
+      updated,
+      pick(`Price saved for ${item.title}!`, `${item.titleTe || item.title} ధర సేవ్ అయింది!`)
+    );
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this Pitru Seva service?')) return;
+    if (!window.confirm(pick('Delete this Pitru Seva service?', 'ఈ పితృ సేవను తొలగించాలా?'))) return;
     const updated = items.filter((i) => i.id !== id);
     setItems(updated);
     localStorage.setItem('srivari_pitru_seva', JSON.stringify(updated));
     window.dispatchEvent(new Event('srivari-pitru-updated'));
     try {
       await deletePitruSevaService(id);
-    } catch {}
+    } catch {
+      // ignore offline delete failure
+    }
   };
 
   const handleAddNew = () => {
@@ -88,23 +171,36 @@ export default function AdminPitruSeva() {
       benefitsTe: '',
       action: 'Book Seva',
       actionTe: 'సేవ బుక్ చేయండి',
-      price: 500
+      priceMode: 'fixed',
+      price: DEFAULT_SERVICE_PRICE
+    });
+  };
+
+  const handleEditClick = (item) => {
+    const draft = buildDraftFromItem(item);
+    setEditingItem({
+      ...item,
+      priceMode: draft.priceMode,
+      price: draft.price
     });
   };
 
   return (
     <div className="admin-section-container">
-      {statusMsg && <div className="admin-status-badge">{statusMsg}</div>}
-
       <div className="admin-actions-bar">
         <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
           {pick('+ Add Pitru Seva Service', '+ కొత్త పితృ సేవను జోడించండి')}
         </button>
+        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
       </div>
 
       {editingItem && (
         <form onSubmit={handleSave} className="admin-form-card">
-          <h3>{items.some((i) => i.id === editingItem.id) ? 'Edit Pitru Seva Service' : 'New Pitru Seva Service'}</h3>
+          <h3>
+            {items.some((i) => i.id === editingItem.id)
+              ? pick('Edit Pitru Seva Service', 'పితృ సేవ సవరించండి')
+              : pick('New Pitru Seva Service', 'కొత్త పితృ సేవ')}
+          </h3>
 
           <AdminBilingualField
             labelEn="Title (English):"
@@ -134,18 +230,55 @@ export default function AdminPitruSeva() {
             onChangeTe={(v) => setEditingItem((prev) => ({ ...prev, actionTe: v }))}
           />
 
-          <div className="admin-form-group">
-            <label>Price (₹ INR):</label>
-            <input
-              type="number"
-              min="0"
-              value={editingItem.price ?? getServicePrice('pitruSeva', editingItem.id, 500)}
-              onChange={(e) => setEditingItem((prev) => ({ ...prev, price: e.target.value }))}
-              required
-              className="admin-input"
-              style={{ maxWidth: 220 }}
-            />
+          <div className="admin-form-row">
+            <div className="admin-form-group">
+              <label>{pick('Pricing Mode:', 'ధర విధానం:')}</label>
+              <select
+                value={editingItem.priceMode || 'fixed'}
+                onChange={(e) => setEditingItem((prev) => ({ ...prev, priceMode: e.target.value }))}
+                className="admin-input"
+              >
+                <option value="fixed">{pick('Fixed Price (₹)', 'నిర్ణీత ధర (₹)')}</option>
+                <option value="on_request">
+                  {pick('On Request (No Payment — Auto Send Request to Admin)', 'అభ్యర్థన మేరకు (చెల్లింపు లేదు — నేరుగా అడ్మిన్‌కు అభ్యర్థన)')}
+                </option>
+              </select>
+            </div>
+
+            {editingItem.priceMode !== 'on_request' && (
+              <div className="admin-form-group">
+                <label>{pick('Price (₹ INR):', 'ధర (₹ INR):')}</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={editingItem.price ?? DEFAULT_SERVICE_PRICE}
+                  onChange={(e) => setEditingItem((prev) => ({ ...prev, price: e.target.value }))}
+                  required
+                  className="admin-input"
+                />
+              </div>
+            )}
           </div>
+
+          {editingItem.priceMode === 'on_request' && (
+            <div
+              style={{
+                padding: '10px 14px',
+                marginBottom: 14,
+                background: '#FFF8E9',
+                border: '1px solid #C9972D',
+                borderRadius: 8,
+                color: '#073B2A',
+                fontSize: '0.88rem',
+                fontWeight: 600
+              }}
+            >
+              {pick(
+                'On Request enabled: Devotees will see "On Request" and their booking request is sent directly to Admin without requiring payment.',
+                'అభ్యర్థన మేరకు ప్రారంభించబడింది: భక్తులకు "అభ్యర్థన మేరకు" అని కనిపిస్తుంది మరియు చెల్లింపు లేకుండానే అభ్యర్థన నేరుగా అడ్మిన్‌కు పంపబడుతుంది.'
+              )}
+            </div>
+          )}
 
           <AdminBilingualField
             labelEn="Description (English):"
@@ -182,41 +315,90 @@ export default function AdminPitruSeva() {
             <tr>
               <th>{pick('Service Name', 'సేవ పేరు')}</th>
               <th>{pick('Subtitle', 'ఉప శీర్షిక')}</th>
-              <th>{label('price')}</th>
+              <th>{pick('Price / On Request', 'ధర / అభ్యర్థన మేరకు')}</th>
               <th>{label('actions')}</th>
             </tr>
           </thead>
           <tbody>
-            {items.map((item) => (
-              <tr key={item.id}>
-                <td>
-                  <strong>{item.title}</strong>
-                  <div style={{ fontSize: '0.85em', color: '#666' }}>{item.titleTe}</div>
-                </td>
-                <td>{item.subtitle}</td>
-                <td><strong>₹{getServicePrice('pitruSeva', item.id, item.price ?? 500)}</strong></td>
-                <td>
-                  <button
-                    className="admin-btn admin-btn-sm"
-                    onClick={() =>
-                      setEditingItem({
-                        ...item,
-                        price: getServicePrice('pitruSeva', item.id, item.price ?? 500)
-                      })
-                    }
-                  >
-                    {label('edit')}
-                  </button>
-                  <button
-                    className="admin-btn admin-btn-sm admin-btn-danger"
-                    style={{ marginLeft: '6px' }}
-                    onClick={() => handleDelete(item.id)}
-                  >
-                    {label('delete')}
-                  </button>
-                </td>
-              </tr>
-            ))}
+            {items.map((item) => {
+              const draft = priceDrafts[item.id] || buildDraftFromItem(item);
+              const isOnReq = draft.priceMode === 'on_request';
+              const isDirty = Boolean(dirtyRows[item.id]);
+
+              return (
+                <tr key={item.id}>
+                  <td>
+                    <strong>{item.title}</strong>
+                    <div style={{ fontSize: '0.85em', color: '#666' }}>{item.titleTe}</div>
+                  </td>
+                  <td>{item.subtitle}</td>
+                  <td>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', minWidth: 230 }}>
+                      <select
+                        value={draft.priceMode}
+                        onChange={(e) => updateRowDraft(item.id, { priceMode: e.target.value })}
+                        style={{
+                          padding: '4px 8px',
+                          border: '1px solid #DCCB9B',
+                          borderRadius: 6,
+                          fontSize: '0.82rem',
+                          fontWeight: 600,
+                          background: isOnReq ? '#FFF8E9' : '#fff',
+                          color: '#073B2A'
+                        }}
+                      >
+                        <option value="fixed">{pick('Fixed (₹)', 'నిర్ణీత ధర (₹)')}</option>
+                        <option value="on_request">{pick('On Request', 'అభ్యర్థన మేరకు')}</option>
+                      </select>
+
+                      {isOnReq ? (
+                        <span
+                          className="admin-tag"
+                          style={{
+                            background: '#fef3c7',
+                            color: '#92400e',
+                            border: '1px solid #fcd34d'
+                          }}
+                        >
+                          {pick('On Request', 'అభ్యర్థన మేరకు')}
+                        </span>
+                      ) : (
+                        <input
+                          type="number"
+                          min="0"
+                          value={draft.price}
+                          onChange={(e) => updateRowDraft(item.id, { price: e.target.value })}
+                          style={{ width: 82, padding: '4px 6px', border: '1px solid #ccc', borderRadius: 4 }}
+                        />
+                      )}
+
+                      <button
+                        type="button"
+                        className={`admin-btn admin-btn-sm ${isDirty ? 'admin-btn-success' : ''}`}
+                        onClick={() => handleSaveRowPrice(item)}
+                      >
+                        {isDirty ? pick('Save*', 'సేవ్*') : label('save')}
+                      </button>
+                    </div>
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    <button
+                      className="admin-btn admin-btn-sm"
+                      onClick={() => handleEditClick(item)}
+                    >
+                      {label('edit')}
+                    </button>
+                    <button
+                      className="admin-btn admin-btn-sm admin-btn-danger"
+                      style={{ marginLeft: '6px' }}
+                      onClick={() => handleDelete(item.id)}
+                    >
+                      {label('delete')}
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

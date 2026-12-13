@@ -270,5 +270,25 @@ export const KAMYAMU_HOMAMS = [
     deityTe: 'శ్రీ సంతాన గోపాల కృష్ణుడు',
     fruits: 'Blessed Progeny, Safe Pregnancy, Mitigating Genetic/Natal Doshas',
     fruitsTe: 'సుసంతానం, సుఖ ప్రసవం, జన్మ/వంశ దోష నివారణ'
+  },
+  {
+    no: 16,
+    id: 'sankshepa-ramayana-havanam',
+    name: 'Sankshepa Ramayana Havanam (సంక్షేప రామాయణ హవనం)',
+    teluguName: 'సంక్షేప రామాయణ హవనం',
+    category: 'vaishnava',
+    desc: 'Sacred Vaishnava fire ritual accompanied by Sankshepa Ramayana parayanam invoking Lord Sri Sita Rama Chandra Swamy for righteousness, family unity, peace of mind, and relief from hardships.',
+    descTe:
+      'సంక్షేప రామాయణ పారాయణంతో శ్రీ సీతారామచంద్ర స్వామిని ఆహ్వానించి ధర్మ సిద్ధి, కుటుంబ ఐక్యత, మనశ్శాంతి మరియు కష్ట నివారణ కొరకు నిర్వహించే పవిత్ర వైదిక హవనం.',
+    duration: '3 Hours',
+    durationTe: '3 గంటలు',
+    price: '12,000',
+    withoutSamagriPrice: 12000,
+    withSamagriPrice: 17000,
+    image: '/images/cards/event-01-homam.jpg',
+    deity: 'Lord Sri Sita Rama Chandra Swamy',
+    deityTe: 'శ్రీ సీతారామచంద్ర స్వామి',
+    fruits: 'Dharmic Strength, Family Harmony, Victory Over Obstacles & Divine Grace',
+    fruitsTe: 'ధర్మ బలం, కుటుంబ సౌఖ్యం, విఘ్న నివారణ & శ్రీరామ కృపా కటాక్షం'
   }
 ];

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { getRecentActivities } from '../utils/adminDataService';
+import { useCloudCollection } from '../hooks/useCloudSyncedData';
 
 const DEFAULT_ACTIVITIES = [
   {
@@ -40,28 +41,12 @@ const DEFAULT_ACTIVITIES = [
 export default function HomeRecentActivities({ onNavigate, onBook }) {
   const { isEn } = useLanguage();
   const [isPaused, setIsPaused] = useState(false);
-  const [activitiesList, setActivitiesList] = useState(DEFAULT_ACTIVITIES);
-
-  useEffect(() => {
-    // Check localStorage first
-    const local = localStorage.getItem('srivari_recent_activities');
-    if (local) {
-      try {
-        const parsed = JSON.parse(local);
-        if (parsed && parsed.length > 0) setActivitiesList(parsed);
-      } catch (e) {}
-    }
-
-    // Attempt Firebase fetch asynchronously
-    getRecentActivities()
-      .then((data) => {
-        if (data && data.length > 0) {
-          setActivitiesList(data);
-          localStorage.setItem('srivari_recent_activities', JSON.stringify(data));
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const activitiesList = useCloudCollection(
+    'srivari_recent_activities',
+    DEFAULT_ACTIVITIES,
+    getRecentActivities,
+    'recent-activities-updated'
+  );
 
   // Quadruple items to ensure seamless infinite auto-scrolling loop
   const displayActivities = [

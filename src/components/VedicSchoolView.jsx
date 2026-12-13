@@ -2,10 +2,18 @@ import React, { useState, useRef } from 'react';
 import LotusDivider from './LotusDivider';
 import { VEDIC_DATA, VEDIC_CURRICULUM_STEPS, GURUKUL_PILLARS, DAILY_ROUTINE } from '../data/vedicData';
 import { useLanguage } from '../context/LanguageContext';
+import { getVedicData } from '../utils/adminDataService';
+import { useCloudCollection } from '../hooks/useCloudSyncedData';
 
 export default function VedicSchoolView({ onNavigate, onBook }) {
   const { t, isEn } = useLanguage();
   const formRef = useRef(null);
+  const vedicList = useCloudCollection(
+    'srivari_vedic_data',
+    VEDIC_DATA,
+    getVedicData,
+    'srivari-vedic-updated'
+  );
 
   const VEDA_OPTIONS = isEn
     ? ['Smartham (Starting Track)', 'Rigveda', 'Yajurveda', 'Samaveda', 'Atharvaveda']
@@ -348,7 +356,7 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
         </div>
 
         <div className="vedic-cards-grid">
-          {VEDIC_DATA.map((veda) => (
+          {vedicList.map((veda) => (
             <article className="temple-card veda-card" key={veda.id}>
               <div className="card-corner corner-tl" aria-hidden="true" />
               <div className="card-corner corner-tr" aria-hidden="true" />
@@ -897,7 +905,7 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
             </div>
             <div>
               <strong>✉ {t('vedic.contactEmail')}</strong><br />
-              vedapathashala@srivaridasudu.org
+              srivaridasuduofficial@gmail.com
             </div>
           </div>
         </div>

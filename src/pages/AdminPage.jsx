@@ -1,35 +1,45 @@
 import React, { useState, useEffect } from 'react';
 import AdminLogin from '../components/admin/AdminLogin';
 import AdminDashboard from '../components/admin/AdminDashboard';
-import { auth } from '../firebase/config';
-import { onAuthStateChanged } from 'firebase/auth';
+import { verifyCloudflareSession } from '../cloudflare/client';
+import { isCloudflareConfigured } from '../cloudflare/config';
 
 export default function AdminPage() {
   const [currentUser, setCurrentUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
 
   useEffect(() => {
-    // Check if guest/local admin session exists or Firebase user
-    const localAdmin = localStorage.getItem('srivari_admin_logged_in');
-    if (localAdmin === 'true') {
-      setCurrentUser({ email: 'admin@srivaridasudu.org', uid: 'local-admin' });
-      setCheckingAuth(false);
-      return;
+    let active = true;
+
+    async function checkSession() {
+      const localAdmin = localStorage.getItem('srivari_admin_logged_in');
+      if (localAdmin === 'true') {
+        if (active) {
+          setCurrentUser({ email: 'admin@srivaridasudu.org', uid: 'local-admin' });
+          setCheckingAuth(false);
+        }
+        return;
+      }
+
+      if (isCloudflareConfigured()) {
+        const cfUser = await verifyCloudflareSession();
+        if (active && cfUser) {
+          setCurrentUser(cfUser);
+          setCheckingAuth(false);
+          return;
+        }
+      }
+
+      if (active) {
+        setCurrentUser(null);
+        setCheckingAuth(false);
+      }
     }
 
-    try {
-      const unsub = onAuthStateChanged(auth, (user) => {
-        if (user) {
-          setCurrentUser(user);
-        } else {
-          setCurrentUser(null);
-        }
-        setCheckingAuth(false);
-      });
-      return () => unsub();
-    } catch (e) {
-      setCheckingAuth(false);
-    }
+    checkSession();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleAuthenticated = (user) => {
@@ -55,4 +65,3 @@ export default function AdminPage() {
     </div>
   );
 }
-

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { signOut } from 'firebase/auth';
-import { auth } from '../../firebase/config';
+import React, { useState, useEffect } from 'react';
+import { logoutCloudflare } from '../../cloudflare/client';
+import { isCloudflareConfigured } from '../../cloudflare/config';
 import { useAdminI18n } from '../../utils/adminI18n';
 import AdminRecentActivities from './AdminRecentActivities';
 import AdminSpiritualActivities from './AdminSpiritualActivities';
@@ -10,9 +10,12 @@ import AdminSmartam from './AdminSmartam';
 import AdminPitruSeva from './AdminPitruSeva';
 import AdminSmartaSeva from './AdminSmartaSeva';
 import AdminRemedies from './AdminRemedies';
+import AdminMuhurtham from './AdminMuhurtham';
 import AdminGoseva from './AdminGoseva';
 import AdminVedicSchool from './AdminVedicSchool';
 import AdminContact from './AdminContact';
+import AdminPayments from './AdminPayments';
+import AdminDatabaseSettings from './AdminDatabaseSettings';
 
 const ADMIN_SECTIONS = [
   { id: 'recent-activities', label: 'Recent Activities', icon: '🏠' },
@@ -20,24 +23,36 @@ const ADMIN_SECTIONS = [
   { id: 'kynkara', label: 'Kynkara Prasadams', icon: '🍲' },
   { id: 'kamyamu', label: 'Kamyamu Homams', icon: '🔥' },
   { id: 'smartam', label: 'Smartam Functions', icon: '📿' },
+  { id: 'muhurtham', label: 'Muhurthams', icon: '🗓️' },
   { id: 'pitru-seva', label: 'Pitru Seva', icon: '🕯️' },
   { id: 'smarta-seva', label: 'Samuhika Havanalu', icon: '🪔' },
   { id: 'remedies', label: 'Remedies', icon: '💊' },
   { id: 'goseva', label: 'Gouseva', icon: '🐄' },
   { id: 'vedic-school', label: 'Vedic School', icon: '📚' },
-  { id: 'contact', label: 'Contact Info', icon: '📞' }
+  { id: 'contact', label: 'Contact Info', icon: '📞' },
+  { id: 'payments', label: 'Payments & Proofs', icon: '💳' },
+  { id: 'cloudflare-db', label: 'Cloudflare DB & Keys', icon: '☁️' }
 ];
 
 export default function AdminDashboard({ user }) {
-  const { lang, setLang, isEn, label, sectionLabel } = useAdminI18n();
+  const { setLang, isEn, label, sectionLabel, pick } = useAdminI18n();
   const [activeSection, setActiveSection] = useState('recent-activities');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [cfConnected, setCfConnected] = useState(isCloudflareConfigured);
+
+  useEffect(() => {
+    const syncCf = () => setCfConnected(isCloudflareConfigured());
+    window.addEventListener('srivari-cf-config-updated', syncCf);
+    window.addEventListener('storage', syncCf);
+    return () => {
+      window.removeEventListener('srivari-cf-config-updated', syncCf);
+      window.removeEventListener('storage', syncCf);
+    };
+  }, []);
 
   const handleLogout = async () => {
     localStorage.removeItem('srivari_admin_logged_in');
-    try {
-      await signOut(auth);
-    } catch (e) {}
+    logoutCloudflare();
     window.location.hash = '/home';
     window.location.reload();
   };
@@ -52,9 +67,12 @@ export default function AdminDashboard({ user }) {
       case 'pitru-seva': return <AdminPitruSeva />;
       case 'smarta-seva': return <AdminSmartaSeva />;
       case 'remedies': return <AdminRemedies />;
+      case 'muhurtham': return <AdminMuhurtham />;
       case 'goseva': return <AdminGoseva />;
       case 'vedic-school': return <AdminVedicSchool />;
       case 'contact': return <AdminContact />;
+      case 'payments': return <AdminPayments />;
+      case 'cloudflare-db': return <AdminDatabaseSettings />;
       default: return <AdminRecentActivities />;
     }
   };
@@ -111,6 +129,28 @@ export default function AdminDashboard({ user }) {
     </div>
   );
 
+  const renderDbBadge = () => (
+    <button
+      type="button"
+      onClick={() => { setActiveSection('cloudflare-db'); setSidebarOpen(false); }}
+      style={{
+        padding: '4px 10px',
+        borderRadius: 999,
+        fontSize: '0.76rem',
+        fontWeight: 700,
+        border: `1px solid ${cfConnected ? '#16a34a' : '#d97706'}`,
+        background: cfConnected ? '#dcfce7' : '#fef3c7',
+        color: cfConnected ? '#166534' : '#92400e',
+        cursor: 'pointer'
+      }}
+      title={pick('Manage Cloudflare Database & API Keys', 'క్లౌడ్‌ఫ్లేర్ డేటాబేస్ & API కీలను నిర్వహించండి')}
+    >
+      {cfConnected
+        ? pick('☁️ Cloudflare Connected', '☁️ క్లౌడ్‌ఫ్లేర్ కనెక్ట్ అయింది')
+        : pick('💾 Local Mode (Connect Cloudflare)', '💾 లోకల్ మోడ్ (క్లౌడ్‌ఫ్లేర్ కనెక్ట్ చేయండి)')}
+    </button>
+  );
+
   return (
     <div className="admin-dashboard">
       {/* Mobile Header */}
@@ -159,7 +199,10 @@ export default function AdminDashboard({ user }) {
       <main className="admin-main">
         <div className="admin-content-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <h1>{currentLabel}</h1>
-          {renderLangToggle()}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            {renderDbBadge()}
+            {renderLangToggle()}
+          </div>
         </div>
         <div className="admin-content-body">
           {renderSection()}
@@ -168,4 +211,3 @@ export default function AdminDashboard({ user }) {
     </div>
   );
 }
-

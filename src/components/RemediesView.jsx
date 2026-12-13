@@ -3,14 +3,22 @@ import LotusDivider from './LotusDivider';
 import { REMEDIES_DATA } from '../data/remediesData';
 import { useLanguage } from '../context/LanguageContext';
 import { getCategoryDesc, getCategoryTitle } from '../utils/remedyLocale';
+import { getRemedies } from '../utils/adminDataService';
+import { useCloudCollection } from '../hooks/useCloudSyncedData';
 
 export default function RemediesView({ onNavigate, onBook }) {
   const { t, isEn } = useLanguage();
   const [activeTab, setActiveTab] = useState('all');
+  const remediesList = useCloudCollection(
+    'srivari_remedies',
+    REMEDIES_DATA,
+    getRemedies,
+    'srivari-remedies-updated'
+  );
 
   const displayedRemedies = activeTab === 'all'
-    ? REMEDIES_DATA
-    : REMEDIES_DATA.filter((rem) => rem.id === activeTab);
+    ? remediesList
+    : remediesList.filter((rem) => rem.id === activeTab);
 
   return (
     <div className="page-wrapper remedies-page-wrapper">
@@ -43,9 +51,9 @@ export default function RemediesView({ onNavigate, onBook }) {
                 onClick={() => setActiveTab('all')}
               >
                 <span>{isEn ? 'All Categories' : 'అన్ని వర్గాలు'}</span>
-                <span className="tab-badge">({REMEDIES_DATA.length})</span>
+                <span className="tab-badge">({remediesList.length})</span>
               </button>
-              {REMEDIES_DATA.map((rem) => {
+              {remediesList.map((rem) => {
                 const title = getCategoryTitle(rem, isEn);
                 const count = rem.items?.length || 0;
                 return (

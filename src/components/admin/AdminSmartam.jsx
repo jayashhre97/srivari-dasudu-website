@@ -1,10 +1,42 @@
 import React, { useState, useEffect } from 'react';
 import { SMARTAM_FUNCTIONS } from '../../data/smartamData';
 import { getSmartamFunctions, saveSmartamFunction, deleteSmartamFunction } from '../../utils/adminDataService';
-import { getAllServicePrices, getServicePrice, saveAllServicePrices } from '../../utils/servicePricing';
+import {
+  DEFAULT_SERVICE_PRICE,
+  getAllServicePrices,
+  getServicePrice,
+  isServiceOnRequest,
+  saveAllServicePrices
+} from '../../utils/servicePricing';
 import AdminImageField from './AdminImageField';
 import AdminBilingualField from './AdminBilingualField';
+import AdminServicePriceControl from './AdminServicePriceControl';
 import { useAdminI18n } from '../../utils/adminI18n';
+
+function buildDraftFromItem(item) {
+  const onReq = isServiceOnRequest('smartam', item.id, item);
+  const resolved = getServicePrice('smartam', item.id, item.price ?? DEFAULT_SERVICE_PRICE);
+  return {
+    priceMode: onReq ? 'on_request' : 'fixed',
+    price: onReq ? DEFAULT_SERVICE_PRICE : resolved
+  };
+}
+
+function buildDraftMap(list) {
+  const map = {};
+  (list || []).forEach((item) => {
+    map[item.id] = buildDraftFromItem(item);
+  });
+  return map;
+}
+
+function applyPricingToSmartamItem(item, priceMode, rawPrice) {
+  if (priceMode === 'on_request') {
+    return { ...item, priceMode: 'on_request', price: 'On Request' };
+  }
+  const numeric = Math.max(0, Number(rawPrice ?? DEFAULT_SERVICE_PRICE) || 0);
+  return { ...item, priceMode: 'fixed', price: numeric };
+}
 
 export default function AdminSmartam() {
   const { label, pick } = useAdminI18n();
@@ -12,13 +44,14 @@ export default function AdminSmartam() {
     try {
       const local = localStorage.getItem('srivari_smartam');
       return local ? JSON.parse(local) : SMARTAM_FUNCTIONS;
-    } catch (e) {
+    } catch {
       return SMARTAM_FUNCTIONS;
     }
   };
 
   const [items, setItems] = useState(getInitialItems);
-  const [loading, setLoading] = useState(false);
+  const [priceDrafts, setPriceDrafts] = useState(() => buildDraftMap(getInitialItems()));
+  const [dirtyRows, setDirtyRows] = useState({});
   const [editingItem, setEditingItem] = useState(null);
   const [statusMsg, setStatusMsg] = useState('');
 
@@ -31,49 +64,91 @@ export default function AdminSmartam() {
       const data = await getSmartamFunctions();
       if (data && data.length > 0) {
         setItems(data);
+        setPriceDrafts(buildDraftMap(data));
         localStorage.setItem('srivari_smartam', JSON.stringify(data));
+        window.dispatchEvent(new Event('srivari-smartam-updated'));
       }
-    } catch (e) {}
+    } catch {
+      // keep local fallback
+    }
   };
 
-  const handleSave = async (e) => {
-    e.preventDefault();
-    setStatusMsg('Saving...');
-    const itemPrice = Math.max(0, Number(editingItem.price ?? 500));
-    const itemToSave = { ...editingItem, price: itemPrice };
-    let updated;
-    const exists = items.some((i) => i.id === itemToSave.id);
-    if (exists) {
-      updated = items.map((i) => (i.id === itemToSave.id ? itemToSave : i));
-    } else {
-      updated = [...items, itemToSave];
-    }
-    setItems(updated);
-    localStorage.setItem('srivari_smartam', JSON.stringify(updated));
+  const persistSmartamUpdate = async (itemToSave, updatedList, okMsg) => {
+    setItems(updatedList);
+    localStorage.setItem('srivari_smartam', JSON.stringify(updatedList));
+    window.dispatchEvent(new Event('srivari-smartam-updated'));
+    setPriceDrafts((prev) => ({ ...prev, [itemToSave.id]: buildDraftFromItem(itemToSave) }));
+    setDirtyRows((prev) => ({ ...prev, [itemToSave.id]: false }));
 
     const allPrices = getAllServicePrices();
-    allPrices.smartam = { ...(allPrices.smartam || {}), [itemToSave.id]: itemPrice };
+    allPrices.smartam = {
+      ...(allPrices.smartam || {}),
+      [itemToSave.id]: itemToSave.priceMode === 'on_request' ? 'on_request' : Number(itemToSave.price)
+    };
     await saveAllServicePrices(allPrices);
 
     try {
       await saveSmartamFunction(itemToSave.id, itemToSave);
-    } catch (err) {
-      console.warn('Firebase sync failed, stored locally');
+    } catch {
+      console.warn('Cloudflare sync failed, stored locally');
     }
 
-    setStatusMsg('Saved successfully!');
-    setEditingItem(null);
+    setStatusMsg(okMsg);
     setTimeout(() => setStatusMsg(''), 3000);
   };
 
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setStatusMsg(pick('Saving...', 'సేవ్ అవుతోంది...'));
+    const itemToSave = applyPricingToSmartamItem(
+      editingItem,
+      editingItem.priceMode || 'fixed',
+      editingItem.price
+    );
+    const exists = items.some((i) => i.id === itemToSave.id);
+    const updated = exists
+      ? items.map((i) => (i.id === itemToSave.id ? itemToSave : i))
+      : [...items, itemToSave];
+
+    setEditingItem(null);
+    await persistSmartamUpdate(
+      itemToSave,
+      updated,
+      pick('Saved successfully!', 'విజయవంతంగా సేవ్ అయింది!')
+    );
+  };
+
+  const updateRowDraft = (id, patch) => {
+    setPriceDrafts((prev) => {
+      const base = prev[id] || { priceMode: 'fixed', price: DEFAULT_SERVICE_PRICE };
+      return { ...prev, [id]: { ...base, ...patch } };
+    });
+    setDirtyRows((prev) => ({ ...prev, [id]: true }));
+  };
+
+  const handleSaveRowPrice = async (item) => {
+    const draft = priceDrafts[item.id] || buildDraftFromItem(item);
+    setStatusMsg(pick('Saving price...', 'ధర సేవ్ అవుతోంది...'));
+    const itemToSave = applyPricingToSmartamItem(item, draft.priceMode, draft.price);
+    const updated = items.map((i) => (i.id === item.id ? itemToSave : i));
+    await persistSmartamUpdate(
+      itemToSave,
+      updated,
+      pick(`Price saved for ${item.name}!`, `${item.teluguName || item.name} ధర సేవ్ అయింది!`)
+    );
+  };
+
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this function?')) return;
+    if (!window.confirm(pick('Delete this function?', 'ఈ కార్యక్రమాన్ని తొలగించాలా?'))) return;
     const updated = items.filter((i) => i.id !== id);
     setItems(updated);
     localStorage.setItem('srivari_smartam', JSON.stringify(updated));
+    window.dispatchEvent(new Event('srivari-smartam-updated'));
     try {
       await deleteSmartamFunction(id);
-    } catch (e) {}
+    } catch {
+      // ignore offline delete error
+    }
   };
 
   const handleAddNew = () => {
@@ -95,24 +170,37 @@ export default function AdminSmartam() {
       locationTe: '',
       image: '',
       significance: '',
-      significanceTe: ''
+      significanceTe: '',
+      priceMode: 'fixed',
+      price: DEFAULT_SERVICE_PRICE
     });
   };
 
-  if (loading) return <div>Loading Smartam Functions...</div>;
+  const handleEditClick = (item) => {
+    const draft = buildDraftFromItem(item);
+    setEditingItem({
+      ...item,
+      priceMode: draft.priceMode,
+      price: draft.price
+    });
+  };
 
   return (
     <div className="admin-section-container">
       <div className="admin-actions-bar">
         <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
-          + Add New Smartam Function
+          + {pick('Add New Smartam Function', 'కొత్త స్మార్త కార్యక్రమం జోడించండి')}
         </button>
         {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
       </div>
 
       {editingItem && (
         <form onSubmit={handleSave} className="admin-form-card">
-          <h3>{items.some((i) => i.id === editingItem.id) ? 'Edit Function' : 'New Function'}</h3>
+          <h3>
+            {items.some((i) => i.id === editingItem.id)
+              ? pick('Edit Function', 'కార్యక్రమం సవరించండి')
+              : pick('New Function', 'కొత్త కార్యక్రమం')}
+          </h3>
 
           <AdminBilingualField
             labelEn="Name (English):"
@@ -154,19 +242,35 @@ export default function AdminSmartam() {
               />
             </div>
             <div className="admin-form-group">
-              <label>Price (₹ INR):</label>
-              <input
-                type="number"
-                min="0"
-                value={editingItem.price ?? getServicePrice('smartam', editingItem.id, 500)}
-                onChange={(e) => setEditingItem({ ...editingItem, price: e.target.value })}
+              <label>{pick('Pricing Mode:', 'ధర విధానం:')}</label>
+              <select
+                value={editingItem.priceMode || 'fixed'}
+                onChange={(e) => setEditingItem((prev) => ({ ...prev, priceMode: e.target.value }))}
                 className="admin-input"
-              />
+              >
+                <option value="fixed">{pick('Fixed Price (₹)', 'నిర్ణీత ధర (₹)')}</option>
+                <option value="on_request">
+                  {pick('On Request (No Payment — Auto Send Request)', 'అభ్యర్థన మేరకు (చెల్లింపు లేదు)')}
+                </option>
+              </select>
             </div>
+            {editingItem.priceMode !== 'on_request' && (
+              <div className="admin-form-group">
+                <label>{pick('Price (₹ INR):', 'ధర (₹ INR):')}</label>
+                <input
+                  type="number"
+                  min="0"
+                  required
+                  value={editingItem.price ?? DEFAULT_SERVICE_PRICE}
+                  onChange={(e) => setEditingItem({ ...editingItem, price: e.target.value })}
+                  className="admin-input"
+                />
+              </div>
+            )}
           </div>
 
           <AdminImageField
-            label="Image"
+            label={label('image')}
             value={editingItem.image || ''}
             onChange={(url) => setEditingItem({ ...editingItem, image: url })}
             folder="smartam"
@@ -185,7 +289,9 @@ export default function AdminSmartam() {
 
           <div className="admin-form-btns">
             <button type="submit" className="admin-btn admin-btn-success">{label('save')}</button>
-            <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingItem(null)}>{label('cancel')}</button>
+            <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingItem(null)}>
+              {label('cancel')}
+            </button>
           </div>
         </form>
       )}
@@ -198,38 +304,57 @@ export default function AdminSmartam() {
               <th>{pick('Name', 'పేరు')}</th>
               <th>{pick('Subtitle', 'ఉప శీర్షిక')}</th>
               <th>{pick('Duration', 'సమయం')}</th>
-              <th>{label('price')}</th>
+              <th>{pick('Price / On Request', 'ధర / అభ్యర్థన మేరకు')}</th>
               <th>{label('actions')}</th>
             </tr>
           </thead>
           <tbody>
-            {items.map((item) => (
-              <tr key={item.id}>
-                <td>
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    style={{ width: '50px', height: '35px', objectFit: 'cover', borderRadius: '4px' }}
-                    onError={(e) => { e.target.style.display = 'none'; }}
-                  />
-                </td>
-                <td>
-                  <strong>{item.name}</strong>
-                  <div style={{ fontSize: '0.85em', color: '#666' }}>{item.teluguName}</div>
-                </td>
-                <td>{item.subtitle}</td>
-                <td>{item.duration || '-'}</td>
-                <td><strong>₹{getServicePrice('smartam', item.id, item.price)}</strong></td>
-                <td>
-                  <button className="admin-btn admin-btn-sm" onClick={() => setEditingItem({ ...item, price: getServicePrice('smartam', item.id, item.price) })}>{label('edit')}</button>
-                  <button className="admin-btn admin-btn-sm admin-btn-danger" style={{ marginLeft: '6px' }} onClick={() => handleDelete(item.id)}>{label('delete')}</button>
-                </td>
-              </tr>
-            ))}
+            {items.map((item) => {
+              const draft = priceDrafts[item.id] || buildDraftFromItem(item);
+              return (
+                <tr key={item.id}>
+                  <td>
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      style={{ width: '50px', height: '35px', objectFit: 'cover', borderRadius: '4px' }}
+                      onError={(e) => { e.target.style.display = 'none'; }}
+                    />
+                  </td>
+                  <td>
+                    <strong>{item.name}</strong>
+                    <div style={{ fontSize: '0.85em', color: '#666' }}>{item.teluguName}</div>
+                  </td>
+                  <td>{item.subtitle}</td>
+                  <td>{item.duration || '-'}</td>
+                  <td>
+                    <AdminServicePriceControl
+                      priceMode={draft.priceMode}
+                      price={draft.price}
+                      isDirty={Boolean(dirtyRows[item.id])}
+                      onModeChange={(val) => updateRowDraft(item.id, { priceMode: val })}
+                      onPriceChange={(val) => updateRowDraft(item.id, { price: val })}
+                      onSave={() => handleSaveRowPrice(item)}
+                    />
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    <button className="admin-btn admin-btn-sm" onClick={() => handleEditClick(item)}>
+                      {label('edit')}
+                    </button>
+                    <button
+                      className="admin-btn admin-btn-sm admin-btn-danger"
+                      style={{ marginLeft: '6px' }}
+                      onClick={() => handleDelete(item.id)}
+                    >
+                      {label('delete')}
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
     </div>
   );
 }
-

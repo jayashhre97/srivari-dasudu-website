@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { REMEDIES_DATA, YOUTUBE_CHANNEL_URL } from '../data/remediesData';
 import { useLanguage } from '../context/LanguageContext';
+import { resolveVideoSource } from '../utils/videoPlayer';
+import { getRemedies } from '../utils/adminDataService';
+import { useCloudCollection } from '../hooks/useCloudSyncedData';
 import {
   getCategorySubtitle,
   getCategoryTitle,
@@ -25,10 +28,16 @@ export default function RemedyItemPage({ categoryId, itemNo, onNavigate, onBook 
   const { t, isEn } = useLanguage();
   const [shareOpen, setShareOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const remediesList = useCloudCollection(
+    'srivari_remedies',
+    REMEDIES_DATA,
+    getRemedies,
+    'srivari-remedies-updated'
+  );
 
   const category = useMemo(
-    () => REMEDIES_DATA.find((r) => r.id === categoryId) || REMEDIES_DATA[0],
-    [categoryId]
+    () => remediesList.find((r) => r.id === categoryId) || remediesList[0],
+    [categoryId, remediesList]
   );
 
   const item = useMemo(() => {
@@ -62,7 +71,8 @@ export default function RemedyItemPage({ categoryId, itemNo, onNavigate, onBook 
     );
   }
 
-  const hasVideo = Boolean(item.youtubeId);
+  const video = resolveVideoSource(item);
+  const hasVideo = video.kind !== 'none';
   const categoryTitle = getCategoryTitle(category, isEn);
   const itemTitle = getItemTitle(item, isEn);
   const itemDescription = getItemDescription(item, isEn);
@@ -222,13 +232,21 @@ export default function RemedyItemPage({ categoryId, itemNo, onNavigate, onBook 
 
             {hasVideo ? (
               <div className="remedy-video-container">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${item.youtubeId}?rel=0&modestbranding=1`}
-                  title={itemTitle}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  className="remedy-video-iframe"
-                />
+                {video.kind === 'youtube' ? (
+                  <iframe
+                    src={video.embedUrl}
+                    title={itemTitle}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    className="remedy-video-iframe"
+                  />
+                ) : (
+                  <video
+                    src={video.src}
+                    controls
+                    className="remedy-video-iframe"
+                  />
+                )}
               </div>
             ) : (
               <div className="remedy-video-missing">
