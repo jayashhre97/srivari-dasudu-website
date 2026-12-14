@@ -254,9 +254,9 @@ export default function AdminGoseva() {
             </button>
           </div>
 
-          {editingProduct && (
+          {editingProduct && !products.some((p) => p.id === editingProduct.id) && (
             <form onSubmit={handleSaveProduct} className="admin-form-card">
-              <h3>{products.some((p) => p.id === editingProduct.id) ? 'Edit Product' : 'New Product'}</h3>
+              <h3>New Product</h3>
 
               <AdminBilingualField
                 labelEn="Name (English):"
@@ -369,7 +369,8 @@ export default function AdminGoseva() {
                   const isInStock = p.inStock !== false;
                   const pMedia = detectMediaKind(p);
                   return (
-                  <tr key={p.id}>
+                  <React.Fragment key={p.id}>
+                  <tr>
                     <td>
                       {pMedia.kind === 'video' ? (
                         <span className="admin-tag">Video</span>
@@ -404,10 +405,107 @@ export default function AdminGoseva() {
                       </button>
                     </td>
                     <td>
-                      <button className="admin-btn admin-btn-sm" onClick={() => setEditingProduct(p)}>Edit</button>
+                      <button className="admin-btn admin-btn-sm" onClick={() => setEditingProduct(editingProduct?.id === p.id ? null : p)}>
+                        {editingProduct?.id === p.id ? 'Close' : 'Edit'}
+                      </button>
                       <button className="admin-btn admin-btn-sm admin-btn-danger" style={{ marginLeft: '6px' }} onClick={() => handleDeleteProduct(p.id)}>Delete</button>
                     </td>
                   </tr>
+                  {editingProduct?.id === p.id && (
+                    <tr className="admin-inline-edit-row">
+                      <td colSpan={6}>
+                        <form onSubmit={handleSaveProduct} className="admin-form-card">
+                          <h3>Edit Product</h3>
+                          <AdminBilingualField
+                            labelEn="Name (English):"
+                            labelTe="Name (Telugu):"
+                            valueEn={editingProduct.nameEn || ''}
+                            valueTe={editingProduct.nameTe || ''}
+                            onChangeEn={(v) => setEditingProduct((prev) => ({ ...prev, nameEn: v }))}
+                            onChangeTe={(v) => setEditingProduct((prev) => ({ ...prev, nameTe: v }))}
+                            requiredEn
+                            requiredTe
+                          />
+                          <div className="admin-form-row">
+                            <div className="admin-form-group">
+                              <label>Price (Number):</label>
+                              <input
+                                type="number"
+                                value={editingProduct.price || 0}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value);
+                                  setEditingProduct({ ...editingProduct, price: val, priceDisplay: `₹${val}` });
+                                }}
+                                className="admin-input"
+                              />
+                            </div>
+                            <div className="admin-form-group">
+                              <label>Unit (e.g. 500 ml Jar / Pack of 24):</label>
+                              <input
+                                type="text"
+                                value={editingProduct.unit || ''}
+                                onChange={(e) => setEditingProduct({ ...editingProduct, unit: e.target.value })}
+                                className="admin-input"
+                              />
+                            </div>
+                          </div>
+                          <AdminMediaField
+                            label="Product Media"
+                            mediaType={editingProduct.mediaType || (detectMediaKind(editingProduct).kind === 'video' ? 'video' : 'image')}
+                            mediaUrl={editingProduct.mediaUrl || editingProduct.image || ''}
+                            mediaFit={editingProduct.mediaFit || 'cover'}
+                            folder="goseva-products"
+                            allowNone={false}
+                            onChange={({ mediaType, mediaUrl, mediaFit }) =>
+                              setEditingProduct((prev) => ({
+                                ...prev,
+                                mediaType,
+                                mediaUrl,
+                                mediaFit,
+                                image: mediaType === 'image' ? mediaUrl : (prev.image || '')
+                              }))
+                            }
+                          />
+                          <div className="admin-form-group">
+                            <label>Stock Status:</label>
+                            <select
+                              value={editingProduct.inStock === false ? 'out' : 'in'}
+                              onChange={(e) =>
+                                setEditingProduct({ ...editingProduct, inStock: e.target.value === 'in' })
+                              }
+                              className="admin-input"
+                            >
+                              <option value="in">In Stock</option>
+                              <option value="out">Out of Stock</option>
+                            </select>
+                          </div>
+                          <div className="admin-form-group">
+                            <label>Short Description (English):</label>
+                            <textarea
+                              rows="2"
+                              value={editingProduct.shortDescEn || ''}
+                              onChange={(e) => setEditingProduct({ ...editingProduct, shortDescEn: e.target.value })}
+                              className="admin-input"
+                            />
+                          </div>
+                          <div className="admin-form-group">
+                            <label>Short Description (Telugu):</label>
+                            <textarea
+                              rows="2"
+                              value={editingProduct.shortDescTe || ''}
+                              onChange={(e) => setEditingProduct({ ...editingProduct, shortDescTe: e.target.value })}
+                              className="admin-input"
+                            />
+                          </div>
+                          <div className="admin-form-btns">
+                            <button type="submit" className="admin-btn admin-btn-success">Save Product</button>
+                            <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingProduct(null)}>Cancel</button>
+                          </div>
+                        </form>
+                      </td>
+                    </tr>
+                  )}
+                  </React.Fragment>
                   );
                 })}
               </tbody>
@@ -440,9 +538,9 @@ export default function AdminGoseva() {
             </button>
           </div>
 
-          {editingActivity && (
+          {editingActivity && !activities.some((a) => a.id === editingActivity.id) && (
             <form onSubmit={handleSaveActivity} className="admin-form-card">
-              <h3>{activities.some((a) => a.id === editingActivity.id) ? 'Edit Activity' : 'New Activity'}</h3>
+              <h3>New Activity</h3>
 
               <AdminBilingualField
                 labelEn="Title (English):"
@@ -505,7 +603,8 @@ export default function AdminGoseva() {
                 {activities.map((a) => {
                   const aMedia = detectMediaKind(a);
                   return (
-                  <tr key={a.id}>
+                  <React.Fragment key={a.id}>
+                  <tr>
                     <td>
                       {aMedia.kind === 'video' ? (
                         <span className="admin-tag">Video</span>
@@ -526,10 +625,63 @@ export default function AdminGoseva() {
                     </td>
                     <td style={{ maxWidth: '350px' }}>{a.descEn}</td>
                     <td>
-                      <button className="admin-btn admin-btn-sm" onClick={() => setEditingActivity(a)}>Edit</button>
+                      <button className="admin-btn admin-btn-sm" onClick={() => setEditingActivity(editingActivity?.id === a.id ? null : a)}>
+                        {editingActivity?.id === a.id ? 'Close' : 'Edit'}
+                      </button>
                       <button className="admin-btn admin-btn-sm admin-btn-danger" style={{ marginLeft: '6px' }} onClick={() => handleDeleteActivity(a.id)}>Delete</button>
                     </td>
                   </tr>
+                  {editingActivity?.id === a.id && (
+                    <tr className="admin-inline-edit-row">
+                      <td colSpan={4}>
+                        <form onSubmit={handleSaveActivity} className="admin-form-card">
+                          <h3>Edit Activity</h3>
+                          <AdminBilingualField
+                            labelEn="Title (English):"
+                            labelTe="Title (Telugu):"
+                            valueEn={editingActivity.titleEn || ''}
+                            valueTe={editingActivity.titleTe || ''}
+                            onChangeEn={(v) => setEditingActivity((prev) => ({ ...prev, titleEn: v }))}
+                            onChangeTe={(v) => setEditingActivity((prev) => ({ ...prev, titleTe: v }))}
+                            requiredEn
+                            requiredTe
+                          />
+                          <AdminMediaField
+                            label="Activity Media"
+                            mediaType={editingActivity.mediaType || (detectMediaKind(editingActivity).kind === 'video' ? 'video' : 'image')}
+                            mediaUrl={editingActivity.mediaUrl || editingActivity.image || ''}
+                            mediaFit={editingActivity.mediaFit || 'cover'}
+                            folder="goseva-activities"
+                            allowNone={true}
+                            onChange={({ mediaType, mediaUrl, mediaFit }) =>
+                              setEditingActivity((prev) => ({
+                                ...prev,
+                                mediaType,
+                                mediaUrl,
+                                mediaFit,
+                                image: mediaType === 'image' ? mediaUrl : mediaType === 'none' ? '' : (prev.image || '')
+                              }))
+                            }
+                          />
+                          <AdminBilingualField
+                            labelEn="Description (English):"
+                            labelTe="Description (Telugu):"
+                            valueEn={editingActivity.descEn || ''}
+                            valueTe={editingActivity.descTe || ''}
+                            onChangeEn={(v) => setEditingActivity((prev) => ({ ...prev, descEn: v }))}
+                            onChangeTe={(v) => setEditingActivity((prev) => ({ ...prev, descTe: v }))}
+                            multiline
+                            rows={2}
+                          />
+                          <div className="admin-form-btns">
+                            <button type="submit" className="admin-btn admin-btn-success">Save Activity</button>
+                            <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingActivity(null)}>Cancel</button>
+                          </div>
+                        </form>
+                      </td>
+                    </tr>
+                  )}
+                  </React.Fragment>
                   );
                 })}
               </tbody>
@@ -563,9 +715,9 @@ export default function AdminGoseva() {
             </button>
           </div>
 
-          {editingPhoto && (
+          {editingPhoto && !gallery.some((g) => g.id === editingPhoto.id) && (
             <form onSubmit={handleSavePhoto} className="admin-form-card">
-              <h3>{gallery.some((g) => g.id === editingPhoto.id) ? 'Edit Gallery Media' : 'Add Gallery Media'}</h3>
+              <h3>Add Gallery Media</h3>
 
               <div className="admin-form-group">
                 <label>Category:</label>
@@ -664,7 +816,8 @@ export default function AdminGoseva() {
                 {gallery.map((g) => {
                   const gMedia = detectMediaKind(g);
                   return (
-                  <tr key={g.id}>
+                  <React.Fragment key={g.id}>
+                  <tr>
                     <td>
                       {gMedia.kind === 'video' ? (
                         <span className="admin-tag">Video</span>
@@ -686,10 +839,97 @@ export default function AdminGoseva() {
                     <td><span className="admin-tag">{g.category}</span></td>
                     <td style={{ maxWidth: '300px' }}>{g.captionEn}</td>
                     <td>
-                      <button className="admin-btn admin-btn-sm" onClick={() => setEditingPhoto(g)}>Edit</button>
+                      <button className="admin-btn admin-btn-sm" onClick={() => setEditingPhoto(editingPhoto?.id === g.id ? null : g)}>
+                        {editingPhoto?.id === g.id ? 'Close' : 'Edit'}
+                      </button>
                       <button className="admin-btn admin-btn-sm admin-btn-danger" style={{ marginLeft: '6px' }} onClick={() => handleDeletePhoto(g.id)}>Delete</button>
                     </td>
                   </tr>
+                  {editingPhoto?.id === g.id && (
+                    <tr className="admin-inline-edit-row">
+                      <td colSpan={5}>
+                        <form onSubmit={handleSavePhoto} className="admin-form-card">
+                          <h3>Edit Gallery Media</h3>
+                          <div className="admin-form-group">
+                            <label>Category:</label>
+                            <select
+                              value={editingPhoto.category || 'Feeding'}
+                              onChange={(e) => setEditingPhoto({ ...editingPhoto, category: e.target.value })}
+                              className="admin-input"
+                            >
+                              <option value="Feeding">Cow Feeding</option>
+                              <option value="Pooja">Monthly Go Pooja</option>
+                              <option value="Healthcare">Cow Healthcare</option>
+                              <option value="Volunteers & Events">Volunteers &amp; Events</option>
+                            </select>
+                          </div>
+                          <AdminMediaField
+                            label="Gallery Media"
+                            mediaType={editingPhoto.mediaType || (detectMediaKind(editingPhoto).kind === 'video' ? 'video' : 'image')}
+                            mediaUrl={editingPhoto.mediaUrl || editingPhoto.image || ''}
+                            mediaFit={editingPhoto.mediaFit || 'cover'}
+                            folder="goseva-gallery"
+                            allowNone={true}
+                            onChange={({ mediaType, mediaUrl, mediaFit }) =>
+                              setEditingPhoto((prev) => ({
+                                ...prev,
+                                mediaType,
+                                mediaUrl,
+                                mediaFit,
+                                image: mediaType === 'image' ? mediaUrl : mediaType === 'none' ? '' : (prev.image || '')
+                              }))
+                            }
+                          />
+                          <div className="admin-form-row">
+                            <div className="admin-form-group">
+                              <label>Title (English):</label>
+                              <input
+                                type="text"
+                                value={editingPhoto.titleEn || ''}
+                                onChange={(e) => setEditingPhoto({ ...editingPhoto, titleEn: e.target.value })}
+                                required
+                                className="admin-input"
+                              />
+                            </div>
+                            <div className="admin-form-group">
+                              <label>Title (Telugu):</label>
+                              <input
+                                type="text"
+                                value={editingPhoto.titleTe || ''}
+                                onChange={(e) => setEditingPhoto({ ...editingPhoto, titleTe: e.target.value })}
+                                className="admin-input"
+                              />
+                            </div>
+                          </div>
+                          <div className="admin-form-row">
+                            <div className="admin-form-group">
+                              <label>Description / Caption (English):</label>
+                              <textarea
+                                rows="2"
+                                value={editingPhoto.captionEn || ''}
+                                onChange={(e) => setEditingPhoto({ ...editingPhoto, captionEn: e.target.value })}
+                                className="admin-input"
+                              />
+                            </div>
+                            <div className="admin-form-group">
+                              <label>Description / Caption (Telugu):</label>
+                              <textarea
+                                rows="2"
+                                value={editingPhoto.captionTe || ''}
+                                onChange={(e) => setEditingPhoto({ ...editingPhoto, captionTe: e.target.value })}
+                                className="admin-input"
+                              />
+                            </div>
+                          </div>
+                          <div className="admin-form-btns">
+                            <button type="submit" className="admin-btn admin-btn-success">Save Gallery Item</button>
+                            <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingPhoto(null)}>Cancel</button>
+                          </div>
+                        </form>
+                      </td>
+                    </tr>
+                  )}
+                  </React.Fragment>
                   );
                 })}
               </tbody>

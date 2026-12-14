@@ -23,6 +23,7 @@ import { REMEDIES_DATA } from '../data/remediesData';
 import { GO_PRODUCTS, GOSEVA_ACTIVITIES, GOSEVA_GALLERY } from '../data/gosevaData';
 import { VEDIC_DATA } from '../data/vedicData';
 import { MUHURTHAM_CEREMONIES } from '../data/muhurthamData';
+import { sortRemediesInFixedOrder, sortSevasAlphabetically } from './sortSevas';
 
 // ─── Collection Names ────────────────────────────────────────────────────────
 const COLLECTIONS = {
@@ -52,6 +53,15 @@ const COLLECTIONS = {
   settings: 'settings'
 };
 
+const ALPHABETICAL_SEVA_COLLECTIONS = new Set([
+  COLLECTIONS.kamyamuHomams,
+  COLLECTIONS.smartamFunctions,
+  COLLECTIONS.pitruSeva,
+  COLLECTIONS.smartaSevaHavanalu,
+  COLLECTIONS.muhurthams,
+  COLLECTIONS.kynkaraCategories
+]);
+
 export { isCloudflareConfigured };
 
 // Backward-compatible alias so existing callers continue working without edits
@@ -70,7 +80,13 @@ export async function getAllDocs(collectionName) {
     return [];
   }
   try {
-    return await cfGetCollection(collectionName);
+    const docs = await cfGetCollection(collectionName);
+    if (collectionName === COLLECTIONS.remedies) {
+      return sortRemediesInFixedOrder(docs);
+    }
+    return ALPHABETICAL_SEVA_COLLECTIONS.has(collectionName)
+      ? sortSevasAlphabetically(docs)
+      : docs;
   } catch (err) {
     console.warn(`[adminDataService] Skipped ${collectionName}:`, err?.message || err);
     return [];
@@ -381,9 +397,15 @@ export async function pullAllDataFromCloudflare() {
   for (const [col, storageKey, eventName] of mappings) {
     const items = await getAllDocs(col);
     if (items && items.length > 0) {
-      localStorage.setItem(storageKey, JSON.stringify(items));
+      const normalized =
+        col === COLLECTIONS.remedies
+          ? sortRemediesInFixedOrder(items)
+          : ALPHABETICAL_SEVA_COLLECTIONS.has(col)
+            ? sortSevasAlphabetically(items)
+            : items;
+      localStorage.setItem(storageKey, JSON.stringify(normalized));
       if (eventName) window.dispatchEvent(new Event(eventName));
-      pulled += items.length;
+      pulled += normalized.length;
     }
   }
 

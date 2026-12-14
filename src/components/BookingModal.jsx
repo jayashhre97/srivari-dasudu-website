@@ -234,6 +234,7 @@ export default function BookingModal({
   const samagriLabel = isEn ? activeSamagri.payloadEn : activeSamagri.payloadTe;
   const samuhikaSlots = isSamuhika && havanamId ? getHavanamSlotInfo(havanamId) : null;
   const upcomingHavanamDates = isSamuhika && havanamId ? getUpcomingHavanamDates(havanamId) : [];
+  const hasSamuhikaDates = !isSamuhika || upcomingHavanamDates.length > 0;
   const upcomingMonthGroups = groupDatesByMonth(upcomingHavanamDates, isEn ? 'en-IN' : 'te-IN');
 
   const buildWhatsAppMessage = (paymentNote) => {
@@ -318,6 +319,9 @@ export default function BookingModal({
 
   const handleDetailsContinue = async (e) => {
     e.preventDefault();
+    if (isSamuhika && (!hasSamuhikaDates || !formData.date)) {
+      return;
+    }
     if (isSamuhika && havanamId && getHavanamSlotInfo(havanamId).isFull) {
       setSummary(
         isEn
@@ -826,10 +830,10 @@ export default function BookingModal({
                     ))}
                   </select>
                 ) : (
-                  <div style={{ padding: '8px 12px', marginTop: 4, background: '#FFF8E9', border: '1px dashed #C9972D', borderRadius: 8, fontSize: '0.84rem', color: '#4F6354' }}>
+                  <div style={{ padding: '10px 12px', marginTop: 4, background: '#FFF8E9', border: '1px dashed #C9972D', borderRadius: 8, fontSize: '0.86rem', color: '#7A540E', fontWeight: 600 }}>
                     {isEn
-                      ? 'No upcoming dates scheduled yet. Acharyulu Garu will share the next date on WhatsApp.'
-                      : 'ఇంకా రాబోయే తేదీలు సెట్ చేయబడలేదు. ఆచార్యులు గారు తదుపరి తేదీని WhatsAppలో తెలియజేస్తారు.'}
+                      ? 'Dates are not open yet for this Havanam. Booking and payment will open once the priest schedules upcoming dates.'
+                      : 'ఈ హవనానికి తేదీలు ఇంకా తెరవబడలేదు. ఆచార్యులు రాబోయే తేదీలు ప్రకటించిన తర్వాత బుకింగ్ మరియు చెల్లింపు ప్రారంభమవుతుంది.'}
                   </div>
                 )}
               </label>
@@ -1004,9 +1008,13 @@ export default function BookingModal({
             <button
               className="btn primary btn-full booking-submit-btn"
               type="submit"
-              disabled={Boolean(isSamuhika && samuhikaSlots?.isFull) || submittingRequest}
+              disabled={Boolean(isSamuhika && (samuhikaSlots?.isFull || !hasSamuhikaDates)) || submittingRequest}
             >
-              {isOnRequest
+              {isSamuhika && !hasSamuhikaDates
+                ? isEn
+                  ? 'Dates Not Open Yet'
+                  : 'తేదీలు ఇంకా తెరవబడలేదు'
+                : isOnRequest
                 ? submittingRequest
                   ? isEn
                     ? 'Sending Request...'

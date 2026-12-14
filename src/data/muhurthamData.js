@@ -75,6 +75,21 @@ export const MUHURTHAM_CEREMONIES = [
     descTe: 'నూతన వ్యాపారం మరియు వాహనాలకు శుభ ప్రారంభ ముహూర్తాలు.',
     image: '/images/cards/event-14-lakshmi.jpg',
     price: 500
+  },
+  {
+    id: 'others',
+    titleEn: 'Others',
+    titleTe: 'ఇతర ముహూర్తాలు',
+    subtitleEn: 'Custom Muhurtham Request',
+    subtitleTe: 'ఇతర శుభ కార్యక్రమాలు',
+    descEn:
+      'Looking for an auspicious Muhurtham for another sacred occasion not listed above? Share your ceremony details in the request form and our priest will guide you.',
+    descTe:
+      'పై జాబితాలో లేని ఇతర శుభ కార్యక్రమాలకు ముహూర్తం కావాలా? మీ కార్యక్రమ వివరాలను ఫారమ్‌లో పంపండి, మా ఆచార్యులు మార్గనిర్దేశం చేస్తారు.',
+    image: '/images/cards/event-01-homam.jpg',
+    price: 0,
+    priceMode: 'on_request',
+    isOthers: true
   }
 ];
 

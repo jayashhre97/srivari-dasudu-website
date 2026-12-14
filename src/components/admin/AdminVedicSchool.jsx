@@ -52,18 +52,9 @@ export default function AdminVedicSchool() {
 
   if (loading) return <div>Loading Vedic School Data...</div>;
 
-  return (
-    <div className="admin-section-container">
-      {statusMsg && <div className="admin-status-badge">{statusMsg}</div>}
-
-      <div style={{ marginBottom: '16px' }}>
-        <h2>Vedic Scriptures Curriculum</h2>
-        <p style={{ color: '#666' }}>Update details, deities, age requirements, and descriptions for Rigveda, Yajurveda, Samaveda, and Atharvaveda.</p>
-      </div>
-
-      {editingVeda && (
-        <form onSubmit={handleSave} className="admin-form-card">
-          <h3>Edit {editingVeda.name} ({editingVeda.teluguName})</h3>
+  const renderEditForm = () => (
+    <form onSubmit={handleSave} className="admin-form-card">
+      <h3>Edit {editingVeda.name} ({editingVeda.teluguName})</h3>
 
           <div className="admin-form-row">
             <div className="admin-form-group">
@@ -147,12 +138,21 @@ export default function AdminVedicSchool() {
             rows={3}
           />
 
-          <div className="admin-form-btns">
-            <button type="submit" className="admin-btn admin-btn-success">Save</button>
-            <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingVeda(null)}>Cancel</button>
-          </div>
-        </form>
-      )}
+      <div className="admin-form-btns">
+        <button type="submit" className="admin-btn admin-btn-success">Save</button>
+        <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingVeda(null)}>Cancel</button>
+      </div>
+    </form>
+  );
+
+  return (
+    <div className="admin-section-container">
+      {statusMsg && <div className="admin-status-badge">{statusMsg}</div>}
+
+      <div style={{ marginBottom: '16px' }}>
+        <h2>Vedic Scriptures Curriculum</h2>
+        <p style={{ color: '#666' }}>Update details, deities, age requirements, and descriptions for Rigveda, Yajurveda, Samaveda, and Atharvaveda.</p>
+      </div>
 
       <div className="admin-table-wrap">
         <table className="admin-table">
@@ -168,26 +168,38 @@ export default function AdminVedicSchool() {
           </thead>
           <tbody>
             {vedas.map((v) => (
-              <tr key={v.id}>
-                <td>
-                  <img
-                    src={v.image}
-                    alt={v.name}
-                    style={{ width: '45px', height: '45px', objectFit: 'cover', borderRadius: '4px' }}
-                    onError={(e) => { e.target.style.display = 'none'; }}
-                  />
-                </td>
-                <td>
-                  <strong>{v.name}</strong>
-                  <div style={{ fontSize: '0.85em', color: '#666' }}>{v.teluguName}</div>
-                </td>
-                <td>{v.ageGroup}</td>
-                <td>{v.duration}</td>
-                <td>{v.deity}</td>
-                <td>
-                  <button className="admin-btn admin-btn-sm" onClick={() => setEditingVeda(v)}>Edit</button>
-                </td>
-              </tr>
+              <React.Fragment key={v.id}>
+                <tr>
+                  <td>
+                    <img
+                      src={v.image}
+                      alt={v.name}
+                      style={{ width: '45px', height: '45px', objectFit: 'cover', borderRadius: '4px' }}
+                      onError={(e) => { e.target.style.display = 'none'; }}
+                    />
+                  </td>
+                  <td>
+                    <strong>{v.name}</strong>
+                    <div style={{ fontSize: '0.85em', color: '#666' }}>{v.teluguName}</div>
+                  </td>
+                  <td>{v.ageGroup}</td>
+                  <td>{v.duration}</td>
+                  <td>{v.deity}</td>
+                  <td>
+                    <button
+                      className="admin-btn admin-btn-sm"
+                      onClick={() => setEditingVeda(editingVeda?.id === v.id ? null : v)}
+                    >
+                      {editingVeda?.id === v.id ? 'Close' : 'Edit'}
+                    </button>
+                  </td>
+                </tr>
+                {editingVeda?.id === v.id && (
+                  <tr className="admin-inline-edit-row">
+                    <td colSpan={6}>{renderEditForm()}</td>
+                  </tr>
+                )}
+              </React.Fragment>
             ))}
           </tbody>
         </table>

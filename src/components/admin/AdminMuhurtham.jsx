@@ -5,6 +5,7 @@ import {
   saveMuhurtham,
   deleteMuhurtham
 } from '../../utils/adminDataService';
+import { sortSevasAlphabetically } from '../../utils/sortSevas';
 import {
   DEFAULT_SERVICE_PRICE,
   getAllServicePrices,
@@ -51,9 +52,9 @@ export default function AdminMuhurtham() {
   const getInitialItems = () => {
     try {
       const local = localStorage.getItem(STORAGE_KEY);
-      return local ? JSON.parse(local) : MUHURTHAM_CEREMONIES;
+      return sortSevasAlphabetically(local ? JSON.parse(local) : MUHURTHAM_CEREMONIES);
     } catch {
-      return MUHURTHAM_CEREMONIES;
+      return sortSevasAlphabetically(MUHURTHAM_CEREMONIES);
     }
   };
 
@@ -71,9 +72,10 @@ export default function AdminMuhurtham() {
     try {
       const data = await getMuhurthams();
       if (data && data.length > 0) {
-        setItems(data);
-        setPriceDrafts(buildDraftMap(data));
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        const sorted = sortSevasAlphabetically(data);
+        setItems(sorted);
+        setPriceDrafts(buildDraftMap(sorted));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sorted));
         window.dispatchEvent(new Event(UPDATE_EVENT));
       }
     } catch {
@@ -82,8 +84,9 @@ export default function AdminMuhurtham() {
   };
 
   const persistLocal = (nextItems) => {
-    setItems(nextItems);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextItems));
+    const sorted = sortSevasAlphabetically(nextItems);
+    setItems(sorted);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sorted));
     window.dispatchEvent(new Event(UPDATE_EVENT));
   };
 
@@ -190,6 +193,10 @@ export default function AdminMuhurtham() {
   };
 
   const handleEditClick = (item) => {
+    if (editingItem?.id === item.id) {
+      setEditingItem(null);
+      return;
+    }
     const draft = buildDraftFromItem(item);
     setEditingItem({
       ...item,
@@ -198,22 +205,15 @@ export default function AdminMuhurtham() {
     });
   };
 
-  return (
-    <div className="admin-section-container">
-      <div className="admin-actions-bar">
-        <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
-          {pick('+ Add New Muhurtham', '+ కొత్త ముహూర్తం జోడించండి')}
-        </button>
-        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
-      </div>
+  const isEditingExisting = Boolean(editingItem && items.some((i) => i.id === editingItem.id));
 
-      {editingItem && (
-        <form onSubmit={handleSave} className="admin-form-card">
-          <h3>
-            {items.some((i) => i.id === editingItem.id)
-              ? pick('Edit Muhurtham Ceremony', 'ముహూర్త కార్యక్రమం సవరించండి')
-              : pick('New Muhurtham Ceremony', 'కొత్త ముహూర్త కార్యక్రమం')}
-          </h3>
+  const renderEditForm = () => (
+    <form onSubmit={handleSave} className="admin-form-card">
+      <h3>
+        {isEditingExisting
+          ? pick('Edit Muhurtham Ceremony', 'ముహూర్త కార్యక్రమం సవరించండి')
+          : pick('New Muhurtham Ceremony', 'కొత్త ముహూర్త కార్యక్రమం')}
+      </h3>
 
           <AdminBilingualField
             labelEn="Title (English):"
@@ -282,18 +282,29 @@ export default function AdminMuhurtham() {
             rows={3}
           />
 
-          <div className="admin-form-btns">
-            <button type="submit" className="admin-btn admin-btn-success">{label('save')}</button>
-            <button
-              type="button"
-              className="admin-btn admin-btn-secondary"
-              onClick={() => setEditingItem(null)}
-            >
-              {label('cancel')}
-            </button>
-          </div>
-        </form>
-      )}
+      <div className="admin-form-btns">
+        <button type="submit" className="admin-btn admin-btn-success">{label('save')}</button>
+        <button
+          type="button"
+          className="admin-btn admin-btn-secondary"
+          onClick={() => setEditingItem(null)}
+        >
+          {label('cancel')}
+        </button>
+      </div>
+    </form>
+  );
+
+  return (
+    <div className="admin-section-container">
+      <div className="admin-actions-bar">
+        <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
+          {pick('+ Add New Muhurtham', '+ కొత్త ముహూర్తం జోడించండి')}
+        </button>
+        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
+      </div>
+
+      {editingItem && !isEditingExisting && renderEditForm()}
 
       <div className="admin-table-wrap">
         <table className="admin-table">
@@ -310,10 +321,11 @@ export default function AdminMuhurtham() {
             {items.map((item) => {
               const draft = priceDrafts[item.id] || buildDraftFromItem(item);
               return (
-                <tr key={item.id}>
-                  <td>
-                    <img
-                      src={item.image}
+                <React.Fragment key={item.id}>
+                  <tr>
+                    <td>
+                      <img
+                        src={item.image}
                       alt={item.titleEn}
                       style={{ width: '50px', height: '35px', objectFit: 'cover', borderRadius: '4px' }}
                       onError={(e) => { e.target.style.display = 'none'; }}
@@ -339,7 +351,7 @@ export default function AdminMuhurtham() {
                       className="admin-btn admin-btn-sm"
                       onClick={() => handleEditClick(item)}
                     >
-                      {label('edit')}
+                      {editingItem?.id === item.id ? pick('Close', 'మూసివేయండి') : label('edit')}
                     </button>
                     <button
                       className="admin-btn admin-btn-sm admin-btn-danger"
@@ -349,7 +361,13 @@ export default function AdminMuhurtham() {
                       {label('delete')}
                     </button>
                   </td>
-                </tr>
+                  </tr>
+                  {editingItem?.id === item.id && (
+                    <tr className="admin-inline-edit-row">
+                      <td colSpan={5}>{renderEditForm()}</td>
+                    </tr>
+                  )}
+                </React.Fragment>
               );
             })}
           </tbody>

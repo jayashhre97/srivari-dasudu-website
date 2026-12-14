@@ -16,7 +16,8 @@ export default function SmartamView({ onNavigate, onBook }) {
     'srivari_smartam',
     SMARTAM_FUNCTIONS,
     getSmartamFunctions,
-    'srivari-smartam-updated'
+    'srivari-smartam-updated',
+    { sortAlphabetically: true }
   );
   const [, setPriceTick] = useState(0);
 
@@ -61,8 +62,8 @@ export default function SmartamView({ onNavigate, onBook }) {
               onClick={() =>
                 onBook({
                   serviceName: isEn ? 'Book ceremony in Visakhapatnam' : 'విశాఖపట్నంలో శుభకార్యం బుకింగ్',
-                  pricingType: 'fixed',
-                  amount: getServicePrice('smartam', 'default', 500),
+                  pricingType: 'on_request',
+                  amount: 0,
                   category: 'smartam'
                 })
               }
@@ -118,131 +119,76 @@ export default function SmartamView({ onNavigate, onBook }) {
                 : 'అభ్యర్థన మేరకు'
               : formatInr(itemPrice);
             return (
-            <article className="temple-card smartam-card" key={item.id}>
-              <div className="card-corner corner-tl" aria-hidden="true" />
-              <div className="card-corner corner-tr" aria-hidden="true" />
-              <div className="card-corner corner-bl" aria-hidden="true" />
-              <div className="card-corner corner-br" aria-hidden="true" />
+              <article className="temple-card smartam-card" key={item.id}>
+                <div className="card-corner corner-tl" aria-hidden="true" />
+                <div className="card-corner corner-tr" aria-hidden="true" />
+                <div className="card-corner corner-bl" aria-hidden="true" />
+                <div className="card-corner corner-br" aria-hidden="true" />
 
-              <div className={`smartam-card-media ${item.fit === 'contain' ? 'media-contain' : ''}`}>
-                <img
-                  src={item.image}
-                  alt={isEn ? item.name : item.teluguName}
-                  className={`smartam-card-img ${item.fit === 'contain' ? 'is-contain' : ''}`}
-                  style={{
-                    objectPosition: item.imagePosition || 'center',
-                    objectFit: item.fit || 'cover'
-                  }}
-                  loading="lazy"
-                />
-                <span className="smartam-card-badge">{t('smartam.sevaNo', { no: item.no })}</span>
-              </div>
-
-              <div className="smartam-card-body">
-                <h3 className="smartam-card-title">
-                  {isEn
-                    ? item.name.replace(/\s*\([\u0C00-\u0C7F\s/]+\)$/u, '').trim()
-                    : item.teluguName}
-                </h3>
-                {isEn ? (
-                  <div className="smartam-card-sub">{item.subtitle}</div>
-                ) : (
-                  item.subtitleTe && <div className="smartam-card-sub">{item.subtitleTe}</div>
-                )}
-
-                <p className="smartam-card-desc">{isEn ? item.desc : item.descTe}</p>
-
-                <div className="smartam-meta-box">
-                  <div className="meta-row">
-                    <span className="meta-lbl">{t('smartam.deity')}</span>
-                    <span className="meta-val">{isEn ? item.deity : item.deityTe}</span>
-                  </div>
-                  <div className="meta-row">
-                    <span className="meta-lbl">{t('smartam.duration')}</span>
-                    <span className="meta-val">{isEn ? item.duration : item.durationTe}</span>
-                  </div>
-                  <div className="meta-row">
-                    <span className="meta-lbl">{t('smartam.location')}</span>
-                    <span className="meta-val">{isEn ? item.location : item.locationTe}</span>
-                  </div>
+                <div className={`smartam-card-media ${item.fit === 'contain' ? 'media-contain' : ''}`}>
+                  <img
+                    src={item.image}
+                    alt={isEn ? item.name : item.teluguName}
+                    className={`smartam-card-img ${item.fit === 'contain' ? 'is-contain' : ''}`}
+                    style={{
+                      objectPosition: item.imagePosition || 'center',
+                      objectFit: item.fit || 'cover'
+                    }}
+                    loading="lazy"
+                  />
                 </div>
 
-                <div className="smartam-rituals-list">
-                  <div className="rituals-list-title">{t('smartam.keyRituals')}</div>
-                  <ul>
-                    {(isEn ? item.ritualsList : item.ritualsListTe).map((ritual, idx) => (
-                      <li key={idx}>
-                        <span className="bullet">✦</span>
-                        <span>{ritual}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <div className="smartam-card-body">
+                  <h3 className="smartam-card-title">
+                    {isEn
+                      ? item.name.replace(/\s*\([\u0C00-\u0C7F\s/]+\)$/u, '').trim()
+                      : item.teluguName}
+                  </h3>
+                  {isEn ? (
+                    <div className="smartam-card-sub">{item.subtitle}</div>
+                  ) : (
+                    item.subtitleTe && <div className="smartam-card-sub">{item.subtitleTe}</div>
+                  )}
 
-                <div className="smartam-card-actions" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div className="service-price-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: '#FFF8E9', border: '1px solid #DCCB9B', borderRadius: 8 }}>
-                    <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#4F6354' }}>
-                      {isEn ? 'Booking Fee' : 'బుకింగ్ రుసుము'}
-                    </span>
-                    <strong style={{ fontSize: '1.08rem', color: '#073B2A' }}>{priceLabel}</strong>
+                  <p className="smartam-card-desc">{isEn ? item.desc : item.descTe}</p>
+
+                  <div className="smartam-meta-box">
+                    <div className="meta-row">
+                      <span className="meta-lbl">{t('smartam.duration')}</span>
+                      <span className="meta-val">{isEn ? item.duration : item.durationTe}</span>
+                    </div>
+                    <div className="meta-row">
+                      <span className="meta-lbl">{t('smartam.location')}</span>
+                      <span className="meta-val">{isEn ? item.location : item.locationTe}</span>
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    className="btn primary smartam-book-btn"
-                    onClick={() =>
-                      onBook({
-                        serviceName: isEn ? `${item.name} (Smartam)` : `${item.teluguName} (స్మార్తం)`,
-                        pricingType: onRequest ? 'on_request' : 'fixed',
-                        amount: itemPrice,
-                        category: 'smartam'
-                      })
-                    }
-                  >
-                    {onRequest ? t('smartam.enquire') : `${t('smartam.enquire')} (${priceLabel})`}
-                  </button>
+
+                  <div className="smartam-card-actions" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div className="service-price-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: '#FFF8E9', border: '1px solid #DCCB9B', borderRadius: 8 }}>
+                      <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#4F6354' }}>
+                        {isEn ? 'Booking Fee' : 'బుకింగ్ రుసుము'}
+                      </span>
+                      <strong style={{ fontSize: '1.08rem', color: '#073B2A' }}>{priceLabel}</strong>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn primary smartam-book-btn"
+                      onClick={() =>
+                        onBook({
+                          serviceName: isEn ? `${item.name} (Smartam)` : `${item.teluguName} (స్మార్తం)`,
+                          pricingType: onRequest ? 'on_request' : 'fixed',
+                          amount: itemPrice,
+                          category: 'smartam'
+                        })
+                      }
+                    >
+                      {isEn ? 'Send Request' : 'అభ్యర్థన పంపండి'}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </article>
+              </article>
             );
           })}
-        </div>
-      </section>
-
-      {/* 5. Bottom Consultation Callout */}
-      <section className="wrap smartam-bottom-cta">
-        <div className="smartam-cta-box">
-          <div className="cta-star-divider" aria-hidden="true">
-            <span className="divider-line" />
-            <span className="cta-star">✦</span>
-            <span className="divider-line" />
-          </div>
-
-          <h3 className="smartam-cta-heading">{t('smartam.ctaHeading')}</h3>
-          <p className="smartam-cta-desc">{t('smartam.ctaDesc')}</p>
-
-          <div className="smartam-cta-buttons">
-            <button
-              type="button"
-              className="btn primary"
-              onClick={() =>
-                onBook({
-                  serviceName: isEn ? 'Smartam Samskara Booking' : 'స్మార్త సంస్కారాల బుకింగ్',
-                  pricingType: 'fixed',
-                  amount: getServicePrice('smartam', 'default', 500),
-                  category: 'smartam'
-                })
-              }
-            >
-              {t('smartam.contactDirect')}
-            </button>
-            <button
-              type="button"
-              className="btn ghost smartam-ghost-btn"
-              onClick={() => onNavigate('contact')}
-            >
-              {t('smartam.trustDesk')}
-            </button>
-          </div>
         </div>
       </section>
     </div>

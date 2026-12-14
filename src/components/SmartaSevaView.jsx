@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { SMARTA_SEVA_HAVANALU } from '../data/smartaSevaData';
+import { SMARTA_SEVA_HAVANALU, mergeDefaultSamuhikaHavanalu } from '../data/smartaSevaData';
+import { sortSevasAlphabetically } from '../utils/sortSevas';
 import { useLanguage } from '../context/LanguageContext';
 import { getHavanamSlotInfo, syncHavanamSlotsFromCloud } from '../utils/havanamSlots';
 import { formatHavanamDate, getUpcomingHavanamDates, syncHavanamDatesFromCloud } from '../utils/havanamDates';
@@ -13,9 +14,10 @@ const VENUE_FULL_ADDRESS =
 function readLocalHavanalu() {
   try {
     const raw = localStorage.getItem('srivari_smarta_seva');
-    return raw ? JSON.parse(raw) : SMARTA_SEVA_HAVANALU;
+    const list = raw ? mergeDefaultSamuhikaHavanalu(JSON.parse(raw)) : SMARTA_SEVA_HAVANALU;
+    return sortSevasAlphabetically(list);
   } catch (e) {
-    return SMARTA_SEVA_HAVANALU;
+    return sortSevasAlphabetically(SMARTA_SEVA_HAVANALU);
   }
 }
 
@@ -60,9 +62,10 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
     getSmartaSevaHavanalu()
       .then((data) => {
         if (data && data.length > 0) {
-          setHavanaluList(data);
-          setSlotsById(readAllSlotInfo(data));
-          localStorage.setItem('srivari_smarta_seva', JSON.stringify(data));
+          const merged = sortSevasAlphabetically(mergeDefaultSamuhikaHavanalu(data));
+          setHavanaluList(merged);
+          setSlotsById(readAllSlotInfo(merged));
+          localStorage.setItem('srivari_smarta_seva', JSON.stringify(merged));
         }
       })
       .catch(() => {});
@@ -173,6 +176,8 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
           {havanaluList.map((item) => {
             const slots = slotsById[item.id] || getHavanamSlotInfo(item.id, item.maxSlots);
             const isFull = slots.isFull;
+            const upcomingDates = getUpcomingHavanamDates(item.id);
+            const hasScheduledDates = upcomingDates.length > 0;
             const isOnRequest = item.priceMode === 'on_request' || /on\s*request/i.test(String(item.cost || ''));
             const displayCost = isOnRequest
               ? isEn
@@ -209,7 +214,19 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
                         {displayCost}
                       </span>
                     </div>
-                    {slots.remaining > 0 && (
+                    {!hasScheduledDates ? (
+                      <span
+                        className="smarta-slot-pill"
+                        style={{
+                          background: '#FFF8E9',
+                          borderColor: '#C9972D',
+                          color: '#7A540E'
+                        }}
+                      >
+                        <span className="slot-dot" aria-hidden="true" style={{ background: '#C9972D' }} />
+                        {isEn ? 'Dates Not Open Yet' : 'తేదీలు ఇంకా తెరవబడలేదు'}
+                      </span>
+                    ) : slots.remaining > 0 ? (
                       <span className={`smarta-slot-pill ${slots.booked > 0 ? 'is-filling' : ''}`}>
                         <span className="slot-dot" aria-hidden="true" />
                         {slots.booked > 0
@@ -220,7 +237,7 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
                             ? `${slots.remaining} slots left`
                             : `${slots.remaining} స్లాట్లు మిగిలాయి`}
                       </span>
-                    )}
+                    ) : null}
                   </div>
 
                   <p className="smartam-card-desc">
@@ -240,20 +257,27 @@ export default function SmartaSevaView({ onNavigate, onBook }) {
                     <button
                       type="button"
                       className="btn primary smartam-book-btn"
-                      disabled={isFull}
+                      disabled={isFull || !hasScheduledDates}
                       onClick={() => openBooking(item)}
-                    >
-                      {isFull
-                        ? isEn
-                          ? 'No Slots Available'
-                          : 'స్లాట్లు లేవు'
-                        : isOnRequest
+                      title={
+                        !hasScheduledDates
                           ? isEn
-                            ? 'Request Seat (On Request)'
-                            : 'సీటు అభ్యర్థించండి'
+                            ? 'Booking opens once the priest schedules upcoming dates'
+                            : 'ఆచార్యులు తేదీలు ప్రకటించిన తర్వాత బుకింగ్ ప్రారంభమవుతుంది'
+                          : undefined
+                      }
+                    >
+                      {!hasScheduledDates
+                        ? isEn
+                          ? 'Dates Not Open Yet'
+                          : 'తేదీలు ఇంకా తెరవబడలేదు'
+                        : isFull
+                          ? isEn
+                            ? 'No Slots Available'
+                            : 'స్లాట్లు లేవు'
                           : isEn
-                            ? `Book Seat (${displayCost})`
-                            : `సీటు బుక్ చేయండి (${displayCost})`}
+                            ? 'Book Havanam'
+                            : 'హవనం బుక్ చేయండి'}
                     </button>
                   </div>
                 </div>

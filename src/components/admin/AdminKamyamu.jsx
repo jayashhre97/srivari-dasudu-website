@@ -6,6 +6,7 @@ import {
   resolveHomamPrices
 } from '../../data/kamyamuPricing';
 import { getKamyamuHomams, saveKamyamuHomam, deleteKamyamuHomam } from '../../utils/adminDataService';
+import { sortSevasAlphabetically } from '../../utils/sortSevas';
 import { getKamyamuSamagriForAdmin, syncKamyamuSamagriFromCloud } from '../../data/kamyamuSamagriData';
 import { useAdminI18n } from '../../utils/adminI18n';
 import AdminImageField from './AdminImageField';
@@ -58,9 +59,9 @@ export default function AdminKamyamu() {
   const getInitialItems = () => {
     try {
       const local = localStorage.getItem('srivari_kamyamu');
-      return local ? JSON.parse(local) : KAMYAMU_HOMAMS;
+      return sortSevasAlphabetically(local ? JSON.parse(local) : KAMYAMU_HOMAMS);
     } catch {
-      return KAMYAMU_HOMAMS;
+      return sortSevasAlphabetically(KAMYAMU_HOMAMS);
     }
   };
 
@@ -81,9 +82,10 @@ export default function AdminKamyamu() {
     try {
       const data = await getKamyamuHomams();
       if (data && data.length > 0) {
-        setItems(data);
-        setPriceDrafts(buildDraftMap(data));
-        localStorage.setItem('srivari_kamyamu', JSON.stringify(data));
+        const sorted = sortSevasAlphabetically(data);
+        setItems(sorted);
+        setPriceDrafts(buildDraftMap(sorted));
+        localStorage.setItem('srivari_kamyamu', JSON.stringify(sorted));
         window.dispatchEvent(new Event('srivari-kamyamu-updated'));
       }
     } catch {
@@ -92,8 +94,9 @@ export default function AdminKamyamu() {
   };
 
   const persistHomamUpdate = async (nextItem, updatedList, okMsg) => {
-    setItems(updatedList);
-    localStorage.setItem('srivari_kamyamu', JSON.stringify(updatedList));
+    const sorted = sortSevasAlphabetically(updatedList);
+    setItems(sorted);
+    localStorage.setItem('srivari_kamyamu', JSON.stringify(sorted));
     window.dispatchEvent(new Event('srivari-kamyamu-updated'));
     setPriceDrafts((prev) => ({ ...prev, [nextItem.id]: buildDraftFromItem(nextItem) }));
     setDirtyRows((prev) => ({ ...prev, [nextItem.id]: false }));
@@ -194,6 +197,10 @@ export default function AdminKamyamu() {
 
   const handleEditClick = (item) => {
     setSamagriTarget(null);
+    if (editingItem?.id === item.id) {
+      setEditingItem(null);
+      return;
+    }
     const resolved = resolveHomamPrices(item);
     setEditingItem({
       ...item,
@@ -203,34 +210,15 @@ export default function AdminKamyamu() {
     });
   };
 
-  return (
-    <div className="admin-section-container">
-      <div className="admin-actions-bar">
-        <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
-          + {pick('Add New Homam', 'కొత్త హోమం జోడించండి')}
-        </button>
-        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
-      </div>
+  const isEditingExisting = Boolean(editingItem && items.some((i) => i.id === editingItem.id));
 
-      {samagriTarget && (
-        <AdminKamyamuSamagri
-          homam={samagriTarget}
-          onClose={() => setSamagriTarget(null)}
-          onSaved={(action) => {
-            setSamagriTick((t) => t + 1);
-            setStatusMsg(action === 'reset' ? 'Samagri reset to default!' : 'Pooja Samagri saved!');
-            setTimeout(() => setStatusMsg(''), 3000);
-          }}
-        />
-      )}
-
-      {editingItem && (
-        <form onSubmit={handleSave} className="admin-form-card">
-          <h3>
-            {items.some((i) => i.id === editingItem.id)
-              ? pick('Edit Homam', 'హోమం సవరించండి')
-              : pick('New Homam', 'కొత్త హోమం')}
-          </h3>
+  const renderEditForm = () => (
+    <form onSubmit={handleSave} className="admin-form-card">
+      <h3>
+        {isEditingExisting
+          ? pick('Edit Homam', 'హోమం సవరించండి')
+          : pick('New Homam', 'కొత్త హోమం')}
+      </h3>
 
           <AdminBilingualField
             labelEn="Name (English):"
@@ -345,15 +333,6 @@ export default function AdminKamyamu() {
           />
 
           <AdminBilingualField
-            labelEn="Deity (English):"
-            labelTe="Deity (Telugu):"
-            valueEn={editingItem.deity || ''}
-            valueTe={editingItem.deityTe || ''}
-            onChangeEn={(v) => setEditingItem((prev) => ({ ...prev, deity: v }))}
-            onChangeTe={(v) => setEditingItem((prev) => ({ ...prev, deityTe: v }))}
-          />
-
-          <AdminBilingualField
             labelEn="Description (English):"
             labelTe="Description (Telugu):"
             valueEn={editingItem.desc || ''}
@@ -364,14 +343,25 @@ export default function AdminKamyamu() {
             rows={3}
           />
 
-          <div className="admin-form-btns">
-            <button type="submit" className="admin-btn admin-btn-success">{label('save')}</button>
-            <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingItem(null)}>
-              {label('cancel')}
-            </button>
-          </div>
-        </form>
-      )}
+      <div className="admin-form-btns">
+        <button type="submit" className="admin-btn admin-btn-success">{label('save')}</button>
+        <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingItem(null)}>
+          {label('cancel')}
+        </button>
+      </div>
+    </form>
+  );
+
+  return (
+    <div className="admin-section-container">
+      <div className="admin-actions-bar">
+        <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
+          + {pick('Add New Homam', 'కొత్త హోమం జోడించండి')}
+        </button>
+        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
+      </div>
+
+      {editingItem && !isEditingExisting && renderEditForm()}
 
       <div className="admin-table-wrap">
         <table className="admin-table">
@@ -392,20 +382,21 @@ export default function AdminKamyamu() {
               const isDirty = Boolean(dirtyRows[item.id]);
 
               return (
-                <tr key={item.id}>
-                  <td>
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      style={{ width: '50px', height: '35px', objectFit: 'cover', borderRadius: '4px' }}
-                      onError={(e) => { e.target.style.display = 'none'; }}
-                    />
-                  </td>
-                  <td>
-                    <strong>{item.name}</strong>
-                    <div style={{ fontSize: '0.85em', color: '#666' }}>{item.teluguName}</div>
-                    <div style={{ fontSize: '0.78em', color: '#64748b' }}>{item.duration || '-'}</div>
-                  </td>
+                <React.Fragment key={item.id}>
+                  <tr>
+                    <td>
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        style={{ width: '50px', height: '35px', objectFit: 'cover', borderRadius: '4px' }}
+                        onError={(e) => { e.target.style.display = 'none'; }}
+                      />
+                    </td>
+                    <td>
+                      <strong>{item.name}</strong>
+                      <div style={{ fontSize: '0.85em', color: '#666' }}>{item.teluguName}</div>
+                      <div style={{ fontSize: '0.78em', color: '#64748b' }}>{item.duration || '-'}</div>
+                    </td>
                   <td><span className="admin-tag">{item.category}</span></td>
                   <td>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 250 }}>
@@ -497,7 +488,7 @@ export default function AdminKamyamu() {
                       className="admin-btn admin-btn-sm"
                       onClick={() => handleEditClick(item)}
                     >
-                      {label('edit')}
+                      {editingItem?.id === item.id ? pick('Close', 'మూసివేయండి') : label('edit')}
                     </button>
                     <button
                       className="admin-btn admin-btn-sm admin-btn-danger"
@@ -507,7 +498,28 @@ export default function AdminKamyamu() {
                       {label('delete')}
                     </button>
                   </td>
-                </tr>
+                  </tr>
+                  {editingItem?.id === item.id && (
+                    <tr className="admin-inline-edit-row">
+                      <td colSpan={6}>{renderEditForm()}</td>
+                    </tr>
+                  )}
+                  {samagriTarget?.id === item.id && (
+                    <tr className="admin-inline-edit-row">
+                      <td colSpan={6}>
+                        <AdminKamyamuSamagri
+                          homam={samagriTarget}
+                          onClose={() => setSamagriTarget(null)}
+                          onSaved={(action) => {
+                            setSamagriTick((t) => t + 1);
+                            setStatusMsg(action === 'reset' ? 'Samagri reset to default!' : 'Pooja Samagri saved!');
+                            setTimeout(() => setStatusMsg(''), 3000);
+                          }}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
               );
             })}
           </tbody>

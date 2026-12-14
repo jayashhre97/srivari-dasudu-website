@@ -2,7 +2,8 @@ import { getHavanamSlotsFromCloud, saveHavanamSlotsToCloud } from './adminDataSe
 
 export const HAVANAM_MAX_SLOTS = 25;
 export const DEFAULT_HAVANAM_MAX_SLOTS = {
-  'punarvasu-sankshepa-ramayana-havanam': 10
+  'punarvasu-sankshepa-ramayana-havanam': 10,
+  'sravana-narayana-havanam': 30
 };
 const STORAGE_KEY = 'srivari_havanam_slots_v1';
 

@@ -225,9 +225,10 @@ export function getCategoryDesc(category, isEn) {
 
 export function getItemTitle(item, isEn) {
   if (!item) return '';
+  const skipStaticMap = Boolean(item.isCustom || item.videoProvider !== undefined);
   if (isEn) {
     if (item.titleEn) return item.titleEn;
-    if (ITEM_TITLE_EN[item.no]) return ITEM_TITLE_EN[item.no];
+    if (!skipStaticMap && ITEM_TITLE_EN[item.no]) return ITEM_TITLE_EN[item.no];
     const parts = splitTitleParts(item.title);
     if (parts.length > 1) {
       const en = parts.find((p) => LATIN_WORD.test(p) && !TE_CHAR.test(p)) || parts.find((p) => LATIN_WORD.test(p));
@@ -237,7 +238,7 @@ export function getItemTitle(item, isEn) {
   }
 
   if (item.titleTe) return item.titleTe;
-  if (ITEM_TITLE_TE[item.no]) return ITEM_TITLE_TE[item.no];
+  if (!skipStaticMap && ITEM_TITLE_TE[item.no]) return ITEM_TITLE_TE[item.no];
   const parts = splitTitleParts(item.title);
   if (parts.length > 1) {
     const te = parts.find((p) => TE_CHAR.test(p));
@@ -249,6 +250,7 @@ export function getItemTitle(item, isEn) {
 
 export function getItemDescription(item, isEn) {
   if (!item) return '';
+  const skipStaticMap = Boolean(item.isCustom || item.videoProvider !== undefined);
   if (isEn) return item.description || '';
-  return item.descriptionTe || ITEM_DESC_TE[item.no] || item.description || '';
+  return item.descriptionTe || (!skipStaticMap ? ITEM_DESC_TE[item.no] : '') || item.description || '';
 }

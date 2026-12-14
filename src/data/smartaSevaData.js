@@ -150,6 +150,46 @@ export const SMARTA_SEVA_HAVANALU = [
       'ప్రతి నెలా 10 భక్త సీట్లు మాత్రమే',
       'పూర్ణాహుతి మరియు శ్రీరామ ప్రసాద వితరణ'
     ]
+  },
+  {
+    id: 'sravana-narayana-havanam',
+    no: 6,
+    nameEn: 'Sravana Nakshatram Narayana Havanam',
+    nameTe: 'శ్రవణ నక్షత్ర నారాయణ హవనం',
+    scheduleEn: 'Every Month • Sravana Nakshatram',
+    scheduleTe: 'ప్రతి మాసం • శ్రవణ నక్షత్రం',
+    cost: '₹1,116',
+    maxSlots: 30,
+    limitedSeatsEn: '30 Slots Only',
+    limitedSeatsTe: '30 స్లాట్లు మాత్రమే',
+    deityEn: 'Lord Srimannarayana / Sri Venkateswara Swamy',
+    deityTe: 'శ్రీమన్నారాయణ / శ్రీ వేంకటేశ్వర స్వామి',
+    image: '/images/cards/event-01-homam.jpg',
+    descEn:
+      'Performed every month on the sacred Sravana Nakshatram (the auspicious star of Lord Sri Venkateswara Swamy) with Narayana Sukta parayanam and Vedic ahutis for divine grace, spiritual upliftment, family protection, and prosperity.',
+    descTe:
+      'ప్రతి మాసం శ్రీ వేంకటేశ్వర స్వామి జన్మ నక్షత్రమైన శ్రవణ నక్షత్రం నాడు నారాయణ సూక్త పారాయణం మరియు వైదిక ఆహుతులతో శ్రీమన్నారాయణ అనుగ్రహం, కుటుంబ రక్షణ మరియు ఐశ్వర్య సిద్ధి కొరకు నిర్వహించే సామూహిక హవనం.',
+    highlightsEn: [
+      'Monthly Sravana Nakshatram Samuhika Sankalpam',
+      'Narayana Suktam & Ashtakshari Mantra Ahutis',
+      'Strictly 30 Seated Devotee Slots Per Month',
+      'Sacred Purnahuti & Srivari Prasadam'
+    ],
+    highlightsTe: [
+      'ప్రతి శ్రవణ నక్షత్ర సామూహిక సంకల్పం',
+      'నారాయణ సూక్తం & అష్టాక్షరి మంత్ర ఆహుతులు',
+      'ప్రతి నెలా 30 భక్త సీట్లు మాత్రమే',
+      'పూర్ణాహుతి మరియు శ్రీవారి ప్రసాద వితరణ'
+    ]
   }
 ];
+
+export function mergeDefaultSamuhikaHavanalu(savedList) {
+  if (!Array.isArray(savedList) || savedList.length === 0) {
+    return SMARTA_SEVA_HAVANALU;
+  }
+  const existingIds = new Set(savedList.map((item) => item?.id).filter(Boolean));
+  const missingDefaults = SMARTA_SEVA_HAVANALU.filter((def) => !existingIds.has(def.id));
+  return missingDefaults.length > 0 ? [...savedList, ...missingDefaults] : savedList;
+}
 

@@ -211,69 +211,6 @@ export default function ContactView({ onBook }) {
 
       <section className="page-section wrap contact-main-section">
         <div className="contact-two-column-layout">
-          <aside className="contact-panel contact-info-card">
-            <h2 className="contact-panel-title">{t('contact.reachTitle')}</h2>
-            <p className="contact-panel-lead">{t('contact.addressLead')}</p>
-
-            <div className="contact-details-list">
-              <div className="contact-detail-row">
-                <div>
-                  <div className="detail-title">{t('contact.address')}</div>
-                  <div className="detail-value">
-                    {addressLines.map((line) => (
-                      <React.Fragment key={line}>
-                        {line}
-                        <br />
-                      </React.Fragment>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="contact-detail-row">
-                <div>
-                  <div className="detail-title">{t('contact.founder')}</div>
-                  <div className="detail-value">{t('contact.founderValue')}</div>
-                </div>
-              </div>
-
-              <div className="contact-detail-row">
-                <div>
-                  <div className="detail-title">{t('contact.phone')}</div>
-                  <a className="detail-value detail-link" href={`tel:+${PHONE_DIGITS}`}>
-                    {PHONE_DISPLAY}
-                  </a>
-                </div>
-              </div>
-
-              <div className="contact-detail-row">
-                <div>
-                  <div className="detail-title">{t('contact.email')}</div>
-                  <a className="detail-value detail-link" href={`mailto:${EMAIL}`}>
-                    {EMAIL}
-                  </a>
-                </div>
-              </div>
-
-              <div className="contact-detail-row">
-                <div>
-                  <div className="detail-title">{t('contact.hours')}</div>
-                  <div className="detail-value">{t('contact.hoursValue')}</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="contact-card-actions">
-              <button
-                type="button"
-                className="btn primary"
-                onClick={() => onBook('General Seva Consultation')}
-              >
-                {t('contact.bookSeva')}
-              </button>
-            </div>
-          </aside>
-
           <div className="contact-panel contact-enquiry-card">
             <h2 className="contact-panel-title">{t('contact.formTitle')}</h2>
             <p className="contact-panel-lead">{t('contact.formLead')}</p>
@@ -416,25 +353,124 @@ export default function ContactView({ onBook }) {
               </form>
             )}
           </div>
+
+          <div className="contact-panel contact-bank-card">
+            <div className="contact-panel-head">
+              <h2 className="contact-panel-title" style={{ margin: 0 }}>{t('contact.bankTitle')}</h2>
+              <button type="button" className="contact-copy-btn contact-copy-btn--all" onClick={handleCopyAllBank}>
+                {copiedField === 'all' ? t('contact.copied') : t('contact.copyAll')}
+              </button>
+            </div>
+            <p className="contact-panel-lead">{t('contact.bankLead')}</p>
+
+            <div className="contact-bank-list">
+              {BANK_DETAILS.map((row) => {
+                const label = isEn ? row.labelEn : row.labelTe;
+                const value = isEn ? row.valueEn : row.valueTe;
+                return (
+                  <div className="contact-bank-row" key={row.labelEn}>
+                    <div>
+                      <div className="detail-title">{label}</div>
+                      <div className="detail-value">{value}</div>
+                    </div>
+                    <button
+                      type="button"
+                      className="contact-copy-btn"
+                      onClick={() => handleCopy(row.labelEn, value)}
+                    >
+                      {copiedField === row.labelEn ? t('contact.copied') : t('contact.copy')}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+
+            <p className="contact-bank-note">{t('contact.bankNote')}</p>
+          </div>
         </div>
 
-        <div className="contact-panel" style={{ marginTop: 28, marginBottom: 28 }}>
-          <div className="contact-panel-head" style={{ marginBottom: 14 }}>
-            <h2 className="contact-panel-title" style={{ margin: 0 }}>
-              {isEn ? 'Location Map' : 'లొకేషన్ మ్యాప్'}
-            </h2>
-            <a
-              href={GOOGLE_MAPS_DIRECTIONS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="contact-copy-btn"
-              style={{ textDecoration: 'none' }}
-            >
-              {isEn ? 'Open in Google Maps ↗' : 'Google Maps లో తెరవండి ↗'}
-            </a>
-          </div>
-          <div style={{ width: '100%', height: 380, borderRadius: 12, overflow: 'hidden', border: '1px solid #DCCB9B' }}>
-            <LocationMapEmbed title="Srivari Dasudu Location Map" height="380" />
+        <div className="contact-two-column-layout" style={{ marginTop: 28, marginBottom: 28 }}>
+          <aside className="contact-panel contact-info-card">
+            <h2 className="contact-panel-title">{t('contact.reachTitle')}</h2>
+            <p className="contact-panel-lead">{t('contact.addressLead')}</p>
+
+            <div className="contact-details-list">
+              <div className="contact-detail-row">
+                <div>
+                  <div className="detail-title">{t('contact.address')}</div>
+                  <div className="detail-value">
+                    {addressLines.map((line) => (
+                      <React.Fragment key={line}>
+                        {line}
+                        <br />
+                      </React.Fragment>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="contact-detail-row">
+                <div>
+                  <div className="detail-title">{t('contact.founder')}</div>
+                  <div className="detail-value">{t('contact.founderValue')}</div>
+                </div>
+              </div>
+
+              <div className="contact-detail-row">
+                <div>
+                  <div className="detail-title">{t('contact.phone')}</div>
+                  <a className="detail-value detail-link" href={`tel:+${PHONE_DIGITS}`}>
+                    {PHONE_DISPLAY}
+                  </a>
+                </div>
+              </div>
+
+              <div className="contact-detail-row">
+                <div>
+                  <div className="detail-title">{t('contact.email')}</div>
+                  <a className="detail-value detail-link" href={`mailto:${EMAIL}`}>
+                    {EMAIL}
+                  </a>
+                </div>
+              </div>
+
+              <div className="contact-detail-row">
+                <div>
+                  <div className="detail-title">{t('contact.hours')}</div>
+                  <div className="detail-value">{t('contact.hoursValue')}</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="contact-card-actions">
+              <button
+                type="button"
+                className="btn primary"
+                onClick={() => onBook('General Seva Consultation')}
+              >
+                {t('contact.bookSeva')}
+              </button>
+            </div>
+          </aside>
+
+          <div className="contact-panel" style={{ display: 'flex', flexDirection: 'column' }}>
+            <div className="contact-panel-head" style={{ marginBottom: 14 }}>
+              <h2 className="contact-panel-title" style={{ margin: 0 }}>
+                {isEn ? 'Location Map' : 'లొకేషన్ మ్యాప్'}
+              </h2>
+              <a
+                href={GOOGLE_MAPS_DIRECTIONS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-copy-btn"
+                style={{ textDecoration: 'none' }}
+              >
+                {isEn ? 'Open in Google Maps ↗' : 'Google Maps లో తెరవండి ↗'}
+              </a>
+            </div>
+            <div style={{ width: '100%', flex: '1 1 auto', minHeight: 380, borderRadius: 12, overflow: 'hidden', border: '1px solid #DCCB9B' }}>
+              <LocationMapEmbed title="Srivari Dasudu Location Map" height="100%" />
+            </div>
           </div>
         </div>
 
@@ -444,41 +480,7 @@ export default function ContactView({ onBook }) {
             <p className="contact-panel-lead contact-panel-lead--center">{t('contact.donateLead')}</p>
           </div>
 
-          <div className="contact-donation-layout">
-            <div className="contact-panel contact-bank-card">
-              <div className="contact-panel-head">
-                <h3 className="contact-subhead">{t('contact.bankTitle')}</h3>
-                <button type="button" className="contact-copy-btn contact-copy-btn--all" onClick={handleCopyAllBank}>
-                  {copiedField === 'all' ? t('contact.copied') : t('contact.copyAll')}
-                </button>
-              </div>
-              <p className="contact-panel-lead">{t('contact.bankLead')}</p>
-
-              <div className="contact-bank-list">
-                {BANK_DETAILS.map((row) => {
-                  const label = isEn ? row.labelEn : row.labelTe;
-                  const value = isEn ? row.valueEn : row.valueTe;
-                  return (
-                    <div className="contact-bank-row" key={row.labelEn}>
-                      <div>
-                        <div className="detail-title">{label}</div>
-                        <div className="detail-value">{value}</div>
-                      </div>
-                      <button
-                        type="button"
-                        className="contact-copy-btn"
-                        onClick={() => handleCopy(row.labelEn, value)}
-                      >
-                        {copiedField === row.labelEn ? t('contact.copied') : t('contact.copy')}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <p className="contact-bank-note">{t('contact.bankNote')}</p>
-            </div>
-
+          <div className="contact-donation-layout" style={{ gridTemplateColumns: '1fr', maxWidth: 680, margin: '0 auto' }}>
             <div className="contact-panel contact-donate-card">
               <h3 className="contact-subhead">{t('contact.donatePick')}</h3>
               <p className="contact-panel-lead">{t('contact.donatePickLead')}</p>

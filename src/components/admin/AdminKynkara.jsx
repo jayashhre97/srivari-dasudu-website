@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { KYNKARA_CATEGORIES } from '../../data/kynkaraData';
 import { getKynkaraCategories, saveKynkaraCategory } from '../../utils/adminDataService';
+import { sortSevasAlphabetically } from '../../utils/sortSevas';
 import { extractYouTubeId } from '../../utils/videoPlayer';
 import AdminVideoField from './AdminVideoField';
 
@@ -10,9 +11,9 @@ export default function AdminKynkara() {
   const getInitialCategories = () => {
     try {
       const local = localStorage.getItem(KYNKARA_STORAGE_KEY);
-      return local ? JSON.parse(local) : KYNKARA_CATEGORIES;
+      return sortSevasAlphabetically(local ? JSON.parse(local) : KYNKARA_CATEGORIES);
     } catch (e) {
-      return KYNKARA_CATEGORIES;
+      return sortSevasAlphabetically(KYNKARA_CATEGORIES);
     }
   };
 
@@ -25,8 +26,9 @@ export default function AdminKynkara() {
     getKynkaraCategories()
       .then((data) => {
         if (data && data.length > 0) {
-          setCategories(data);
-          localStorage.setItem(KYNKARA_STORAGE_KEY, JSON.stringify(data));
+          const sorted = sortSevasAlphabetically(data);
+          setCategories(sorted);
+          localStorage.setItem(KYNKARA_STORAGE_KEY, JSON.stringify(sorted));
         }
       })
       .catch(() => {});
@@ -35,8 +37,9 @@ export default function AdminKynkara() {
   const currentCat = categories.find((c) => c.id === selectedCatId) || categories[0];
 
   const persistCategories = (updatedAll, updatedCat) => {
-    setCategories(updatedAll);
-    localStorage.setItem(KYNKARA_STORAGE_KEY, JSON.stringify(updatedAll));
+    const sorted = sortSevasAlphabetically(updatedAll);
+    setCategories(sorted);
+    localStorage.setItem(KYNKARA_STORAGE_KEY, JSON.stringify(sorted));
     window.dispatchEvent(new Event('kynkara-updated'));
     if (updatedCat) {
       saveKynkaraCategory(updatedCat.id, updatedCat).catch(() => {});
@@ -127,9 +130,9 @@ export default function AdminKynkara() {
             </button>
           </div>
 
-          {editingItem && (
+          {editingItem && !(currentCat.items || []).some((i) => i.no === editingItem.no) && (
             <form onSubmit={handleSaveItem} className="admin-form-card" style={{ marginBottom: '20px' }}>
-              <h3>{currentCat.items?.some((i) => i.no === editingItem.no) ? `Edit Video #${editingItem.no}` : 'New Kynkara Video'}</h3>
+              <h3>New Kynkara Video</h3>
 
               <div className="admin-form-group">
                 <label>Video Title (English / Telugu):</label>
@@ -189,26 +192,81 @@ export default function AdminKynkara() {
               </thead>
               <tbody>
                 {(currentCat.items || []).map((it) => (
-                  <tr key={it.no}>
-                    <td><strong>{it.no}</strong></td>
-                    <td><strong>{it.title}</strong></td>
-                    <td>{it.duration || '-'}</td>
-                    <td>
-                      {it.videoProvider === 'cloudflare-r2' ? (
-                        <a href={it.videoUrl} target="_blank" rel="noreferrer" style={{ color: '#073B2A' }}>
-                          <code>Cloudflare R2 Video</code>
-                        </a>
-                      ) : (
-                        <a href={it.youtubeUrl || `https://youtu.be/${it.youtubeId}`} target="_blank" rel="noreferrer" style={{ color: '#0066cc' }}>
-                          <code>{it.youtubeId || 'Video'}</code>
-                        </a>
-                      )}
-                    </td>
-                    <td>
-                      <button className="admin-btn admin-btn-sm" onClick={() => setEditingItem(it)}>Edit</button>
-                      <button className="admin-btn admin-btn-sm admin-btn-danger" style={{ marginLeft: '6px' }} onClick={() => handleDeleteItem(it.no)}>Delete</button>
-                    </td>
-                  </tr>
+                  <React.Fragment key={it.no}>
+                    <tr>
+                      <td><strong>{it.no}</strong></td>
+                      <td><strong>{it.title}</strong></td>
+                      <td>{it.duration || '-'}</td>
+                      <td>
+                        {it.videoProvider === 'cloudflare-r2' ? (
+                          <a href={it.videoUrl} target="_blank" rel="noreferrer" style={{ color: '#073B2A' }}>
+                            <code>Cloudflare R2 Video</code>
+                          </a>
+                        ) : (
+                          <a href={it.youtubeUrl || `https://youtu.be/${it.youtubeId}`} target="_blank" rel="noreferrer" style={{ color: '#0066cc' }}>
+                            <code>{it.youtubeId || 'Video'}</code>
+                          </a>
+                        )}
+                      </td>
+                      <td>
+                        <button
+                          className="admin-btn admin-btn-sm"
+                          onClick={() => setEditingItem(editingItem?.no === it.no ? null : it)}
+                        >
+                          {editingItem?.no === it.no ? 'Close' : 'Edit'}
+                        </button>
+                        <button className="admin-btn admin-btn-sm admin-btn-danger" style={{ marginLeft: '6px' }} onClick={() => handleDeleteItem(it.no)}>Delete</button>
+                      </td>
+                    </tr>
+                    {editingItem?.no === it.no && (
+                      <tr className="admin-inline-edit-row">
+                        <td colSpan={5}>
+                          <form onSubmit={handleSaveItem} className="admin-form-card">
+                            <h3>Edit Video #{editingItem.no}</h3>
+                            <div className="admin-form-group">
+                              <label>Video Title (English / Telugu):</label>
+                              <input
+                                type="text"
+                                value={editingItem.title || ''}
+                                onChange={(e) => setEditingItem({ ...editingItem, title: e.target.value })}
+                                required
+                                className="admin-input"
+                              />
+                            </div>
+                            <AdminVideoField
+                              label="YouTube URL / ID or Upload Video (Cloudflare R2)"
+                              value={editingItem.videoUrl || editingItem.youtubeUrl || editingItem.youtubeId || ''}
+                              folder="kynkara"
+                              required
+                              onChange={({ url, youtubeId, provider }) =>
+                                setEditingItem((prev) => ({
+                                  ...prev,
+                                  videoUrl: url,
+                                  youtubeId,
+                                  youtubeUrl: youtubeId ? `https://www.youtube.com/watch?v=${youtubeId}` : '',
+                                  videoProvider: provider
+                                }))
+                              }
+                            />
+                            <div className="admin-form-group">
+                              <label>Duration (e.g. 15:02):</label>
+                              <input
+                                type="text"
+                                value={editingItem.duration || ''}
+                                onChange={(e) => setEditingItem({ ...editingItem, duration: e.target.value })}
+                                placeholder="12:35"
+                                className="admin-input"
+                              />
+                            </div>
+                            <div className="admin-form-btns">
+                              <button type="submit" className="admin-btn admin-btn-success">Save Video</button>
+                              <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingItem(null)}>Cancel</button>
+                            </div>
+                          </form>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>

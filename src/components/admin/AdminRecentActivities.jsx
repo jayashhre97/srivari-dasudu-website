@@ -116,18 +116,11 @@ export default function AdminRecentActivities() {
 
   if (loading) return <div>Loading Recent Activities...</div>;
 
-  return (
-    <div className="admin-section-container">
-      <div className="admin-actions-bar">
-        <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
-          {pick('+ Add New Activity', '+ కొత్త కార్యక్రమాన్ని జోడించండి')}
-        </button>
-        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
-      </div>
+  const isEditingExisting = Boolean(editingItem && items.some((i) => i.id === editingItem.id));
 
-      {editingItem && (
-        <form onSubmit={handleSave} className="admin-form-card">
-          <h3>{items.find((i) => i.id === editingItem.id) ? 'Edit Activity' : 'New Activity'}</h3>
+  const renderEditForm = () => (
+    <form onSubmit={handleSave} className="admin-form-card">
+      <h3>{isEditingExisting ? 'Edit Activity' : 'New Activity'}</h3>
 
           <AdminBilingualField
             labelEn="Category Name (English):"
@@ -160,20 +153,31 @@ export default function AdminRecentActivities() {
             />
           </div>
 
-          <div className="admin-form-btns">
-            <button type="submit" className="admin-btn admin-btn-success">
-              {label('save')}
-            </button>
-            <button
-              type="button"
-              className="admin-btn admin-btn-secondary"
-              onClick={() => setEditingItem(null)}
-            >
-              {label('cancel')}
-            </button>
-          </div>
-        </form>
-      )}
+      <div className="admin-form-btns">
+        <button type="submit" className="admin-btn admin-btn-success">
+          {label('save')}
+        </button>
+        <button
+          type="button"
+          className="admin-btn admin-btn-secondary"
+          onClick={() => setEditingItem(null)}
+        >
+          {label('cancel')}
+        </button>
+      </div>
+    </form>
+  );
+
+  return (
+    <div className="admin-section-container">
+      <div className="admin-actions-bar">
+        <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
+          {pick('+ Add New Activity', '+ కొత్త కార్యక్రమాన్ని జోడించండి')}
+        </button>
+        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
+      </div>
+
+      {editingItem && !isEditingExisting && renderEditForm()}
 
       <div className="admin-table-wrap">
         <table className="admin-table">
@@ -188,34 +192,41 @@ export default function AdminRecentActivities() {
           </thead>
           <tbody>
             {items.map((act) => (
-              <tr key={act.id}>
-                <td>
-                  <img
-                    src={act.image}
-                    alt={act.categoryEn}
-                    style={{ width: '60px', height: '40px', objectFit: 'cover', borderRadius: '4px' }}
-                    onError={(e) => { e.target.style.display = 'none'; }}
-                  />
-                </td>
-                <td><strong>{act.categoryEn}</strong></td>
-                <td>{act.categoryTe}</td>
-                <td><code>{act.targetPage}</code></td>
-                <td>
-                  <button
-                    className="admin-btn admin-btn-sm"
-                    onClick={() => setEditingItem(act)}
-                  >
-                    {label('edit')}
-                  </button>
-                  <button
-                    className="admin-btn admin-btn-sm admin-btn-danger"
-                    onClick={() => handleDelete(act.id)}
-                    style={{ marginLeft: '8px' }}
-                  >
-                    {label('delete')}
-                  </button>
-                </td>
-              </tr>
+              <React.Fragment key={act.id}>
+                <tr>
+                  <td>
+                    <img
+                      src={act.image}
+                      alt={act.categoryEn}
+                      style={{ width: '60px', height: '40px', objectFit: 'cover', borderRadius: '4px' }}
+                      onError={(e) => { e.target.style.display = 'none'; }}
+                    />
+                  </td>
+                  <td><strong>{act.categoryEn}</strong></td>
+                  <td>{act.categoryTe}</td>
+                  <td><code>{act.targetPage}</code></td>
+                  <td>
+                    <button
+                      className="admin-btn admin-btn-sm"
+                      onClick={() => setEditingItem(editingItem?.id === act.id ? null : act)}
+                    >
+                      {editingItem?.id === act.id ? pick('Close', 'మూసివేయండి') : label('edit')}
+                    </button>
+                    <button
+                      className="admin-btn admin-btn-sm admin-btn-danger"
+                      onClick={() => handleDelete(act.id)}
+                      style={{ marginLeft: '8px' }}
+                    >
+                      {label('delete')}
+                    </button>
+                  </td>
+                </tr>
+                {editingItem?.id === act.id && (
+                  <tr className="admin-inline-edit-row">
+                    <td colSpan={5}>{renderEditForm()}</td>
+                  </tr>
+                )}
+              </React.Fragment>
             ))}
           </tbody>
         </table>

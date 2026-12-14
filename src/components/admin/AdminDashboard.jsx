@@ -14,29 +14,27 @@ import AdminMuhurtham from './AdminMuhurtham';
 import AdminGoseva from './AdminGoseva';
 import AdminVedicSchool from './AdminVedicSchool';
 import AdminContact from './AdminContact';
-import AdminPayments from './AdminPayments';
-import AdminDatabaseSettings from './AdminDatabaseSettings';
+import AdminBookingsDashboard from './AdminBookingsDashboard';
 
 const ADMIN_SECTIONS = [
+  { id: 'bookings-dashboard', label: 'Bookings Dashboard', icon: '📊' },
   { id: 'recent-activities', label: 'Recent Activities', icon: '🏠' },
-  { id: 'spiritual-activities', label: 'Spiritual Activities', icon: '🕉️' },
-  { id: 'kynkara', label: 'Kynkara Prasadams', icon: '🍲' },
+  { id: 'smarta-seva', label: 'Samuhika Havanalu', icon: '🪔' },
   { id: 'kamyamu', label: 'Kamyamu Homams', icon: '🔥' },
+  { id: 'pitru-seva', label: 'Pitru Seva', icon: '🕯️' },
   { id: 'smartam', label: 'Smartam Functions', icon: '📿' },
   { id: 'muhurtham', label: 'Muhurthams', icon: '🗓️' },
-  { id: 'pitru-seva', label: 'Pitru Seva', icon: '🕯️' },
-  { id: 'smarta-seva', label: 'Samuhika Havanalu', icon: '🪔' },
+  { id: 'kynkara', label: 'Kynkara Prasadams', icon: '🍲' },
   { id: 'remedies', label: 'Remedies', icon: '💊' },
-  { id: 'goseva', label: 'Gouseva', icon: '🐄' },
   { id: 'vedic-school', label: 'Vedic School', icon: '📚' },
-  { id: 'contact', label: 'Contact Info', icon: '📞' },
-  { id: 'payments', label: 'Payments & Proofs', icon: '💳' },
-  { id: 'cloudflare-db', label: 'Cloudflare DB & Keys', icon: '☁️' }
+  { id: 'goseva', label: 'Gouseva', icon: '🐄' },
+  { id: 'spiritual-activities', label: 'Spiritual Activities', icon: '🕉️' },
+  { id: 'contact', label: 'Contact Info', icon: '📞' }
 ];
 
 export default function AdminDashboard({ user }) {
   const { setLang, isEn, label, sectionLabel, pick } = useAdminI18n();
-  const [activeSection, setActiveSection] = useState('recent-activities');
+  const [activeSection, setActiveSection] = useState('bookings-dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [cfConnected, setCfConnected] = useState(isCloudflareConfigured);
 
@@ -59,6 +57,8 @@ export default function AdminDashboard({ user }) {
 
   const renderSection = () => {
     switch (activeSection) {
+      case 'bookings-dashboard':
+        return <AdminBookingsDashboard onNavigateSection={setActiveSection} />;
       case 'recent-activities': return <AdminRecentActivities />;
       case 'spiritual-activities': return <AdminSpiritualActivities />;
       case 'kynkara': return <AdminKynkara />;
@@ -71,8 +71,6 @@ export default function AdminDashboard({ user }) {
       case 'goseva': return <AdminGoseva />;
       case 'vedic-school': return <AdminVedicSchool />;
       case 'contact': return <AdminContact />;
-      case 'payments': return <AdminPayments />;
-      case 'cloudflare-db': return <AdminDatabaseSettings />;
       default: return <AdminRecentActivities />;
     }
   };
@@ -130,9 +128,7 @@ export default function AdminDashboard({ user }) {
   );
 
   const renderDbBadge = () => (
-    <button
-      type="button"
-      onClick={() => { setActiveSection('cloudflare-db'); setSidebarOpen(false); }}
+    <span
       style={{
         padding: '4px 10px',
         borderRadius: 999,
@@ -140,15 +136,13 @@ export default function AdminDashboard({ user }) {
         fontWeight: 700,
         border: `1px solid ${cfConnected ? '#16a34a' : '#d97706'}`,
         background: cfConnected ? '#dcfce7' : '#fef3c7',
-        color: cfConnected ? '#166534' : '#92400e',
-        cursor: 'pointer'
+        color: cfConnected ? '#166534' : '#92400e'
       }}
-      title={pick('Manage Cloudflare Database & API Keys', 'క్లౌడ్‌ఫ్లేర్ డేటాబేస్ & API కీలను నిర్వహించండి')}
     >
       {cfConnected
-        ? pick('☁️ Cloudflare Connected', '☁️ క్లౌడ్‌ఫ్లేర్ కనెక్ట్ అయింది')
-        : pick('💾 Local Mode (Connect Cloudflare)', '💾 లోకల్ మోడ్ (క్లౌడ్‌ఫ్లేర్ కనెక్ట్ చేయండి)')}
-    </button>
+        ? pick('☁️ Database Connected', '☁️ డేటాబేస్ కనెక్ట్ అయింది')
+        : pick('💾 Local Mode', '💾 లోకల్ మోడ్')}
+    </span>
   );
 
   return (

@@ -169,22 +169,15 @@ export default function AdminSpiritualActivities() {
       ? resolveVideoSource({ mediaUrl: editingItem.mediaUrl })
       : null;
 
-  return (
-    <div className="admin-section-container">
-      <div className="admin-actions-bar">
-        <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
-          + Add Spiritual Activity
-        </button>
-        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
-      </div>
+  const isEditingExisting = Boolean(editingItem && items.some((i) => i.id === editingItem.id));
 
-      {editingItem && (
-        <form onSubmit={handleSave} className="admin-form-card">
-          <h3>
-            {items.some((i) => i.id === editingItem.id)
-              ? 'Edit Spiritual Activity'
-              : 'New Spiritual Activity'}
-          </h3>
+  const renderEditForm = () => (
+    <form onSubmit={handleSave} className="admin-form-card">
+      <h3>
+        {isEditingExisting
+          ? 'Edit Spiritual Activity'
+          : 'New Spiritual Activity'}
+      </h3>
 
           <div className="admin-form-row">
             <div className="admin-form-group">
@@ -329,20 +322,31 @@ export default function AdminSpiritualActivities() {
             />
           </div>
 
-          <div className="admin-form-btns">
-            <button type="submit" className="admin-btn admin-btn-success" disabled={uploading}>
-              {uploading ? 'Uploading...' : 'Save Activity'}
-            </button>
-            <button
-              type="button"
-              className="admin-btn admin-btn-secondary"
-              onClick={() => setEditingItem(null)}
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      )}
+      <div className="admin-form-btns">
+        <button type="submit" className="admin-btn admin-btn-success" disabled={uploading}>
+          {uploading ? 'Uploading...' : 'Save Activity'}
+        </button>
+        <button
+          type="button"
+          className="admin-btn admin-btn-secondary"
+          onClick={() => setEditingItem(null)}
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+
+  return (
+    <div className="admin-section-container">
+      <div className="admin-actions-bar">
+        <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
+          + Add Spiritual Activity
+        </button>
+        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
+      </div>
+
+      {editingItem && !isEditingExisting && renderEditForm()}
 
       <div className="admin-table-wrap">
         <table className="admin-table">
@@ -365,42 +369,49 @@ export default function AdminSpiritualActivities() {
               items.map((act) => {
                 const ytId = act.mediaType === 'video' ? extractYouTubeId(act.mediaUrl) : '';
                 return (
-                  <tr key={act.id}>
-                    <td>
-                      {act.mediaType === 'image' && act.mediaUrl ? (
-                        <img
-                          src={act.mediaUrl}
-                          alt={act.titleEn}
-                          style={{ width: '64px', height: '44px', objectFit: 'cover', borderRadius: '4px' }}
-                        />
-                      ) : act.mediaType === 'video' ? (
-                        <span className="admin-tag">{ytId ? 'YouTube Video' : 'Video'}</span>
-                      ) : (
-                        <span className="admin-tag">Text</span>
-                      )}
-                    </td>
-                    <td>
-                      <strong>{act.titleEn}</strong>
-                      {act.titleTe && <div style={{ fontSize: '0.85em', color: '#666' }}>{act.titleTe}</div>}
-                      {act.tag && <div style={{ fontSize: '0.78em', color: '#999' }}>{act.tag}</div>}
-                    </td>
-                    <td style={{ maxWidth: '340px' }}>{act.descriptionEn}</td>
-                    <td>
-                      <button
-                        className="admin-btn admin-btn-sm"
-                        onClick={() => setEditingItem(act)}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        className="admin-btn admin-btn-sm admin-btn-danger"
-                        style={{ marginLeft: '6px' }}
-                        onClick={() => handleDelete(act.id)}
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
+                  <React.Fragment key={act.id}>
+                    <tr>
+                      <td>
+                        {act.mediaType === 'image' && act.mediaUrl ? (
+                          <img
+                            src={act.mediaUrl}
+                            alt={act.titleEn}
+                            style={{ width: '64px', height: '44px', objectFit: 'cover', borderRadius: '4px' }}
+                          />
+                        ) : act.mediaType === 'video' ? (
+                          <span className="admin-tag">{ytId ? 'YouTube Video' : 'Video'}</span>
+                        ) : (
+                          <span className="admin-tag">Text</span>
+                        )}
+                      </td>
+                      <td>
+                        <strong>{act.titleEn}</strong>
+                        {act.titleTe && <div style={{ fontSize: '0.85em', color: '#666' }}>{act.titleTe}</div>}
+                        {act.tag && <div style={{ fontSize: '0.78em', color: '#999' }}>{act.tag}</div>}
+                      </td>
+                      <td style={{ maxWidth: '340px' }}>{act.descriptionEn}</td>
+                      <td>
+                        <button
+                          className="admin-btn admin-btn-sm"
+                          onClick={() => setEditingItem(editingItem?.id === act.id ? null : act)}
+                        >
+                          {editingItem?.id === act.id ? 'Close' : 'Edit'}
+                        </button>
+                        <button
+                          className="admin-btn admin-btn-sm admin-btn-danger"
+                          style={{ marginLeft: '6px' }}
+                          onClick={() => handleDelete(act.id)}
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                    {editingItem?.id === act.id && (
+                      <tr className="admin-inline-edit-row">
+                        <td colSpan={4}>{renderEditForm()}</td>
+                      </tr>
+                    )}
+                  </React.Fragment>
                 );
               })
             )}

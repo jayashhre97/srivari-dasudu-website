@@ -1,25 +1,35 @@
 import { useState, useEffect, useCallback } from 'react';
+import { sortSevasAlphabetically } from '../utils/sortSevas';
 
-function readStorage(storageKey, fallback) {
+function applySort(list, options) {
+  if (!Array.isArray(list)) return list;
+  if (typeof options?.sortFn === 'function') return options.sortFn(list);
+  return options?.sortAlphabetically ? sortSevasAlphabetically(list) : list;
+}
+
+function readStorage(storageKey, fallback, options = {}) {
   try {
     const raw = localStorage.getItem(storageKey);
-    if (!raw) return fallback;
+    if (!raw) return applySort(fallback, options);
     const parsed = JSON.parse(raw);
     if (Array.isArray(fallback)) {
-      return Array.isArray(parsed) && parsed.length > 0 ? parsed : fallback;
+      const result = Array.isArray(parsed) && parsed.length > 0 ? parsed : fallback;
+      return applySort(result, options);
     }
     return parsed && typeof parsed === 'object' ? { ...fallback, ...parsed } : fallback;
   } catch {
-    return fallback;
+    return applySort(fallback, options);
   }
 }
 
-export function useCloudCollection(storageKey, fallbackData, fetchFn, updateEventName) {
-  const [data, setData] = useState(() => readStorage(storageKey, fallbackData));
+export function useCloudCollection(storageKey, fallbackData, fetchFn, updateEventName, options = {}) {
+  const sortAlphabetically = Boolean(options?.sortAlphabetically);
+  const sortFn = options?.sortFn;
+  const [data, setData] = useState(() => readStorage(storageKey, fallbackData, { sortAlphabetically, sortFn }));
 
   const syncLocal = useCallback(() => {
-    setData(readStorage(storageKey, fallbackData));
-  }, [storageKey, fallbackData]);
+    setData(readStorage(storageKey, fallbackData, { sortAlphabetically, sortFn }));
+  }, [storageKey, fallbackData, sortAlphabetically, sortFn]);
 
   useEffect(() => {
     if (updateEventName) {
@@ -35,9 +45,10 @@ export function useCloudCollection(storageKey, fallbackData, fetchFn, updateEven
       fetchFn()
         .then((remote) => {
           if (active && Array.isArray(remote) && remote.length > 0) {
-            setData(remote);
+            const next = applySort(remote, { sortAlphabetically, sortFn });
+            setData(next);
             try {
-              localStorage.setItem(storageKey, JSON.stringify(remote));
+              localStorage.setItem(storageKey, JSON.stringify(next));
             } catch {}
           }
         })

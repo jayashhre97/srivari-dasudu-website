@@ -21,7 +21,8 @@ export default function KamyamuView({ onNavigate, onBook }) {
     'srivari_kamyamu',
     KAMYAMU_HOMAMS,
     getKamyamuHomams,
-    'srivari-kamyamu-updated'
+    'srivari-kamyamu-updated',
+    { sortAlphabetically: true }
   );
 
   const filteredHomams = useMemo(() => {
@@ -87,7 +88,7 @@ export default function KamyamuView({ onNavigate, onBook }) {
           })}
         </div>
 
-        <div className="rituals-devotional-grid">
+        <div className="rituals-devotional-grid kamyamu-cards-grid">
           {filteredHomams.map((item) => {
             const { isOnRequest, withoutPrice, withPrice } = resolveHomamPrices(item);
             return (
@@ -124,28 +125,14 @@ export default function KamyamuView({ onNavigate, onBook }) {
                 </h3>
                 <p className="ritual-desc">{isEn ? item.desc : item.descTe}</p>
 
-                <div className="kamyamu-benefits-pill">
-                  <span className="fruits-icon">✦</span>
-                  <span className="fruits-text">
-                    <strong>{t('kamyamu.benefit')}</strong>{' '}
-                    {isEn ? item.fruits : item.fruitsTe}
-                  </span>
-                </div>
-
-                <div className="ritual-meta-box">
-                  {(isEn ? item.duration : item.durationTe) && (
+                {(isEn ? item.duration : item.durationTe) && (
+                  <div className="ritual-meta-box">
                     <div className="meta-row">
                       <span className="meta-lbl">{t('kamyamu.duration')}</span>
                       <span className="meta-val">{isEn ? item.duration : item.durationTe}</span>
                     </div>
-                  )}
-                  {(isEn ? item.deity : item.deityTe) && (
-                    <div className="meta-row">
-                      <span className="meta-lbl">{t('kamyamu.deity')}</span>
-                      <span className="meta-val">{isEn ? item.deity : item.deityTe}</span>
-                    </div>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 <div className="kamyamu-price-box kamyamu-price-box--simple">
                   {isOnRequest ? (

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { SMARTAM_FUNCTIONS } from '../../data/smartamData';
 import { getSmartamFunctions, saveSmartamFunction, deleteSmartamFunction } from '../../utils/adminDataService';
+import { sortSevasAlphabetically } from '../../utils/sortSevas';
 import {
   DEFAULT_SERVICE_PRICE,
   getAllServicePrices,
@@ -43,9 +44,9 @@ export default function AdminSmartam() {
   const getInitialItems = () => {
     try {
       const local = localStorage.getItem('srivari_smartam');
-      return local ? JSON.parse(local) : SMARTAM_FUNCTIONS;
+      return sortSevasAlphabetically(local ? JSON.parse(local) : SMARTAM_FUNCTIONS);
     } catch {
-      return SMARTAM_FUNCTIONS;
+      return sortSevasAlphabetically(SMARTAM_FUNCTIONS);
     }
   };
 
@@ -63,9 +64,10 @@ export default function AdminSmartam() {
     try {
       const data = await getSmartamFunctions();
       if (data && data.length > 0) {
-        setItems(data);
-        setPriceDrafts(buildDraftMap(data));
-        localStorage.setItem('srivari_smartam', JSON.stringify(data));
+        const sorted = sortSevasAlphabetically(data);
+        setItems(sorted);
+        setPriceDrafts(buildDraftMap(sorted));
+        localStorage.setItem('srivari_smartam', JSON.stringify(sorted));
         window.dispatchEvent(new Event('srivari-smartam-updated'));
       }
     } catch {
@@ -74,8 +76,9 @@ export default function AdminSmartam() {
   };
 
   const persistSmartamUpdate = async (itemToSave, updatedList, okMsg) => {
-    setItems(updatedList);
-    localStorage.setItem('srivari_smartam', JSON.stringify(updatedList));
+    const sorted = sortSevasAlphabetically(updatedList);
+    setItems(sorted);
+    localStorage.setItem('srivari_smartam', JSON.stringify(sorted));
     window.dispatchEvent(new Event('srivari-smartam-updated'));
     setPriceDrafts((prev) => ({ ...prev, [itemToSave.id]: buildDraftFromItem(itemToSave) }));
     setDirtyRows((prev) => ({ ...prev, [itemToSave.id]: false }));
@@ -177,6 +180,10 @@ export default function AdminSmartam() {
   };
 
   const handleEditClick = (item) => {
+    if (editingItem?.id === item.id) {
+      setEditingItem(null);
+      return;
+    }
     const draft = buildDraftFromItem(item);
     setEditingItem({
       ...item,
@@ -185,22 +192,15 @@ export default function AdminSmartam() {
     });
   };
 
-  return (
-    <div className="admin-section-container">
-      <div className="admin-actions-bar">
-        <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
-          + {pick('Add New Smartam Function', 'కొత్త స్మార్త కార్యక్రమం జోడించండి')}
-        </button>
-        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
-      </div>
+  const isEditingExisting = Boolean(editingItem && items.some((i) => i.id === editingItem.id));
 
-      {editingItem && (
-        <form onSubmit={handleSave} className="admin-form-card">
-          <h3>
-            {items.some((i) => i.id === editingItem.id)
-              ? pick('Edit Function', 'కార్యక్రమం సవరించండి')
-              : pick('New Function', 'కొత్త కార్యక్రమం')}
-          </h3>
+  const renderEditForm = () => (
+    <form onSubmit={handleSave} className="admin-form-card">
+      <h3>
+        {isEditingExisting
+          ? pick('Edit Function', 'కార్యక్రమం సవరించండి')
+          : pick('New Function', 'కొత్త కార్యక్రమం')}
+      </h3>
 
           <AdminBilingualField
             labelEn="Name (English):"
@@ -287,14 +287,25 @@ export default function AdminSmartam() {
             rows={3}
           />
 
-          <div className="admin-form-btns">
-            <button type="submit" className="admin-btn admin-btn-success">{label('save')}</button>
-            <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingItem(null)}>
-              {label('cancel')}
-            </button>
-          </div>
-        </form>
-      )}
+      <div className="admin-form-btns">
+        <button type="submit" className="admin-btn admin-btn-success">{label('save')}</button>
+        <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingItem(null)}>
+          {label('cancel')}
+        </button>
+      </div>
+    </form>
+  );
+
+  return (
+    <div className="admin-section-container">
+      <div className="admin-actions-bar">
+        <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
+          + {pick('Add New Smartam Function', 'కొత్త స్మార్త కార్యక్రమం జోడించండి')}
+        </button>
+        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
+      </div>
+
+      {editingItem && !isEditingExisting && renderEditForm()}
 
       <div className="admin-table-wrap">
         <table className="admin-table">
@@ -312,15 +323,16 @@ export default function AdminSmartam() {
             {items.map((item) => {
               const draft = priceDrafts[item.id] || buildDraftFromItem(item);
               return (
-                <tr key={item.id}>
-                  <td>
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      style={{ width: '50px', height: '35px', objectFit: 'cover', borderRadius: '4px' }}
-                      onError={(e) => { e.target.style.display = 'none'; }}
-                    />
-                  </td>
+                <React.Fragment key={item.id}>
+                  <tr>
+                    <td>
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        style={{ width: '50px', height: '35px', objectFit: 'cover', borderRadius: '4px' }}
+                        onError={(e) => { e.target.style.display = 'none'; }}
+                      />
+                    </td>
                   <td>
                     <strong>{item.name}</strong>
                     <div style={{ fontSize: '0.85em', color: '#666' }}>{item.teluguName}</div>
@@ -339,7 +351,7 @@ export default function AdminSmartam() {
                   </td>
                   <td style={{ whiteSpace: 'nowrap' }}>
                     <button className="admin-btn admin-btn-sm" onClick={() => handleEditClick(item)}>
-                      {label('edit')}
+                      {editingItem?.id === item.id ? pick('Close', 'మూసివేయండి') : label('edit')}
                     </button>
                     <button
                       className="admin-btn admin-btn-sm admin-btn-danger"
@@ -349,7 +361,13 @@ export default function AdminSmartam() {
                       {label('delete')}
                     </button>
                   </td>
-                </tr>
+                  </tr>
+                  {editingItem?.id === item.id && (
+                    <tr className="admin-inline-edit-row">
+                      <td colSpan={6}>{renderEditForm()}</td>
+                    </tr>
+                  )}
+                </React.Fragment>
               );
             })}
           </tbody>

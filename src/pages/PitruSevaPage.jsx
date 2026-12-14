@@ -16,7 +16,8 @@ export default function PitruSevaPage({ onNavigate, onBook }) {
     'srivari_pitru_seva',
     PITRU_SERVICES,
     getPitruSevaServices,
-    'srivari-pitru-updated'
+    'srivari-pitru-updated',
+    { sortAlphabetically: true }
   );
   const [, setPriceTick] = useState(0);
 

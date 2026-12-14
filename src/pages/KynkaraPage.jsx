@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { getKynkaraCategories } from '../utils/adminDataService';
 import { KYNKARA_STORAGE_KEY } from '../components/admin/AdminKynkara';
 import { resolveVideoSource } from '../utils/videoPlayer';
+import { sortSevasAlphabetically } from '../utils/sortSevas';
 
 export default function KynkaraPage() {
   const { isEn } = useLanguage();
@@ -11,9 +12,10 @@ export default function KynkaraPage() {
   const readLocal = () => {
     try {
       const raw = localStorage.getItem(KYNKARA_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : KYNKARA_CATEGORIES;
+      const list = raw ? JSON.parse(raw) : KYNKARA_CATEGORIES;
+      return sortSevasAlphabetically(list);
     } catch (e) {
-      return KYNKARA_CATEGORIES;
+      return sortSevasAlphabetically(KYNKARA_CATEGORIES);
     }
   };
 
@@ -29,8 +31,9 @@ export default function KynkaraPage() {
     getKynkaraCategories()
       .then((data) => {
         if (data && data.length > 0) {
-          setCategories(data);
-          localStorage.setItem(KYNKARA_STORAGE_KEY, JSON.stringify(data));
+          const sorted = sortSevasAlphabetically(data);
+          setCategories(sorted);
+          localStorage.setItem(KYNKARA_STORAGE_KEY, JSON.stringify(sorted));
         }
       })
       .catch(() => {});

@@ -123,11 +123,6 @@ export default function Footer({ onNavigate }) {
                   {t('footer.contact')}
                 </button>
               </li>
-              <li>
-                <button type="button" className="footer-link" onClick={() => onNavigate('admin')} style={{ opacity: 0.6, fontSize: '0.85em' }}>
-                  Admin Panel
-                </button>
-              </li>
             </ul>
           </div>
 

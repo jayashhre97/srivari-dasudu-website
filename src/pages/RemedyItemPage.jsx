@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { resolveVideoSource } from '../utils/videoPlayer';
 import { getRemedies } from '../utils/adminDataService';
 import { useCloudCollection } from '../hooks/useCloudSyncedData';
+import { sortRemediesInFixedOrder } from '../utils/sortSevas';
 import {
   getCategorySubtitle,
   getCategoryTitle,
@@ -32,7 +33,8 @@ export default function RemedyItemPage({ categoryId, itemNo, onNavigate, onBook 
     'srivari_remedies',
     REMEDIES_DATA,
     getRemedies,
-    'srivari-remedies-updated'
+    'srivari-remedies-updated',
+    { sortFn: sortRemediesInFixedOrder }
   );
 
   const category = useMemo(

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { SMARTA_SEVA_HAVANALU } from '../../data/smartaSevaData';
+import { SMARTA_SEVA_HAVANALU, mergeDefaultSamuhikaHavanalu } from '../../data/smartaSevaData';
 import { getSmartaSevaHavanalu, saveSmartaSevaHavanam, deleteSmartaSevaHavanam } from '../../utils/adminDataService';
+import { sortSevasAlphabetically } from '../../utils/sortSevas';
 import {
   HAVANAM_MAX_SLOTS,
   getHavanamSlotInfo,
@@ -62,9 +63,9 @@ export default function AdminSmartaSeva() {
   const getInitialItems = () => {
     try {
       const local = localStorage.getItem('srivari_smarta_seva');
-      return local ? JSON.parse(local) : SMARTA_SEVA_HAVANALU;
+      return sortSevasAlphabetically(local ? mergeDefaultSamuhikaHavanalu(JSON.parse(local)) : SMARTA_SEVA_HAVANALU);
     } catch {
-      return SMARTA_SEVA_HAVANALU;
+      return sortSevasAlphabetically(SMARTA_SEVA_HAVANALU);
     }
   };
 
@@ -179,11 +180,12 @@ export default function AdminSmartaSeva() {
     try {
       const data = await getSmartaSevaHavanalu();
       if (data && data.length > 0) {
-        setItems(data);
-        localStorage.setItem('srivari_smarta_seva', JSON.stringify(data));
+        const merged = sortSevasAlphabetically(mergeDefaultSamuhikaHavanalu(data));
+        setItems(merged);
+        localStorage.setItem('srivari_smarta_seva', JSON.stringify(merged));
         window.dispatchEvent(new Event('samuhika-updated'));
-        setSlotDrafts(buildSlotDrafts(data));
-        setCostDrafts(buildCostDrafts(data));
+        setSlotDrafts(buildSlotDrafts(merged));
+        setCostDrafts(buildCostDrafts(merged));
       }
     } catch {
       // keep local fallback
@@ -202,7 +204,7 @@ export default function AdminSmartaSeva() {
     const draft = costDrafts[item.id] || buildCostDraftFromItem(item);
     setStatusMsg(pick('Saving cost...', 'ధర సేవ్ అవుతోంది...'));
     const nextItem = applyCostToHavanam(item, draft.priceMode, draft.price);
-    const updated = items.map((i) => (i.id === item.id ? nextItem : i));
+    const updated = sortSevasAlphabetically(items.map((i) => (i.id === item.id ? nextItem : i)));
     setItems(updated);
     localStorage.setItem('srivari_smarta_seva', JSON.stringify(updated));
     window.dispatchEvent(new Event('samuhika-updated'));
@@ -229,9 +231,11 @@ export default function AdminSmartaSeva() {
     );
 
     const exists = items.some((i) => i.id === cleanItem.id);
-    const updated = exists
-      ? items.map((i) => (i.id === cleanItem.id ? cleanItem : i))
-      : [...items, cleanItem];
+    const updated = sortSevasAlphabetically(
+      exists
+        ? items.map((i) => (i.id === cleanItem.id ? cleanItem : i))
+        : [...items, cleanItem]
+    );
 
     setItems(updated);
     localStorage.setItem('srivari_smarta_seva', JSON.stringify(updated));
@@ -300,32 +304,11 @@ export default function AdminSmartaSeva() {
     });
   };
 
-  return (
-    <div className="admin-section-container">
-      <div className="admin-actions-bar">
-        <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
-          + {pick('Add New Havanam', 'కొత్త హవనం జోడించండి')}
-        </button>
-        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
-      </div>
+  const isEditingExisting = Boolean(editingItem && items.some((i) => i.id === editingItem.id));
 
-      {calendarTarget && (
-        <AdminYearCalendar
-          havanamName={calendarTarget.nameEn}
-          selectedDates={calendarTarget.dates}
-          onChange={async (nextDates) => {
-            setCalendarTarget((prev) => ({ ...prev, dates: nextDates }));
-            await saveHavanamDates(calendarTarget.id, nextDates);
-            setSlotTick((t) => t + 1);
-          }}
-          onSave={handleSaveCalendarDates}
-          onClose={() => setCalendarTarget(null)}
-        />
-      )}
-
-      {editingItem && (
-        <form onSubmit={handleSave} className="admin-form-card">
-          <h3>{items.some((i) => i.id === editingItem.id) ? 'Edit Havanam' : 'New Havanam'}</h3>
+  const renderEditForm = () => (
+    <form onSubmit={handleSave} className="admin-form-card">
+      <h3>{isEditingExisting ? 'Edit Havanam' : 'New Havanam'}</h3>
 
           <AdminBilingualField
             labelEn="Name (English):"
@@ -424,12 +407,23 @@ export default function AdminSmartaSeva() {
             rows={3}
           />
 
-          <div className="admin-form-btns">
-            <button type="submit" className="admin-btn admin-btn-success">{label('save')}</button>
-            <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingItem(null)}>{label('cancel')}</button>
-          </div>
-        </form>
-      )}
+      <div className="admin-form-btns">
+        <button type="submit" className="admin-btn admin-btn-success">{label('save')}</button>
+        <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingItem(null)}>{label('cancel')}</button>
+      </div>
+    </form>
+  );
+
+  return (
+    <div className="admin-section-container">
+      <div className="admin-actions-bar">
+        <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
+          + {pick('Add New Havanam', 'కొత్త హవనం జోడించండి')}
+        </button>
+        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
+      </div>
+
+      {editingItem && !isEditingExisting && renderEditForm()}
 
       <div className="admin-table-wrap">
         <table className="admin-table">
@@ -457,8 +451,9 @@ export default function AdminSmartaSeva() {
               const draftRemaining = Math.max(0, draftMaxNum - draftBookedNum);
 
               return (
-                <tr key={`${item.id}-${slotTick}`}>
-                  <td>
+                <React.Fragment key={`${item.id}-${slotTick}`}>
+                  <tr>
+                    <td>
                     <img
                       src={item.image}
                       alt={item.nameEn}
@@ -560,6 +555,10 @@ export default function AdminSmartaSeva() {
                       className="admin-btn admin-btn-sm"
                       onClick={() => {
                         setCalendarTarget(null);
+                        if (editingItem?.id === item.id) {
+                          setEditingItem(null);
+                          return;
+                        }
                         const slotInfo = getHavanamSlotInfo(item.id, item.maxSlots);
                         const costDraft = buildCostDraftFromItem(item);
                         setEditingItem({
@@ -572,11 +571,34 @@ export default function AdminSmartaSeva() {
                         });
                       }}
                     >
-                      {label('edit')}
+                      {editingItem?.id === item.id ? pick('Close', 'మూసివేయండి') : label('edit')}
                     </button>
                     <button className="admin-btn admin-btn-sm admin-btn-danger" style={{ marginLeft: '6px' }} onClick={() => handleDelete(item.id)}>{label('delete')}</button>
                   </td>
-                </tr>
+                  </tr>
+                  {editingItem?.id === item.id && (
+                    <tr className="admin-inline-edit-row">
+                      <td colSpan={7}>{renderEditForm()}</td>
+                    </tr>
+                  )}
+                  {calendarTarget?.id === item.id && (
+                    <tr className="admin-inline-edit-row">
+                      <td colSpan={7}>
+                        <AdminYearCalendar
+                          havanamName={calendarTarget.nameEn}
+                          selectedDates={calendarTarget.dates}
+                          onChange={async (nextDates) => {
+                            setCalendarTarget((prev) => ({ ...prev, dates: nextDates }));
+                            await saveHavanamDates(calendarTarget.id, nextDates);
+                            setSlotTick((t) => t + 1);
+                          }}
+                          onSave={handleSaveCalendarDates}
+                          onClose={() => setCalendarTarget(null)}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
               );
             })}
           </tbody>

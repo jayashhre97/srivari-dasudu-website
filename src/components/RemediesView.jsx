@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { getCategoryDesc, getCategoryTitle } from '../utils/remedyLocale';
 import { getRemedies } from '../utils/adminDataService';
 import { useCloudCollection } from '../hooks/useCloudSyncedData';
+import { sortRemediesInFixedOrder } from '../utils/sortSevas';
 
 export default function RemediesView({ onNavigate, onBook }) {
   const { t, isEn } = useLanguage();
@@ -13,7 +14,8 @@ export default function RemediesView({ onNavigate, onBook }) {
     'srivari_remedies',
     REMEDIES_DATA,
     getRemedies,
-    'srivari-remedies-updated'
+    'srivari-remedies-updated',
+    { sortFn: sortRemediesInFixedOrder }
   );
 
   const displayedRemedies = activeTab === 'all'

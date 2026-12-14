@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { uploadImage, uploadVideo, isCloudflareConfigured } from '../../utils/adminDataService';
 import { extractYouTubeId, resolveVideoSource } from '../../utils/videoPlayer';
+import AdminImageCropModal from './AdminImageCropModal';
 
 export default function AdminMediaField({
   label = 'Media',
@@ -16,6 +17,7 @@ export default function AdminMediaField({
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [note, setNote] = useState('');
+  const [cropState, setCropState] = useState(null);
 
   const emit = (patch) => {
     if (!onChange) return;
@@ -27,10 +29,13 @@ export default function AdminMediaField({
     });
   };
 
-  const handleFileChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const closeCropModal = () => {
+    if (cropState?.objectUrl) URL.revokeObjectURL(cropState.objectUrl);
+    setCropState(null);
+  };
 
+  const processFile = async (file) => {
+    if (!file) return;
     const isVideo = file.type.startsWith('video/');
     const nextType = isVideo ? 'video' : 'image';
 
@@ -81,6 +86,20 @@ export default function AdminMediaField({
       setNote(err?.message || 'Upload failed.');
       setUploading(false);
     }
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (file.type.startsWith('image/')) {
+      const objectUrl = URL.createObjectURL(file);
+      setCropState({ src: objectUrl, file, fileName: file.name, objectUrl });
+      return;
+    }
+
+    processFile(file);
   };
 
   const handleUrlInput = (val) => {
@@ -182,21 +201,51 @@ export default function AdminMediaField({
                   />
                 )
               ) : (
-                <img
-                  src={mediaUrl}
-                  alt="Preview"
-                  style={{
-                    maxHeight: 140,
-                    maxWidth: '100%',
-                    objectFit: mediaFit === 'contain' ? 'contain' : 'cover',
-                    borderRadius: 6,
-                    border: '1px solid #cbd5e1'
-                  }}
-                  onError={(e) => { e.target.style.display = 'none'; }}
-                />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <img
+                    src={mediaUrl}
+                    alt="Preview"
+                    style={{
+                      maxHeight: 140,
+                      maxWidth: '100%',
+                      objectFit: mediaFit === 'contain' ? 'contain' : 'cover',
+                      borderRadius: 6,
+                      border: '1px solid #cbd5e1'
+                    }}
+                    onError={(e) => { e.target.style.display = 'none'; }}
+                  />
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn-sm"
+                    onClick={() => setCropState({ src: mediaUrl, file: null, fileName: 'media-image.jpg', objectUrl: '' })}
+                    disabled={uploading}
+                  >
+                    ✂️ Crop Image
+                  </button>
+                </div>
               )}
             </div>
           )}
+
+          <AdminImageCropModal
+            isOpen={Boolean(cropState)}
+            imageSrc={cropState?.src || ''}
+            fileName={cropState?.fileName || 'media-image.jpg'}
+            onCancel={closeCropModal}
+            onUseOriginal={
+              cropState?.file
+                ? () => {
+                    const orig = cropState.file;
+                    closeCropModal();
+                    processFile(orig);
+                  }
+                : undefined
+            }
+            onConfirm={(croppedFile) => {
+              closeCropModal();
+              processFile(croppedFile);
+            }}
+          />
         </>
       )}
     </div>

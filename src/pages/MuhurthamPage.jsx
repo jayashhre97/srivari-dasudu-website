@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { KAMYAMU_PAYMENT, buildUpiPayLink, formatInr } from '../data/kamyamuPricing';
 import {
@@ -29,7 +29,7 @@ const INITIAL_FORM = {
 
 export default function MuhurthamPage() {
   const { isEn } = useLanguage();
-  const formRef = useRef(null);
+  const [isFormOpen, setIsFormOpen] = useState(false);
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,12 +46,21 @@ export default function MuhurthamPage() {
   const [payingRazorpay, setPayingRazorpay] = useState(false);
   const [razorpayError, setRazorpayError] = useState('');
   const [, setPriceTick] = useState(0);
-  const [ceremoniesList] = useCloudCollection(
+  const rawCeremoniesList = useCloudCollection(
     'srivari_muhurthams',
     MUHURTHAM_CEREMONIES,
     getMuhurthams,
-    'srivari-muhurtham-updated'
+    'srivari-muhurtham-updated',
+    { sortAlphabetically: true }
   );
+
+  const ceremoniesList = useMemo(() => {
+    const othersDefault = MUHURTHAM_CEREMONIES.find((c) => c.id === 'others');
+    const withoutOthers = (rawCeremoniesList || []).filter((c) => c.id !== 'others' && !c.isOthers);
+    const existingOthers = (rawCeremoniesList || []).find((c) => c.id === 'others' || c.isOthers);
+    const othersCard = existingOthers || othersDefault;
+    return othersCard ? [...withoutOthers, othersCard] : withoutOthers;
+  }, [rawCeremoniesList]);
 
   useEffect(() => {
     syncServicePricesFromCloud();
@@ -60,12 +69,29 @@ export default function MuhurthamPage() {
     return () => window.removeEventListener('srivari-prices-updated', onPriceChange);
   }, []);
 
+  useEffect(() => {
+    if (!isFormOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setIsFormOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isFormOpen]);
+
   const selectedCeremony = ceremoniesList.find((c) => c.id === form.ceremonyType);
-  const selectedOnRequest = isServiceOnRequest(
-    'muhurtham',
-    selectedCeremony?.id || form.ceremonyType || 'default',
-    selectedCeremony
-  );
+  const selectedIsOthers = Boolean(selectedCeremony?.isOthers || form.ceremonyType === 'others');
+  const selectedOnRequest =
+    selectedIsOthers ||
+    isServiceOnRequest(
+      'muhurtham',
+      selectedCeremony?.id || form.ceremonyType || 'default',
+      selectedCeremony
+    );
   const selectedAmount = selectedOnRequest
     ? 0
     : getServicePrice(
@@ -85,16 +111,21 @@ export default function MuhurthamPage() {
   const ceremonyLabel = (item) => (isEn ? item.titleEn : item.titleTe);
   const ceremonyDesc = (item) => (isEn ? item.descEn : item.descTe);
 
-  const scrollToForm = () => {
-    if (formRef.current) {
-      formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const openRequestModal = (ceremonyId = '') => {
+    setSubmitted(false);
+    setSubmittedOnRequest(false);
+    setSubmittedWhatsAppUrl('');
+    setFormStep('details');
+    setSubmitError('');
+    setErrors({});
+    if (ceremonyId) {
+      setForm((prev) => ({ ...prev, ceremonyType: ceremonyId }));
     }
+    setIsFormOpen(true);
   };
 
   const selectCeremony = (ceremonyId) => {
-    setForm((prev) => ({ ...prev, ceremonyType: ceremonyId }));
-    setErrors((prev) => ({ ...prev, ceremonyType: '' }));
-    setTimeout(scrollToForm, 50);
+    openRequestModal(ceremonyId);
   };
 
   const handleChange = (e) => {
@@ -394,7 +425,8 @@ export default function MuhurthamPage() {
 
         <div className="muh-services-grid">
           {ceremoniesList.map((item) => {
-            const itemOnRequest = isServiceOnRequest('muhurtham', item.id, item);
+            const isOthersCard = Boolean(item.isOthers || item.id === 'others');
+            const itemOnRequest = isOthersCard || isServiceOnRequest('muhurtham', item.id, item);
             const itemPrice = itemOnRequest
               ? 0
               : getServicePrice(
@@ -423,24 +455,20 @@ export default function MuhurthamPage() {
               <div className="muh-service-body">
                 <h3 className="muh-service-title">{ceremonyLabel(item)}</h3>
                 <p className="muh-service-desc">{ceremonyDesc(item)}</p>
-                <div className="service-price-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, padding: '6px 10px', background: '#FFF8E9', border: '1px solid #DCCB9B', borderRadius: 8 }}>
-                  <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#4F6354' }}>
-                    {isEn ? 'Muhurtham Fee' : 'ముహూర్త రుసుము'}
-                  </span>
-                  <strong style={{ fontSize: '1.05rem', color: '#073B2A' }}>{priceLabel}</strong>
-                </div>
+                {!isOthersCard && (
+                  <div className="service-price-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, padding: '6px 10px', background: '#FFF8E9', border: '1px solid #DCCB9B', borderRadius: 8 }}>
+                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#4F6354' }}>
+                      {isEn ? 'Muhurtham Fee' : 'ముహూర్త రుసుము'}
+                    </span>
+                    <strong style={{ fontSize: '1.05rem', color: '#073B2A' }}>{priceLabel}</strong>
+                  </div>
+                )}
                 <button
                   type="button"
                   className="btn primary muh-service-btn"
                   onClick={() => selectCeremony(item.id)}
                 >
-                  {itemOnRequest
-                    ? isEn
-                      ? 'Select & Request'
-                      : 'ఎంచుకుని అభ్యర్థించండి'
-                    : isEn
-                      ? `Select & Request (${priceLabel})`
-                      : `ఎంచుకుని అభ్యర్థించండి (${priceLabel})`}
+                  {isEn ? 'Send Request' : 'అభ్యర్థన పంపండి'}
                 </button>
               </div>
             </article>
@@ -449,41 +477,57 @@ export default function MuhurthamPage() {
         </div>
       </section>
 
-      {/* Info strip */}
-      <section className="wrap muh-section muh-info-section" aria-label="Muhurtham Guidance">
-        <div className="muh-info-card">
-          <div className="muh-info-ornament" aria-hidden="true">✦</div>
-          <p>
-            {isEn
-              ? 'An auspicious Muhurtham is determined by considering the Panchangam, Tithi, Nakshatram and other relevant astrological factors. Our priest will carefully review your details and guide you towards a suitable time for your sacred occasion.'
-              : 'శుభ ముహూర్తం పంచాంగం, తిథి, నక్షత్రం మరియు ఇతర జ్యోతిష్య అంశాల ఆధారంగా నిర్ణయించబడుతుంది. మా ఆచార్యులు మీ వివరాలను జాగ్రత్తగా పరిశీలించి సరైన సమయానికి మార్గనిర్దేశం చేస్తారు.'}
-          </p>
-        </div>
-      </section>
-
-      {/* Booking Form */}
-      <section
-        ref={formRef}
-        id="muhurtham-booking-form"
-        className="wrap muh-section muh-form-section"
-        aria-label="Muhurtham Booking Form"
-      >
-        <div className="muh-form-shell">
-          <div className="muh-form-header">
-            <div className="temple-eyebrow">
-              <span className="eyebrow-symbol">✦</span>
-              <span>{isEn ? 'Muhurtham Request' : 'ముహూర్త అభ్యర్థన'}</span>
-              <span className="eyebrow-symbol">✦</span>
+      {/* Inline Popup Form Modal */}
+      {isFormOpen && (
+        <div
+          className="modal-overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsFormOpen(false);
+          }}
+        >
+          <div
+            className="modal-dialog booking-modal-wide muh-modal-shell"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Muhurtham Request Form"
+            style={{ maxWidth: 680 }}
+          >
+            <div className="dhead" style={{ flexShrink: 0 }}>
+              <div>
+                <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: '#8A641A', fontWeight: 700, marginBottom: 2 }}>
+                  ✦ {isEn ? 'Muhurtham Request' : 'ముహూర్త అభ్యర్థన'} ✦
+                </div>
+                <h3 style={{ margin: 0 }}>
+                  {selectedCeremony
+                    ? ceremonyLabel(selectedCeremony)
+                    : isEn
+                      ? 'Request Your Auspicious Muhurtham'
+                      : 'మీ శుభ ముహూర్తాన్ని అభ్యర్థించండి'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                className="ib"
+                onClick={() => setIsFormOpen(false)}
+                aria-label={isEn ? 'Close' : 'మూసివేయండి'}
+                title={isEn ? 'Close' : 'మూసివేయండి'}
+              >
+                ✕
+              </button>
             </div>
-            <h2 className="muh-section-title">
-              {isEn ? 'Request Your Auspicious Muhurtham' : 'మీ శుభ ముహూర్తాన్ని అభ్యర్థించండి'}
-            </h2>
-            <p className="muh-section-lead">
-              {isEn
-                ? 'Share your ceremony details with us. Our priest will review your request and guide you towards an auspicious Muhurtham.'
-                : 'మీ కార్యక్రమ వివరాలను పంచుకోండి. మా ఆచార్యులు మీ అభ్యర్థనను పరిశీలించి శుభ ముహూర్తానికి మార్గనిర్దేశం చేస్తారు.'}
-            </p>
-          </div>
+
+            <div
+              className="muh-form-shell"
+              style={{
+                border: 'none',
+                boxShadow: 'none',
+                borderRadius: 0,
+                flex: '1 1 auto',
+                minHeight: 0,
+                overflowY: 'auto',
+                WebkitOverflowScrolling: 'touch'
+              }}
+            >
 
           {submitted ? (
             <div className="muh-success-card" role="status">
@@ -942,27 +986,10 @@ export default function MuhurthamPage() {
               </p>
             </form>
           )}
+            </div>
+          </div>
         </div>
-      </section>
-
-      {/* Final CTA */}
-      <section className="wrap muh-section muh-final-cta" aria-label="Final Muhurtham CTA">
-        <div className="muh-final-card">
-          <h2>
-            {isEn
-              ? 'Begin Your Sacred Journey with Divine Blessings'
-              : 'దైవాశీస్సులతో మీ పవిత్ర యాత్రను ప్రారంభించండి'}
-          </h2>
-          <p>
-            {isEn
-              ? 'Let every important milestone in your life begin with an auspicious Muhurtham.'
-              : 'జీవితంలోని ప్రతి ముఖ్య మైలురాయి శుభ ముహూర్తంతో ప్రారంభం కావాలి.'}
-          </p>
-          <button type="button" className="btn primary" onClick={scrollToForm}>
-            {isEn ? 'Request Your Muhurtham' : 'మీ ముహూర్తాన్ని అభ్యర్థించండి'}
-          </button>
-        </div>
-      </section>
+      )}
     </div>
   );
 }

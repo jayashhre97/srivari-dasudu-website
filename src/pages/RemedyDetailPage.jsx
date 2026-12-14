@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
 import { REMEDIES_DATA, YOUTUBE_CHANNEL_URL } from '../data/remediesData';
+import { resolveVideoSource } from '../utils/videoPlayer';
 import { useLanguage } from '../context/LanguageContext';
 import { getRemedies } from '../utils/adminDataService';
 import { useCloudCollection } from '../hooks/useCloudSyncedData';
+import { sortRemediesInFixedOrder } from '../utils/sortSevas';
 import {
   getCategoryDesc,
   getCategorySubtitle,
@@ -29,7 +31,8 @@ export default function RemedyDetailPage({ remedyId, onNavigate, onBook }) {
     'srivari_remedies',
     REMEDIES_DATA,
     getRemedies,
-    'srivari-remedies-updated'
+    'srivari-remedies-updated',
+    { sortFn: sortRemediesInFixedOrder }
   );
   const remedy = remediesList.find((r) => r.id === remedyId) || remediesList[0];
   const items = remedy.items || [];
@@ -101,7 +104,7 @@ export default function RemedyDetailPage({ remedyId, onNavigate, onBook }) {
                     onKeyDown={(e) => e.key === 'Enter' && viewRemedy(item)}
                   >
                     <img
-                      src={cardImage(index)}
+                      src={resolveVideoSource(item).thumbnailUrl || cardImage(index)}
                       alt={title}
                       className="remedy-card-img"
                       loading="lazy"

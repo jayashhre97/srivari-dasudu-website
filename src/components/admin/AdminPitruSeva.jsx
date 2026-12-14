@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { PITRU_SERVICES } from '../../data/pitruSevaData';
 import { getPitruSevaServices, savePitruSevaService, deletePitruSevaService } from '../../utils/adminDataService';
+import { sortSevasAlphabetically } from '../../utils/sortSevas';
 import {
   DEFAULT_SERVICE_PRICE,
   getAllServicePrices,
@@ -49,9 +50,9 @@ export default function AdminPitruSeva() {
   const getInitialItems = () => {
     try {
       const local = localStorage.getItem('srivari_pitru_seva');
-      return local ? JSON.parse(local) : PITRU_SERVICES;
+      return sortSevasAlphabetically(local ? JSON.parse(local) : PITRU_SERVICES);
     } catch {
-      return PITRU_SERVICES;
+      return sortSevasAlphabetically(PITRU_SERVICES);
     }
   };
 
@@ -69,9 +70,10 @@ export default function AdminPitruSeva() {
     try {
       const data = await getPitruSevaServices();
       if (data && data.length > 0) {
-        setItems(data);
-        setPriceDrafts(buildDraftMap(data));
-        localStorage.setItem('srivari_pitru_seva', JSON.stringify(data));
+        const sorted = sortSevasAlphabetically(data);
+        setItems(sorted);
+        setPriceDrafts(buildDraftMap(sorted));
+        localStorage.setItem('srivari_pitru_seva', JSON.stringify(sorted));
         window.dispatchEvent(new Event('srivari-pitru-updated'));
       }
     } catch {
@@ -80,8 +82,9 @@ export default function AdminPitruSeva() {
   };
 
   const persistPitruUpdate = async (itemToSave, updatedList, okMsg) => {
-    setItems(updatedList);
-    localStorage.setItem('srivari_pitru_seva', JSON.stringify(updatedList));
+    const sorted = sortSevasAlphabetically(updatedList);
+    setItems(sorted);
+    localStorage.setItem('srivari_pitru_seva', JSON.stringify(sorted));
     window.dispatchEvent(new Event('srivari-pitru-updated'));
     setPriceDrafts((prev) => ({ ...prev, [itemToSave.id]: buildDraftFromItem(itemToSave) }));
     setDirtyRows((prev) => ({ ...prev, [itemToSave.id]: false }));
@@ -177,6 +180,10 @@ export default function AdminPitruSeva() {
   };
 
   const handleEditClick = (item) => {
+    if (editingItem?.id === item.id) {
+      setEditingItem(null);
+      return;
+    }
     const draft = buildDraftFromItem(item);
     setEditingItem({
       ...item,
@@ -185,22 +192,15 @@ export default function AdminPitruSeva() {
     });
   };
 
-  return (
-    <div className="admin-section-container">
-      <div className="admin-actions-bar">
-        <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
-          {pick('+ Add Pitru Seva Service', '+ కొత్త పితృ సేవను జోడించండి')}
-        </button>
-        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
-      </div>
+  const isEditingExisting = Boolean(editingItem && items.some((i) => i.id === editingItem.id));
 
-      {editingItem && (
-        <form onSubmit={handleSave} className="admin-form-card">
-          <h3>
-            {items.some((i) => i.id === editingItem.id)
-              ? pick('Edit Pitru Seva Service', 'పితృ సేవ సవరించండి')
-              : pick('New Pitru Seva Service', 'కొత్త పితృ సేవ')}
-          </h3>
+  const renderEditForm = () => (
+    <form onSubmit={handleSave} className="admin-form-card">
+      <h3>
+        {isEditingExisting
+          ? pick('Edit Pitru Seva Service', 'పితృ సేవ సవరించండి')
+          : pick('New Pitru Seva Service', 'కొత్త పితృ సేవ')}
+      </h3>
 
           <AdminBilingualField
             labelEn="Title (English):"
@@ -302,12 +302,23 @@ export default function AdminPitruSeva() {
             rows={2}
           />
 
-          <div className="admin-form-btns">
-            <button type="submit" className="admin-btn admin-btn-success">{label('save')}</button>
-            <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingItem(null)}>{label('cancel')}</button>
-          </div>
-        </form>
-      )}
+      <div className="admin-form-btns">
+        <button type="submit" className="admin-btn admin-btn-success">{label('save')}</button>
+        <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingItem(null)}>{label('cancel')}</button>
+      </div>
+    </form>
+  );
+
+  return (
+    <div className="admin-section-container">
+      <div className="admin-actions-bar">
+        <button className="admin-btn admin-btn-primary" onClick={handleAddNew}>
+          {pick('+ Add Pitru Seva Service', '+ కొత్త పితృ సేవను జోడించండి')}
+        </button>
+        {statusMsg && <span className="admin-status-badge">{statusMsg}</span>}
+      </div>
+
+      {editingItem && !isEditingExisting && renderEditForm()}
 
       <div className="admin-table-wrap">
         <table className="admin-table">
@@ -326,9 +337,10 @@ export default function AdminPitruSeva() {
               const isDirty = Boolean(dirtyRows[item.id]);
 
               return (
-                <tr key={item.id}>
-                  <td>
-                    <strong>{item.title}</strong>
+                <React.Fragment key={item.id}>
+                  <tr>
+                    <td>
+                      <strong>{item.title}</strong>
                     <div style={{ fontSize: '0.85em', color: '#666' }}>{item.titleTe}</div>
                   </td>
                   <td>{item.subtitle}</td>
@@ -386,7 +398,7 @@ export default function AdminPitruSeva() {
                       className="admin-btn admin-btn-sm"
                       onClick={() => handleEditClick(item)}
                     >
-                      {label('edit')}
+                      {editingItem?.id === item.id ? pick('Close', 'మూసివేయండి') : label('edit')}
                     </button>
                     <button
                       className="admin-btn admin-btn-sm admin-btn-danger"
@@ -396,7 +408,13 @@ export default function AdminPitruSeva() {
                       {label('delete')}
                     </button>
                   </td>
-                </tr>
+                  </tr>
+                  {editingItem?.id === item.id && (
+                    <tr className="admin-inline-edit-row">
+                      <td colSpan={4}>{renderEditForm()}</td>
+                    </tr>
+                  )}
+                </React.Fragment>
               );
             })}
           </tbody>

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import LotusDivider from './LotusDivider';
 import { VEDIC_DATA, VEDIC_CURRICULUM_STEPS, GURUKUL_PILLARS, DAILY_ROUTINE } from '../data/vedicData';
 import { useLanguage } from '../context/LanguageContext';
@@ -7,7 +7,7 @@ import { useCloudCollection } from '../hooks/useCloudSyncedData';
 
 export default function VedicSchoolView({ onNavigate, onBook }) {
   const { t, isEn } = useLanguage();
-  const formRef = useRef(null);
+  const [isEnrollOpen, setIsEnrollOpen] = useState(false);
   const vedicList = useCloudCollection(
     'srivari_vedic_data',
     VEDIC_DATA,
@@ -42,6 +42,20 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
   const [submittedData, setSubmittedData] = useState(null);
   const [showRoutine, setShowRoutine] = useState(false);
 
+  useEffect(() => {
+    if (!isEnrollOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setIsEnrollOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isEnrollOpen]);
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -75,10 +89,10 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
       ...prev,
       selectedVeda: mappedVeda
     }));
-
-    if (formRef.current) {
-      formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    setFormErrors({});
+    setSubmitError(null);
+    setSubmittedData(null);
+    setIsEnrollOpen(true);
   };
 
   const validateForm = () => {
@@ -194,10 +208,6 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
 
       setSubmittedData(record);
       setIsSubmitting(false);
-
-      if (formRef.current) {
-        formRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
     } catch (err) {
       setIsSubmitting(false);
       setSubmitError(t('vedic.submitFail'));
@@ -257,9 +267,9 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
           <button
             type="button"
             className="btn primary vedic-announcement-btn"
-            onClick={() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            onClick={() => handleEnrollVeda('')}
           >
-            {isEn ? 'Enroll Now ↓' : 'ఇప్పుడే నమోదు చేయండి ↓'}
+            {isEn ? 'Enroll Now' : 'ఇప్పుడే నమోదు చేయండి'}
           </button>
         </div>
       </section>
@@ -457,28 +467,79 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
         </div>
       </section>
 
-      <section ref={formRef} id="admission-form" className="wrap vedic-form-section" aria-label="Admission Form">
-        <div className="vedic-form-wrapper">
-          <div className="form-corner corner-tl" aria-hidden="true" />
-          <div className="form-corner corner-tr" aria-hidden="true" />
-          <div className="form-corner corner-bl" aria-hidden="true" />
-          <div className="form-corner corner-br" aria-hidden="true" />
-
-          <div className="vedic-form-header">
-            <div className="form-badge">
-              <span className="badge-star">✦</span>
-              <span>{t('vedic.formBadge')}</span>
-              <span className="badge-star">✦</span>
+      <section className="wrap vedic-footer-contact" aria-label="Gurukul Contact Information">
+        <div className="vedic-contact-box">
+          <h3 className="contact-box-title">{t('vedic.contactTitle')}</h3>
+          <p className="contact-box-sub">{t('vedic.contactSub')}</p>
+          <div className="contact-details-grid">
+            <div>
+              <strong>📍 {t('vedic.contactLoc')}</strong><br />
+              {t('vedic.contactLocVal')}
             </div>
-
-            <h2 className="vedic-form-title">{t('vedic.formTitle')}</h2>
-
-            <div className="vedic-form-session-tag">
-              {isEn ? 'Admissions Open From : April – May 2027' : 'ప్రవేశాలు ప్రారంభం: ఏప్రిల్ – మే 2027'}
+            <div>
+              <strong>📞 {t('vedic.contactHelp')}</strong><br />
+              +91 90141 59790 (9:00 AM – 6:00 PM)
             </div>
-
-            <p className="vedic-form-desc">{t('vedic.formDesc')}</p>
+            <div>
+              <strong>✉ {t('vedic.contactEmail')}</strong><br />
+              srivaridasuduofficial@gmail.com
+            </div>
           </div>
+        </div>
+      </section>
+
+      {isEnrollOpen && (
+        <div
+          className="modal-overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsEnrollOpen(false);
+          }}
+        >
+          <div
+            className="modal-dialog booking-modal-wide"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('vedic.formTitle')}
+            style={{ maxWidth: 740 }}
+          >
+            <div className="dhead" style={{ flexShrink: 0 }}>
+              <div>
+                <div style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: '#8A641A', fontWeight: 700, marginBottom: 2 }}>
+                  ✦ {t('vedic.formBadge')} ✦
+                </div>
+                <h3 style={{ margin: 0 }}>{t('vedic.formTitle')}</h3>
+              </div>
+              <button
+                type="button"
+                className="ib"
+                onClick={() => setIsEnrollOpen(false)}
+                aria-label={isEn ? 'Close' : 'మూసివేయండి'}
+                title={isEn ? 'Close' : 'మూసివేయండి'}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div
+              className="vedic-form-wrapper"
+              style={{
+                border: 'none',
+                boxShadow: 'none',
+                borderRadius: 0,
+                margin: 0,
+                padding: '20px 24px 26px',
+                flex: '1 1 auto',
+                minHeight: 0,
+                overflowY: 'auto',
+                WebkitOverflowScrolling: 'touch'
+              }}
+            >
+              <div className="vedic-form-header" style={{ marginBottom: 16 }}>
+                <div className="vedic-form-session-tag">
+                  {isEn ? 'Admissions Open From : April – May 2027' : 'ప్రవేశాలు ప్రారంభం: ఏప్రిల్ – మే 2027'}
+                </div>
+                <p className="vedic-form-desc">{t('vedic.formDesc')}</p>
+              </div>
 
           {submittedData ? (
             <div className="vedic-success-card">
@@ -887,29 +948,10 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
               </div>
             </form>
           )}
-        </div>
-      </section>
-
-      <section className="wrap vedic-footer-contact" aria-label="Gurukul Contact Information">
-        <div className="vedic-contact-box">
-          <h3 className="contact-box-title">{t('vedic.contactTitle')}</h3>
-          <p className="contact-box-sub">{t('vedic.contactSub')}</p>
-          <div className="contact-details-grid">
-            <div>
-              <strong>📍 {t('vedic.contactLoc')}</strong><br />
-              {t('vedic.contactLocVal')}
-            </div>
-            <div>
-              <strong>📞 {t('vedic.contactHelp')}</strong><br />
-              +91 90141 59790 (9:00 AM – 6:00 PM)
-            </div>
-            <div>
-              <strong>✉ {t('vedic.contactEmail')}</strong><br />
-              srivaridasuduofficial@gmail.com
             </div>
           </div>
         </div>
-      </section>
+      )}
     </div>
   );
 }

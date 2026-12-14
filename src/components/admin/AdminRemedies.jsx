@@ -4,6 +4,7 @@ import { getRemedies, saveRemedy, deleteRemedy } from '../../utils/adminDataServ
 import AdminImageField from './AdminImageField';
 import AdminBilingualField from './AdminBilingualField';
 import AdminVideoField from './AdminVideoField';
+import { sortRemediesInFixedOrder } from '../../utils/sortSevas';
 
 export default function AdminRemedies() {
   const [categories, setCategories] = useState(REMEDY_CATEGORIES);
@@ -11,9 +12,9 @@ export default function AdminRemedies() {
   const getInitialRemedies = () => {
     try {
       const local = localStorage.getItem('srivari_remedies');
-      return local ? JSON.parse(local) : REMEDIES_DATA;
+      return sortRemediesInFixedOrder(local ? JSON.parse(local) : REMEDIES_DATA);
     } catch (e) {
-      return REMEDIES_DATA;
+      return sortRemediesInFixedOrder(REMEDIES_DATA);
     }
   };
 
@@ -32,8 +33,9 @@ export default function AdminRemedies() {
     try {
       const data = await getRemedies();
       if (data && data.length > 0) {
-        setRemedies(data);
-        localStorage.setItem('srivari_remedies', JSON.stringify(data));
+        const sorted = sortRemediesInFixedOrder(data);
+        setRemedies(sorted);
+        localStorage.setItem('srivari_remedies', JSON.stringify(sorted));
       }
     } catch (e) {}
   };
@@ -67,7 +69,11 @@ export default function AdminRemedies() {
     if (exists) {
       updatedItems = updatedItems.map((it) => (it.no === editingItem.no ? editingItem : it));
     } else {
-      updatedItems.push(editingItem);
+      const newItem = {
+        ...editingItem,
+        createdAt: editingItem.createdAt || new Date().toISOString()
+      };
+      updatedItems = [newItem, ...updatedItems];
     }
 
     const updatedCategory = { ...currentCategoryData, items: updatedItems };
@@ -100,9 +106,14 @@ export default function AdminRemedies() {
   };
 
   const handleAddNewItem = () => {
-    const nextNo = (currentCategoryData?.items?.length || 0) + 1;
+    const maxGlobalNo = remedies.reduce(
+      (max, cat) => Math.max(max, ...(cat.items || []).map((i) => Number(i.no) || 0)),
+      100
+    );
+    const nextNo = maxGlobalNo + 1;
     setEditingItem({
       no: nextNo,
+      isCustom: true,
       title: '',
       titleEn: '',
       titleTe: '',
@@ -196,10 +207,10 @@ export default function AdminRemedies() {
             </form>
           )}
 
-          {/* Edit Remedy Sub-Item */}
-          {editingItem && (
+          {/* Add New Remedy Sub-Item */}
+          {editingItem && !currentCategoryData.items?.some((i) => i.no === editingItem.no) && (
             <form onSubmit={handleSaveSubItem} className="admin-form-card" style={{ marginTop: '20px' }}>
-              <h3>{currentCategoryData.items?.some(i => i.no === editingItem.no) ? `Edit Remedy #${editingItem.no}` : 'New Remedy Item'}</h3>
+              <h3>New Remedy Item</h3>
               <div className="admin-form-group">
                 <label>Title (Telugu / Primary):</label>
                 <input
@@ -253,28 +264,81 @@ export default function AdminRemedies() {
               </thead>
               <tbody>
                 {(currentCategoryData.items || []).map((it) => (
-                  <tr key={it.no}>
-                    <td><strong>{it.no}</strong></td>
-                    <td>
-                      <div><strong>{it.title}</strong></div>
-                      <div style={{ fontSize: '0.85em', color: '#666', maxWidth: '400px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {it.description}
-                      </div>
-                    </td>
-                    <td>
-                      {it.youtubeId ? (
-                        <a href={`https://youtu.be/${it.youtubeId}`} target="_blank" rel="noreferrer" style={{ color: '#0066cc' }}>
-                          <code>{it.youtubeId}</code>
-                        </a>
-                      ) : (
-                        <span style={{ color: '#999' }}>None</span>
-                      )}
-                    </td>
-                    <td>
-                      <button className="admin-btn admin-btn-sm" onClick={() => setEditingItem(it)}>Edit</button>
-                      <button className="admin-btn admin-btn-sm admin-btn-danger" style={{ marginLeft: '6px' }} onClick={() => handleDeleteSubItem(it.no)}>Delete</button>
-                    </td>
-                  </tr>
+                  <React.Fragment key={it.no}>
+                    <tr>
+                      <td><strong>{it.no}</strong></td>
+                      <td>
+                        <div><strong>{it.title}</strong></div>
+                        <div style={{ fontSize: '0.85em', color: '#666', maxWidth: '400px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {it.description}
+                        </div>
+                      </td>
+                      <td>
+                        {it.youtubeId ? (
+                          <a href={`https://youtu.be/${it.youtubeId}`} target="_blank" rel="noreferrer" style={{ color: '#0066cc' }}>
+                            <code>{it.youtubeId}</code>
+                          </a>
+                        ) : (
+                          <span style={{ color: '#999' }}>None</span>
+                        )}
+                      </td>
+                      <td>
+                        <button
+                          className="admin-btn admin-btn-sm"
+                          onClick={() => setEditingItem(editingItem?.no === it.no ? null : it)}
+                        >
+                          {editingItem?.no === it.no ? 'Close' : 'Edit'}
+                        </button>
+                        <button className="admin-btn admin-btn-sm admin-btn-danger" style={{ marginLeft: '6px' }} onClick={() => handleDeleteSubItem(it.no)}>Delete</button>
+                      </td>
+                    </tr>
+                    {editingItem?.no === it.no && (
+                      <tr className="admin-inline-edit-row">
+                        <td colSpan={4}>
+                          <form onSubmit={handleSaveSubItem} className="admin-form-card">
+                            <h3>Edit Remedy #{editingItem.no}</h3>
+                            <div className="admin-form-group">
+                              <label>Title (Telugu / Primary):</label>
+                              <input
+                                type="text"
+                                value={editingItem.title || ''}
+                                onChange={(e) => setEditingItem({ ...editingItem, title: e.target.value })}
+                                required
+                                className="admin-input"
+                              />
+                            </div>
+                            <AdminVideoField
+                              label="Remedy Video (YouTube URL / ID or Upload Video to Cloudflare R2)"
+                              value={editingItem.videoUrl || editingItem.youtubeUrl || editingItem.youtubeId || ''}
+                              folder="remedies"
+                              onChange={({ url, youtubeId, provider }) =>
+                                setEditingItem((prev) => ({
+                                  ...prev,
+                                  videoUrl: url,
+                                  youtubeId,
+                                  youtubeUrl: youtubeId ? `https://youtu.be/${youtubeId}` : '',
+                                  videoProvider: provider
+                                }))
+                              }
+                            />
+                            <div className="admin-form-group">
+                              <label>Description:</label>
+                              <textarea
+                                rows="3"
+                                value={editingItem.description || ''}
+                                onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
+                                className="admin-input"
+                              />
+                            </div>
+                            <div className="admin-form-btns">
+                              <button type="submit" className="admin-btn admin-btn-success">Save Item</button>
+                              <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditingItem(null)}>Cancel</button>
+                            </div>
+                          </form>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>
