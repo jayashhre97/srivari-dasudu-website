@@ -290,29 +290,6 @@ export default function BookingModal({
       if (typeof onBooked === 'function') onBooked();
     }
 
-    const msg = buildWhatsAppMessage(paymentNote);
-    setSummary(
-      isOnRequest
-        ? isEn
-          ? `${serviceName} on ${formData.date} — Request sent to Admin${isKamyamu ? ` (${samagriLabel})` : ''} for ${formData.name}.`
-          : `${serviceName} ${t('booking.summaryOn')} ${formData.date} — అభ్యర్థన అడ్మిన్‌కు పంపబడింది${isKamyamu ? ` (${samagriLabel})` : ''} ${t('booking.summaryFor')} ${formData.name}.`
-        : isKamyamu
-          ? isEn
-            ? `${serviceName} on ${formData.date} — ${amountLabel} (${samagriLabel}) for ${formData.name}.`
-            : `${serviceName} ${t('booking.summaryOn')} ${formData.date} — ${amountLabel} (${samagriLabel}) ${t('booking.summaryFor')} ${formData.name}.`
-          : isSamuhika
-            ? isEn
-              ? `${serviceName}${formData.date ? ` on ${formatHavanamDate(formData.date)}` : ''} seat booked${isFixedPrice ? ` (${amountLabel} paid)` : ''} for ${formData.name}.`
-              : `${serviceName}${formData.date ? ` (${formatHavanamDate(formData.date, 'te-IN')})` : ''} సీటు ${formData.name} కోసం బుక్ అయింది${isFixedPrice ? ` (${amountLabel} చెల్లించబడింది)` : ''}.`
-            : isFixedPrice
-              ? isEn
-                ? `${serviceName} on ${formData.date} — Paid ${amountLabel} for ${formData.name}.`
-                : `${serviceName} ${t('booking.summaryOn')} ${formData.date} — ${amountLabel} చెల్లింపు ${t('booking.summaryFor')} ${formData.name}.`
-              : isEn
-                ? `${serviceName} on ${formData.date} for ${formData.name}.`
-                : `${serviceName} ${t('booking.summaryOn')} ${formData.date} ${t('booking.summaryFor')} ${formData.name}.`
-    );
-    setWhatsappUrl(`https://wa.me/919014159790?text=${encodeURIComponent(msg)}`);
     setSubmitted(true);
     setStep('done');
   };
@@ -592,20 +569,19 @@ export default function BookingModal({
               </div>
             )}
             <div className="booking-success-actions">
-              <a
-                className="btn primary btn-full booking-wa-btn"
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t('booking.openWa')}
-              </a>
               <button
                 type="button"
-                className="btn ghost btn-full booking-copy-btn"
+                className="btn primary btn-full booking-copy-btn"
                 onClick={() => handleCopy('summary', summary)}
               >
                 {copied === 'summary' ? t('contact.copied') : t('booking.copy')}
+              </button>
+              <button
+                type="button"
+                className="btn ghost btn-full"
+                onClick={onClose}
+              >
+                {isEn ? 'Done' : 'పూర్తయింది'}
               </button>
             </div>
           </div>

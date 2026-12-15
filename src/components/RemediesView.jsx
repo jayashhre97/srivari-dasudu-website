@@ -42,8 +42,33 @@ export default function RemediesView({ onNavigate, onBook }) {
 
       <section className="remedies-intro-section" aria-label="Sacred Remedies Categories">
         <div className="remedies-container">
-          {/* Quick Navigation Category Horizontal Scroll Tabs */}
+          {/* Quick Navigation Category Horizontal Scroll Tabs (Desktop) & Dropdown (Mobile) */}
           <div className="remedies-tabs-container">
+            <div className="remedies-mobile-select-wrap">
+              <label htmlFor="remedies-mobile-category-select" className="remedies-mobile-select-label">
+                {isEn ? 'Select Remedy Category' : 'పరిహార వర్గాన్ని ఎంచుకోండి'}
+              </label>
+              <select
+                id="remedies-mobile-category-select"
+                className="remedies-mobile-select"
+                value={activeTab}
+                onChange={(e) => setActiveTab(e.target.value)}
+              >
+                <option value="all">
+                  {isEn ? 'All Categories' : 'అన్ని వర్గాలు'} ({remediesList.length})
+                </option>
+                {remediesList.map((rem) => {
+                  const title = getCategoryTitle(rem, isEn);
+                  const count = rem.items?.length || 0;
+                  return (
+                    <option key={rem.id} value={rem.id}>
+                      {title} ({count})
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+
             <div className="remedies-tabs-scroll" role="tablist" aria-label="Remedy Categories Quick Navigation">
               <button
                 type="button"

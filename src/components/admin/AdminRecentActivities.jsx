@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { getRecentActivities, saveRecentActivity, deleteRecentActivity } from '../../utils/adminDataService';
 import AdminImageField from './AdminImageField';
+import AdminVideoField from './AdminVideoField';
 import AdminBilingualField from './AdminBilingualField';
+import { resolveVideoSource } from '../../utils/videoPlayer';
 import { useAdminI18n } from '../../utils/adminI18n';
 
 const DEFAULT_ACTIVITIES = [
@@ -44,7 +46,8 @@ export default function AdminRecentActivities() {
   const getInitialItems = () => {
     try {
       const local = localStorage.getItem('srivari_recent_activities');
-      return local ? JSON.parse(local) : DEFAULT_ACTIVITIES;
+      const parsed = local ? JSON.parse(local) : null;
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_ACTIVITIES;
     } catch (e) {
       return DEFAULT_ACTIVITIES;
     }
@@ -58,9 +61,22 @@ export default function AdminRecentActivities() {
   const loadData = async () => {
     try {
       const data = await getRecentActivities();
-      if (data && data.length > 0) {
-        setItems(data);
-        localStorage.setItem('srivari_recent_activities', JSON.stringify(data));
+      if (Array.isArray(data) && data.length > 0) {
+        const hasAnyDefault = DEFAULT_ACTIVITIES.some((def) => data.some((d) => d.id === def.id));
+        if (!hasAnyDefault) {
+          const merged = [...data, ...DEFAULT_ACTIVITIES];
+          setItems(merged);
+          localStorage.setItem('srivari_recent_activities', JSON.stringify(merged));
+          // Seed defaults into Cloudflare D1 so live site keeps all cards
+          Promise.all(DEFAULT_ACTIVITIES.map((def) => saveRecentActivity(def.id, def).catch(() => {})));
+        } else {
+          setItems(data);
+          localStorage.setItem('srivari_recent_activities', JSON.stringify(data));
+        }
+      } else {
+        setItems(DEFAULT_ACTIVITIES);
+        localStorage.setItem('srivari_recent_activities', JSON.stringify(DEFAULT_ACTIVITIES));
+        Promise.all(DEFAULT_ACTIVITIES.map((def) => saveRecentActivity(def.id, def).catch(() => {})));
       }
     } catch (e) {}
   };
@@ -72,16 +88,30 @@ export default function AdminRecentActivities() {
   const handleSave = async (e) => {
     e.preventDefault();
     setStatusMsg('Saving...');
-    const updated = items.map((it) => (it.id === editingItem.id ? editingItem : it));
-    if (!items.find((it) => it.id === editingItem.id)) {
-      updated.push(editingItem);
+    let itemToSave = { ...editingItem };
+    if (itemToSave.videoUrl && !itemToSave.image) {
+      const resolved = resolveVideoSource({ videoUrl: itemToSave.videoUrl });
+      if (resolved?.thumbnailUrl) {
+        itemToSave.image = resolved.thumbnailUrl;
+      }
+    }
+    const updated = items.map((it) => (it.id === itemToSave.id ? itemToSave : it));
+    if (!items.find((it) => it.id === itemToSave.id)) {
+      updated.push(itemToSave);
     }
     setItems(updated);
     localStorage.setItem('srivari_recent_activities', JSON.stringify(updated));
     window.dispatchEvent(new Event('recent-activities-updated'));
 
     try {
-      await saveRecentActivity(editingItem.id, editingItem);
+      await saveRecentActivity(itemToSave.id, itemToSave);
+      // Ensure any unseeded default items in state are also persisted to D1
+      const defaultsToSeed = updated.filter((it) =>
+        DEFAULT_ACTIVITIES.some((def) => def.id === it.id)
+      );
+      await Promise.all(
+        defaultsToSeed.map((def) => saveRecentActivity(def.id, def).catch(() => {}))
+      );
     } catch (err) {
       console.warn('Cloudflare sync failed, saved locally');
     }
@@ -109,8 +139,11 @@ export default function AdminRecentActivities() {
       type: 'custom',
       categoryEn: '',
       categoryTe: '',
+      descriptionEn: '',
+      descriptionTe: '',
       image: '',
-      targetPage: 'home'
+      videoUrl: '',
+      targetPage: 'spiritual-activities'
     });
   };
 
@@ -133,24 +166,56 @@ export default function AdminRecentActivities() {
             requiredTe
           />
 
+          <AdminBilingualField
+            labelEn="Description (English - Optional):"
+            labelTe="Description (Telugu - Optional):"
+            valueEn={editingItem.descriptionEn || ''}
+            valueTe={editingItem.descriptionTe || ''}
+            onChangeEn={(v) => setEditingItem((prev) => ({ ...prev, descriptionEn: v }))}
+            onChangeTe={(v) => setEditingItem((prev) => ({ ...prev, descriptionTe: v }))}
+            multiline
+            rows={2}
+            placeholderEn="Optional short description shown on Home page card..."
+            placeholderTe="హోమ్ పేజీ కార్డులో కనిపించే ఐచ్ఛిక వివరణ..."
+          />
+
           <AdminImageField
-            label="Image"
+            label={pick('Image (or Thumbnail if Video is added)', 'చిత్రం (వీడియో ఉంటే థంబ్‌నెయిల్)')}
             value={editingItem.image || ''}
-            onChange={(url) => setEditingItem({ ...editingItem, image: url })}
+            onChange={(url) => setEditingItem((prev) => ({ ...prev, image: url }))}
             folder="recent-activities"
-            required
+            required={!editingItem.videoUrl}
             placeholder="/images/cards/..."
           />
 
+          <AdminVideoField
+            label={pick('Video (Optional — YouTube URL or Upload Video for Home Page)', 'వీడియో (ఐచ్ఛికం — YouTube లింక్ లేదా వీడియో అప్‌లోడ్)')}
+            value={editingItem.videoUrl || ''}
+            onChange={({ url }) => setEditingItem((prev) => ({ ...prev, videoUrl: url }))}
+            folder="recent-activities"
+          />
+
           <div className="admin-form-group">
-            <label>Target Page Link (e.g. goseva, kamyamu, smartam, remedies):</label>
-            <input
-              type="text"
-              value={editingItem.targetPage || ''}
+            <label>{pick('Target Page (Where "View Details" opens):', 'లక్ష్య పేజీ ("View Details" క్లిక్ చేసినప్పుడు తెరిచే పేజీ):')}</label>
+            <select
+              value={editingItem.targetPage || 'spiritual-activities'}
               onChange={(e) => setEditingItem({ ...editingItem, targetPage: e.target.value })}
-              required
               className="admin-input"
-            />
+            >
+              <option value="spiritual-activities">{pick('Spiritual Activities', 'ఆధ్యాత్మిక కార్యక్రమాలు (Spiritual Activities)')}</option>
+              <option value="goseva">{pick('Gouseva', 'గోసేవ (Gouseva)')}</option>
+              <option value="kamyamu">{pick('Kamyamu Homams', 'కామ్యము హోమాలు (Kamyamu)')}</option>
+              <option value="smartam">{pick('Smartam', 'స్మార్తం (Smartam)')}</option>
+              <option value="smarta-seva">{pick('Samuhika Havanalu', 'సామూహిక హవనాలు (Samuhika Havanalu)')}</option>
+              <option value="pitru-seva">{pick('Pitru Seva', 'పితృ సేవ (Pitru Seva)')}</option>
+              <option value="muhurtham">{pick('Muhurtham', 'ముహూర్తం (Muhurtham)')}</option>
+              <option value="kynkara">{pick('Kynkara Prasadams', 'కైంకర్య (Kynkara)')}</option>
+              <option value="remedies">{pick('Remedies', 'పరిహారాలు (Remedies)')}</option>
+              <option value="vedic-school">{pick('Vedic School', 'వేద పాఠశాల (Vedic School)')}</option>
+              <option value="about">{pick('About Us', 'మా గురించి (About Us)')}</option>
+              <option value="contact">{pick('Contact', 'సంప్రదించండి (Contact)')}</option>
+              <option value="none">{pick('Popup Preview Only (Image / Video / Description)', 'పాప్-అప్ ప్రివ్యూ మాత్రమే')}</option>
+            </select>
           </div>
 
       <div className="admin-form-btns">
@@ -202,7 +267,19 @@ export default function AdminRecentActivities() {
                       onError={(e) => { e.target.style.display = 'none'; }}
                     />
                   </td>
-                  <td><strong>{act.categoryEn}</strong></td>
+                  <td>
+                    <strong>{act.categoryEn}</strong>
+                    {act.videoUrl && (
+                      <span style={{ marginLeft: 8, fontSize: '0.75rem', padding: '2px 6px', borderRadius: 6, background: '#E6F4EC', color: '#073B2A', fontWeight: 700 }}>
+                        🎬 Video
+                      </span>
+                    )}
+                    {act.descriptionEn && (
+                      <div style={{ fontSize: '0.78rem', color: '#5A6D62', marginTop: 3, maxWidth: 260, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {act.descriptionEn}
+                      </div>
+                    )}
+                  </td>
                   <td>{act.categoryTe}</td>
                   <td><code>{act.targetPage}</code></td>
                   <td>

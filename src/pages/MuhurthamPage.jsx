@@ -214,25 +214,15 @@ export default function MuhurthamPage() {
         `Payment Details: ${paymentNote}`
       ].filter(Boolean);
 
-      const url = `${WHATSAPP_BASE}${encodeURIComponent(lines.join('\n'))}`;
-      setSubmittedWhatsAppUrl(url);
       setSubmittedOnRequest(selectedOnRequest);
-      const opened = window.open(url, '_blank', 'noopener,noreferrer');
-      if (!opened && !selectedOnRequest) {
-        throw new Error(
-          isEn
-            ? 'Unable to open WhatsApp. Please allow pop-ups and try again.'
-            : 'WhatsApp తెరవలేకపోయాం. పాప్-అప్‌లను అనుమతించి మళ్లీ ప్రయత్నించండి.'
-        );
-      }
       setSubmitted(true);
       setFormStep('details');
     } catch (err) {
       setSubmitError(
         err?.message ||
           (isEn
-            ? 'Submission failed. Please try again or contact us on WhatsApp.'
-            : 'సమర్పణ విఫలమైంది. మళ్లీ ప్రయత్నించండి లేదా WhatsAppలో సంప్రదించండి.')
+            ? 'Submission failed. Please try again.'
+            : 'సమర్పణ విఫలమైంది. దయచేసి మళ్లీ ప్రయత్నించండి.')
       );
     } finally {
       setIsSubmitting(false);
@@ -533,34 +523,18 @@ export default function MuhurthamPage() {
             <div className="muh-success-card" role="status">
               <div className="muh-success-icon">✓</div>
               <h3>
-                {submittedOnRequest
-                  ? isEn
-                    ? 'Request Sent to Admin'
-                    : 'అభ్యర్థన అడ్మిన్‌కు పంపబడింది'
-                  : isEn
-                    ? 'Request Ready on WhatsApp'
-                    : 'WhatsAppలో అభ్యర్థన సిద్ధం'}
+                {isEn ? 'Request Submitted' : 'అభ్యర్థన సమర్పించబడింది'}
               </h3>
               <p>
                 {submittedOnRequest
                   ? isEn
-                    ? 'Your Muhurtham request has been sent to Admin automatically (no upfront payment required). You can also message us on WhatsApp below.'
-                    : 'మీ ముహూర్త అభ్యర్థన అడ్మిన్‌కు స్వయంచాలకంగా పంపబడింది (ముందస్తు చెల్లింపు అవసరం లేదు). కావాలంటే WhatsAppలో కూడా సందేశం పంపవచ్చు.'
+                    ? 'Your Muhurtham request has been submitted and sent to our email (no upfront payment required). Our priest will review and contact you.'
+                    : 'మీ ముహూర్త అభ్యర్థన సమర్పించబడి మా ఈమెయిల్‌కు పంపబడింది (ముందస్తు చెల్లింపు అవసరం లేదు). మా ఆచార్యులు మిమ్మల్ని సంప్రదిస్తారు.'
                   : isEn
-                    ? 'WhatsApp has been opened with your Muhurtham request details. Please send the message to confirm with our priest.'
-                    : 'మీ ముహూర్త అభ్యర్థన వివరాలతో WhatsApp తెరవబడింది. ఆచార్యులకు సందేశం పంపి నిర్ధారించండి.'}
+                    ? 'Your Muhurtham request and payment details have been submitted and sent to our email. Our priest will review and contact you shortly.'
+                    : 'మీ ముహూర్త అభ్యర్థన మరియు చెల్లింపు వివరాలు సమర్పించబడి మా ఈమెయిల్‌కు పంపబడ్డాయి. మా ఆచార్యులు త్వరలో మిమ్మల్ని సంప్రదిస్తారు.'}
               </p>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-                {submittedWhatsAppUrl && (
-                  <a
-                    href={submittedWhatsAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn primary"
-                  >
-                    {isEn ? 'Open WhatsApp' : 'WhatsApp తెరవండి'}
-                  </a>
-                )}
                 <button
                   type="button"
                   className="btn ghost"

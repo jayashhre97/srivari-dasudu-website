@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { SMARTAM_FUNCTIONS } from '../../data/smartamData';
 import { getSmartamFunctions, saveSmartamFunction, deleteSmartamFunction } from '../../utils/adminDataService';
 import { sortSevasAlphabetically } from '../../utils/sortSevas';
+import AdminDurationField from './AdminDurationField';
 import {
   DEFAULT_SERVICE_PRICE,
   getAllServicePrices,
@@ -223,15 +224,13 @@ export default function AdminSmartam() {
           />
 
           <div className="admin-form-row">
-            <div className="admin-form-group">
-              <label>Duration (English):</label>
-              <input
-                type="text"
-                value={editingItem.duration || ''}
-                onChange={(e) => setEditingItem({ ...editingItem, duration: e.target.value })}
-                className="admin-input"
-              />
-            </div>
+            <AdminDurationField
+              valueEn={editingItem.duration || ''}
+              valueTe={editingItem.durationTe || ''}
+              onChange={({ duration, durationTe }) =>
+                setEditingItem((prev) => ({ ...prev, duration, durationTe }))
+              }
+            />
             <div className="admin-form-group">
               <label>Location (English):</label>
               <input

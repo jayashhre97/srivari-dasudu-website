@@ -281,28 +281,6 @@ export default function RemedyItemPage({ categoryId, itemNo, onNavigate, onBook 
                 </article>
               ))}
             </div>
-
-            <div className="remedy-item-desc-actions">
-              <button
-                type="button"
-                className="btn primary"
-                onClick={() => onBook(`${categoryTitle} — ${itemTitle}`)}
-              >
-                {t('remedies.bookGuidance')}
-              </button>
-              <a
-                href={`https://wa.me/919014159790?text=${encodeURIComponent(
-                  isEn
-                    ? `Namaskaram Acharyulu Garu,\nI watched the remedy video and need guidance.\n\nCategory: ${categoryTitle}\nRemedy No: ${item.no}\nRemedy: ${itemTitle}`
-                    : `నమస్కారం ఆచార్యులు గారు,\nపరిహారం వీడియో చూశాను. మార్గదర్శనం కావాలి.\n\nవర్గం: ${categoryTitle}\nపరిహారం సంఖ్య: ${item.no}\nపరిహారం: ${itemTitle}`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn ghost"
-              >
-                {t('remedies.waEnquiry')}
-              </a>
-            </div>
           </article>
 
           <div className="remedy-item-more-row">

@@ -3,6 +3,7 @@ import Marquee from './components/Marquee';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
+import { applyPageSeo } from './utils/seoConfig';
 
 // Dedicated React Pages
 import HomePage from './pages/HomePage';
@@ -95,6 +96,16 @@ export default function App() {
     window.addEventListener('hashchange', handleLocationChange);
     return () => window.removeEventListener('hashchange', handleLocationChange);
   }, []);
+
+  useEffect(() => {
+    const custom = {};
+    if (currentPage === 'remedy-detail' && currentRemedyId) {
+      custom.path = `/#/remedy/${currentRemedyId}`;
+    } else if (currentPage === 'remedy-item' && currentRemedyId && currentRemedyItemNo) {
+      custom.path = `/#/remedy/${currentRemedyId}/${currentRemedyItemNo}`;
+    }
+    applyPageSeo(currentPage, custom);
+  }, [currentPage, currentRemedyId, currentRemedyItemNo]);
 
   const navigateTo = (page) => {
     const lower = page.toLowerCase();

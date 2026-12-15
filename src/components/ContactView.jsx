@@ -3,6 +3,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { getContactInfo } from '../utils/adminDataService';
 import { useCloudDocument } from '../hooks/useCloudSyncedData';
 import LocationMapEmbed, { GOOGLE_MAPS_DIRECTIONS_URL } from './LocationMapEmbed';
+import { sendWeb3FormsEmail } from '../utils/emailService';
 
 const DEFAULT_CONTACT_INFO = {
   phoneDisplay: '+91 90141 59790',
@@ -81,6 +82,8 @@ export default function ContactView({ onBook }) {
   ];
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
+  const [sending, setSending] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [copiedField, setCopiedField] = useState('');
   const [selectedDonation, setSelectedDonation] = useState('goseva');
@@ -121,25 +124,35 @@ export default function ContactView({ onBook }) {
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
 
-    const text = [
-      'Namaskaram Acharyulu Garu,',
-      'I would like to submit an enquiry through the Contact page.',
-      '',
-      `Name: ${form.name.trim()}`,
-      `Phone: ${form.phone.trim()}`,
-      form.email ? `Email: ${form.email.trim()}` : null,
-      `Subject: ${form.subject}`,
-      `Message: ${form.message.trim()}`
-    ]
-      .filter(Boolean)
-      .join('\n');
+    setSending(true);
+    setSubmitError('');
+    const res = await sendWeb3FormsEmail({
+      subject: `[Website Enquiry] ${form.subject} — ${form.name.trim()}`,
+      fromName: form.name.trim(),
+      replyTo: form.email.trim() || undefined,
+      fields: {
+        Name: form.name.trim(),
+        Phone: form.phone.trim(),
+        Email: form.email.trim(),
+        Subject: form.subject,
+        Message: form.message.trim()
+      }
+    });
+    setSending(false);
 
-    window.open(`${WHATSAPP_BASE}${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-    setSubmitted(true);
+    if (res?.ok) {
+      setSubmitted(true);
+    } else {
+      setSubmitError(
+        isEn
+          ? 'Could not send enquiry right now. Please try again.'
+          : 'ప్రస్తుతం విచారణ పంపడం సాధ్యం కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.'
+      );
+    }
   };
 
   const handleCopy = async (key, value) => {
@@ -346,8 +359,13 @@ export default function ContactView({ onBook }) {
                   )}
                 </div>
 
-                <button type="submit" className="btn primary btn-full contact-submit-btn">
-                  {t('contact.submit')}
+                {submitError && (
+                  <div className="error-text" role="alert" style={{ marginBottom: 10 }}>
+                    {submitError}
+                  </div>
+                )}
+                <button type="submit" className="btn primary btn-full contact-submit-btn" disabled={sending}>
+                  {sending ? (isEn ? 'Sending...' : 'పంపబడుతోంది...') : t('contact.submit')}
                 </button>
                 <p className="contact-form-hint">{t('contact.formHint')}</p>
               </form>

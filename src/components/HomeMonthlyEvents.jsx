@@ -1,9 +1,21 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { KAMYAMU_HOMAMS } from '../data/kamyamuData';
+import { SMARTAM_FUNCTIONS } from '../data/smartamData';
+import { resolveHomamPrices, formatInr } from '../data/kamyamuPricing';
+import {
+  getServicePrice,
+  isServiceOnRequest,
+  syncServicePricesFromCloud
+} from '../utils/servicePricing';
+import { getKamyamuHomams, getSmartamFunctions } from '../utils/adminDataService';
+import { useCloudCollection } from '../hooks/useCloudSyncedData';
 
 const MONTHLY_EVENTS = [
   {
     id: 1,
+    category: 'kamyamu',
+    serviceId: 'sudarshana-homam',
     dateEn: 'Ekadashi · Nov 20, 2026',
     dateTe: 'ఏకాదశి · నవం 20, 2026',
     badgeEn: 'Upcoming Auspicious Day',
@@ -22,6 +34,8 @@ const MONTHLY_EVENTS = [
   },
   {
     id: 2,
+    category: 'smartam',
+    serviceId: 'satyanarayana-swami-vratam',
     dateEn: 'Purnima · Nov 24, 2026',
     dateTe: 'పూర్ణిమ · నవం 24, 2026',
     badgeEn: 'Full Moon Consecration',
@@ -40,6 +54,8 @@ const MONTHLY_EVENTS = [
   },
   {
     id: 3,
+    category: 'kamyamu',
+    serviceId: 'rudra-abhishekam',
     dateEn: 'Pradosham · Dec 08, 2026',
     dateTe: 'ప్రదోషం · డిసెం 08, 2026',
     badgeEn: 'Evening Sacred Tithi',
@@ -61,17 +77,32 @@ const MONTHLY_EVENTS = [
 
 export default function HomeMonthlyEvents({ onNavigate, onBook }) {
   const { t, isEn } = useLanguage();
+  const kamyamuList = useCloudCollection(
+    'srivari_kamyamu',
+    KAMYAMU_HOMAMS,
+    getKamyamuHomams,
+    'srivari-kamyamu-updated'
+  );
+  const smartamList = useCloudCollection(
+    'srivari_smartam',
+    SMARTAM_FUNCTIONS,
+    getSmartamFunctions,
+    'srivari-smartam-updated'
+  );
+  const [, setPriceTick] = useState(0);
+
+  useEffect(() => {
+    syncServicePricesFromCloud();
+    const onPriceChange = () => setPriceTick((n) => n + 1);
+    window.addEventListener('srivari-prices-updated', onPriceChange);
+    return () => window.removeEventListener('srivari-prices-updated', onPriceChange);
+  }, []);
 
   return (
     <section className="temple-section events-section" aria-label={t('home.events.title')}>
       <div className="wrap">
         <div className="temple-sec-head">
           <div className="sec-head-content">
-            <div className="temple-eyebrow">
-              <span className="eyebrow-symbol">✦</span>
-              <span>{t('home.events.eyebrow')}</span>
-              <span className="eyebrow-symbol">✦</span>
-            </div>
             <h2 className="temple-sec-title">{t('home.events.title')}</h2>
 
             <div className="temple-lotus-divider" aria-hidden="true">
@@ -92,50 +123,146 @@ export default function HomeMonthlyEvents({ onNavigate, onBook }) {
         </div>
 
         <div className="rituals-devotional-grid">
-          {MONTHLY_EVENTS.map((event) => (
-            <article className="temple-card ritual-card" key={event.id}>
-              <div className="card-corner corner-tl" />
-              <div className="card-corner corner-tr" />
-              <div className="card-corner corner-bl" />
-              <div className="card-corner corner-br" />
+          {MONTHLY_EVENTS.map((event) => {
+            const isKamyamu = event.category === 'kamyamu';
+            const matchedKamyamu = isKamyamu
+              ? kamyamuList.find((k) => k.id === event.serviceId)
+              : null;
+            const matchedSmartam = !isKamyamu
+              ? smartamList.find((s) => s.id === event.serviceId)
+              : null;
 
-              <div className="ritual-media-wrap">
-                <img
-                  src={event.image}
-                  alt={isEn ? event.titleEn : event.titleTe}
-                  className="ritual-photo"
-                  style={event.fit === 'contain' ? { objectFit: 'contain', backgroundColor: '#FFF8E9' } : undefined}
-                  loading="lazy"
-                />
-              </div>
+            const kamyamuPrices = isKamyamu
+              ? resolveHomamPrices(matchedKamyamu || { id: event.serviceId })
+              : null;
 
-              <div className="ritual-body">
-                <h3 className="ritual-title">{isEn ? event.titleEn : event.titleTe}</h3>
-                <p className="ritual-desc">{isEn ? event.descEn : event.descTe}</p>
+            const smartamOnRequest = !isKamyamu
+              ? isServiceOnRequest('smartam', event.serviceId, matchedSmartam)
+              : false;
+            const smartamPrice = !isKamyamu && !smartamOnRequest
+              ? getServicePrice('smartam', event.serviceId, matchedSmartam?.price ?? 1500)
+              : 0;
 
-                <div className="ritual-meta-box">
-                  <div className="meta-row">
-                    <span className="meta-lbl">{t('home.events.venue')}</span>
-                    <span className="meta-val">{isEn ? event.locationEn : event.locationTe}</span>
-                  </div>
-                  <div className="meta-row">
-                    <span className="meta-lbl">{t('home.events.duration')}</span>
-                    <span className="meta-val">{event.duration}</span>
-                  </div>
+            const handleBookClick = () => {
+              if (isKamyamu) {
+                const labelName = matchedKamyamu
+                  ? (isEn
+                      ? `${matchedKamyamu.no}. ${matchedKamyamu.name} (Kamyamu)`
+                      : `${matchedKamyamu.no}. ${matchedKamyamu.teluguName} (కామ్యము)`)
+                  : (isEn ? `${event.titleEn} (Kamyamu)` : `${event.titleTe} (కామ్యము)`);
+                onBook({
+                  serviceName: labelName,
+                  pricingType: 'kamyamu',
+                  category: 'kamyamu',
+                  kamyamuPricing: {
+                    isOnRequest: kamyamuPrices.isOnRequest,
+                    without: kamyamuPrices.withoutPrice,
+                    with: kamyamuPrices.withPrice
+                  }
+                });
+              } else {
+                const labelName = matchedSmartam
+                  ? (isEn ? `${matchedSmartam.name} (Smartam)` : `${matchedSmartam.teluguName} (స్మార్తం)`)
+                  : (isEn ? `${event.titleEn} (Smartam)` : `${event.titleTe} (స్మార్తం)`);
+                onBook({
+                  serviceName: labelName,
+                  pricingType: smartamOnRequest ? 'on_request' : 'fixed',
+                  amount: smartamPrice,
+                  category: 'smartam'
+                });
+              }
+            };
+
+            return (
+              <article className="temple-card ritual-card" key={event.id}>
+                <div className="card-corner corner-tl" />
+                <div className="card-corner corner-tr" />
+                <div className="card-corner corner-bl" />
+                <div className="card-corner corner-br" />
+
+                <div className="ritual-media-wrap">
+                  <img
+                    src={event.image}
+                    alt={isEn ? event.titleEn : event.titleTe}
+                    className="ritual-photo"
+                    style={event.fit === 'contain' ? { objectFit: 'contain', backgroundColor: '#FFF8E9' } : undefined}
+                    loading="lazy"
+                  />
                 </div>
 
-                <div className="card-action-bar">
-                  <button
-                    type="button"
-                    className="btn primary ritual-btn"
-                    onClick={() => onBook(event.bookName)}
-                  >
-                    {t('home.events.book')}
-                  </button>
+                <div className="ritual-body">
+                  <h3 className="ritual-title">{isEn ? event.titleEn : event.titleTe}</h3>
+                  <p className="ritual-desc">{isEn ? event.descEn : event.descTe}</p>
+
+                  <div className="ritual-meta-box">
+                    <div className="meta-row">
+                      <span className="meta-lbl">{t('home.events.venue')}</span>
+                      <span className="meta-val">{isEn ? event.locationEn : event.locationTe}</span>
+                    </div>
+                    <div className="meta-row">
+                      <span className="meta-lbl">{t('home.events.duration')}</span>
+                      <span className="meta-val">{event.duration}</span>
+                    </div>
+                  </div>
+
+                  {isKamyamu ? (
+                    <div className="kamyamu-price-box kamyamu-price-box--simple" style={{ marginBottom: 12 }}>
+                      {kamyamuPrices.isOnRequest ? (
+                        <>
+                          <span className="meta-lbl">{t('kamyamu.dakshina')}</span>
+                          <strong className="kamyamu-price-single">
+                            {isEn ? 'On Request' : 'అభ్యర్థన మేరకు'}
+                          </strong>
+                        </>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, width: '100%' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                            <span className="meta-lbl">{isEn ? 'Without Samagri:' : 'సామగ్రి లేకుండా:'}</span>
+                            <strong className="kamyamu-price-single">{formatInr(kamyamuPrices.withoutPrice)}</strong>
+                          </div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                            <span className="meta-lbl">{isEn ? 'With Samagri:' : 'సామగ్రితో:'}</span>
+                            <strong style={{ color: '#073B2A', fontSize: '0.96rem' }}>{formatInr(kamyamuPrices.withPrice)}</strong>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div
+                      className="service-price-row"
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: '8px 12px',
+                        marginBottom: 12,
+                        background: '#FFF8E9',
+                        border: '1px solid #DCCB9B',
+                        borderRadius: 8
+                      }}
+                    >
+                      <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#4F6354' }}>
+                        {isEn ? 'Booking Fee' : 'బుకింగ్ రుసుము'}
+                      </span>
+                      <strong style={{ fontSize: '1.08rem', color: '#073B2A' }}>
+                        {smartamOnRequest ? (isEn ? 'On Request' : 'అభ్యర్థన మేరకు') : formatInr(smartamPrice)}
+                      </strong>
+                    </div>
+                  )}
+
+                  <div className="card-action-bar">
+                    <button
+                      type="button"
+                      className="btn primary ritual-btn"
+                      onClick={handleBookClick}
+                    >
+                      {t('home.events.book')}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

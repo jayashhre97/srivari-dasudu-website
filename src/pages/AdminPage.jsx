@@ -3,6 +3,7 @@ import AdminLogin from '../components/admin/AdminLogin';
 import AdminDashboard from '../components/admin/AdminDashboard';
 import { verifyCloudflareSession } from '../cloudflare/client';
 import { isCloudflareConfigured } from '../cloudflare/config';
+import { MASTER_ADMIN_EMAIL, getStoredSessionUser, setStoredSessionUser } from '../utils/adminAuthService';
 
 export default function AdminPage() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -15,7 +16,8 @@ export default function AdminPage() {
       const localAdmin = localStorage.getItem('srivari_admin_logged_in');
       if (localAdmin === 'true') {
         if (active) {
-          setCurrentUser({ email: 'admin@srivaridasudu.org', uid: 'local-admin' });
+          const savedUser = getStoredSessionUser();
+          setCurrentUser(savedUser || { email: MASTER_ADMIN_EMAIL, uid: 'master-admin' });
           setCheckingAuth(false);
         }
         return;
@@ -44,6 +46,7 @@ export default function AdminPage() {
 
   const handleAuthenticated = (user) => {
     setCurrentUser(user);
+    setStoredSessionUser(user);
     localStorage.setItem('srivari_admin_logged_in', 'true');
   };
 

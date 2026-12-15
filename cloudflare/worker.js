@@ -388,6 +388,77 @@ async function handleMediaRequest(request, env, segments, cors) {
     return jsonResponse({ error: 'Unauthorized' }, 401, cors);
   }
 
+  if (action === 'multipart') {
+    const subAction = segments[3] || '';
+    const urlObj = new URL(request.url);
+
+    if (request.method === 'POST' && subAction === 'start') {
+      const body = await request.json().catch(() => ({}));
+      const folder = sanitizeKey(body.folder || 'videos');
+      const safeName = sanitizeKey(body.filename || 'video.mp4').replace(/\//g, '_');
+      const key = `${folder}/${Date.now()}-${safeName}`;
+      const contentType = String(body.contentType || 'video/mp4');
+      const mpu = await env.MEDIA_BUCKET.createMultipartUpload(key, {
+        httpMetadata: { contentType }
+      });
+      return jsonResponse({ ok: true, key, uploadId: mpu.uploadId }, 200, cors);
+    }
+
+    if (request.method === 'PUT' && subAction === 'part') {
+      const key = sanitizeKey(urlObj.searchParams.get('key') || '');
+      const uploadId = String(urlObj.searchParams.get('uploadId') || '');
+      const partNumber = Number(urlObj.searchParams.get('partNumber'));
+      if (!key || !uploadId || !Number.isInteger(partNumber) || partNumber < 1) {
+        return jsonResponse({ error: 'key, uploadId, and partNumber are required.' }, 400, cors);
+      }
+      const mpu = env.MEDIA_BUCKET.resumeMultipartUpload(key, uploadId);
+      const uploadedPart = await mpu.uploadPart(partNumber, request.body);
+      return jsonResponse({ ok: true, partNumber, etag: uploadedPart.etag }, 200, cors);
+    }
+
+    if (request.method === 'POST' && subAction === 'complete') {
+      const body = await request.json().catch(() => ({}));
+      const key = sanitizeKey(body.key || '');
+      const uploadId = String(body.uploadId || '');
+      const parts = Array.isArray(body.parts) ? body.parts : [];
+      if (!key || !uploadId || parts.length === 0) {
+        return jsonResponse({ error: 'key, uploadId, and parts are required.' }, 400, cors);
+      }
+      const mpu = env.MEDIA_BUCKET.resumeMultipartUpload(key, uploadId);
+      await mpu.complete(parts);
+
+      const requestOrigin = urlObj.origin;
+      const publicBase = env.R2_PUBLIC_URL
+        ? env.R2_PUBLIC_URL.replace(/\/+$/, '')
+        : `${requestOrigin}/api/media`;
+      const url = `${publicBase}/${key}`;
+      const contentType = String(body.contentType || 'video/mp4');
+      const kind = contentType.startsWith('video/') ? 'video' : 'image';
+
+      if (env.DB) {
+        await env.DB.prepare(
+          `INSERT INTO media_assets (id, kind, provider, url, r2_key, folder, filename, mime_type, size_bytes)
+           VALUES (?, ?, 'cloudflare-r2', ?, ?, ?, ?, ?, ?)`
+        )
+          .bind(
+            key,
+            kind,
+            url,
+            key,
+            sanitizeKey(body.folder || 'videos'),
+            String(body.filename || key),
+            contentType,
+            Number(body.sizeBytes || 0)
+          )
+          .run();
+      }
+
+      return jsonResponse({ ok: true, key, url, kind, provider: 'cloudflare-r2' }, 201, cors);
+    }
+
+    return jsonResponse({ error: 'Unknown multipart action' }, 400, cors);
+  }
+
   if (request.method === 'POST' && action === 'upload') {
     const formData = await request.formData();
     const file = formData.get('file');
@@ -402,7 +473,7 @@ async function handleMediaRequest(request, env, segments, cors) {
     const contentType = file.type || 'application/octet-stream';
     const kind = contentType.startsWith('video/') ? 'video' : 'image';
 
-    await env.MEDIA_BUCKET.put(key, await file.arrayBuffer(), {
+    await env.MEDIA_BUCKET.put(key, file.stream(), {
       httpMetadata: { contentType }
     });
 

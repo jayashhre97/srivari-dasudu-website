@@ -15,6 +15,8 @@ import AdminGoseva from './AdminGoseva';
 import AdminVedicSchool from './AdminVedicSchool';
 import AdminContact from './AdminContact';
 import AdminBookingsDashboard from './AdminBookingsDashboard';
+import AdminUsersManager from './AdminUsersManager';
+import { setStoredSessionUser } from '../../utils/adminAuthService';
 
 const ADMIN_SECTIONS = [
   { id: 'bookings-dashboard', label: 'Bookings Dashboard', icon: '📊' },
@@ -29,14 +31,32 @@ const ADMIN_SECTIONS = [
   { id: 'vedic-school', label: 'Vedic School', icon: '📚' },
   { id: 'goseva', label: 'Gouseva', icon: '🐄' },
   { id: 'spiritual-activities', label: 'Spiritual Activities', icon: '🕉️' },
-  { id: 'contact', label: 'Contact Info', icon: '📞' }
+  { id: 'contact', label: 'Contact Info', icon: '📞' },
+  { id: 'manage-admins', label: 'Manage Admins', icon: '👥' }
 ];
+
+const ADMIN_TAB_STORAGE_KEY = 'srivari_admin_active_section';
+const VALID_SECTION_IDS = new Set(ADMIN_SECTIONS.map((s) => s.id));
+
+function getInitialAdminSection() {
+  try {
+    const saved = sessionStorage.getItem(ADMIN_TAB_STORAGE_KEY);
+    if (saved && VALID_SECTION_IDS.has(saved)) return saved;
+  } catch {}
+  return 'bookings-dashboard';
+}
 
 export default function AdminDashboard({ user }) {
   const { setLang, isEn, label, sectionLabel, pick } = useAdminI18n();
-  const [activeSection, setActiveSection] = useState('bookings-dashboard');
+  const [activeSection, setActiveSection] = useState(getInitialAdminSection);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [cfConnected, setCfConnected] = useState(isCloudflareConfigured);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(ADMIN_TAB_STORAGE_KEY, activeSection);
+    } catch {}
+  }, [activeSection]);
 
   useEffect(() => {
     const syncCf = () => setCfConnected(isCloudflareConfigured());
@@ -50,6 +70,10 @@ export default function AdminDashboard({ user }) {
 
   const handleLogout = async () => {
     localStorage.removeItem('srivari_admin_logged_in');
+    try {
+      sessionStorage.removeItem(ADMIN_TAB_STORAGE_KEY);
+    } catch {}
+    setStoredSessionUser(null);
     logoutCloudflare();
     window.location.hash = '/home';
     window.location.reload();
@@ -71,6 +95,7 @@ export default function AdminDashboard({ user }) {
       case 'goseva': return <AdminGoseva />;
       case 'vedic-school': return <AdminVedicSchool />;
       case 'contact': return <AdminContact />;
+      case 'manage-admins': return <AdminUsersManager />;
       default: return <AdminRecentActivities />;
     }
   };

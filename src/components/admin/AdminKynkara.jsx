@@ -63,7 +63,7 @@ export default function AdminKynkara() {
     const exists = existingItems.some((it) => it.no === cleaned.no);
     const updatedItems = exists
       ? existingItems.map((it) => (it.no === cleaned.no ? cleaned : it))
-      : [...existingItems, cleaned];
+      : [cleaned, ...existingItems];
 
     const updatedCat = { ...currentCat, items: updatedItems };
     const updatedAll = categories.map((c) => (c.id === updatedCat.id ? updatedCat : c));

@@ -4,6 +4,7 @@ import { VEDIC_DATA, VEDIC_CURRICULUM_STEPS, GURUKUL_PILLARS, DAILY_ROUTINE } fr
 import { useLanguage } from '../context/LanguageContext';
 import { getVedicData } from '../utils/adminDataService';
 import { useCloudCollection } from '../hooks/useCloudSyncedData';
+import { sendWeb3FormsEmail } from '../utils/emailService';
 
 export default function VedicSchoolView({ onNavigate, onBook }) {
   const { t, isEn } = useLanguage();
@@ -208,6 +209,24 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
 
       setSubmittedData(record);
       setIsSubmitting(false);
+
+      sendWeb3FormsEmail({
+        subject: `[Vedic School Admission] ${record.studentName} (${record.selectedVeda})`,
+        fromName: record.parentName || record.studentName,
+        fields: {
+          Enrollment_ID: record.enrollmentId,
+          Student_Name: record.studentName,
+          Student_Age: record.studentAge,
+          Parent_Relation: record.parentRelation,
+          Parent_Name: record.parentName,
+          Phone: record.phone,
+          Gotram: record.gothram,
+          Selected_Veda: record.selectedVeda,
+          Native_Place: record.nativePlace,
+          Archaka_In_Family: record.archakaInFamily,
+          Notes: record.notes
+        }
+      });
     } catch (err) {
       setIsSubmitting(false);
       setSubmitError(t('vedic.submitFail'));
@@ -582,47 +601,9 @@ export default function VedicSchoolView({ onNavigate, onBook }) {
               <p className="success-note">{t('vedic.successNote')}</p>
 
               <div className="success-actions">
-                <a
-                  href={`https://wa.me/919014159790?text=${encodeURIComponent(
-                    isEn
-                      ? `*Vedic School Enrollment Application*\n` +
-                        `*Ref No:* ${submittedData.enrollmentId}\n` +
-                        `*Student:* ${submittedData.studentName} (Age: ${submittedData.studentAge})\n` +
-                        `*Student Aadhaar:* ${submittedData.studentAadhaar}\n` +
-                        `*Parent (${submittedData.parentRelation === 'mother' ? 'Mother' : 'Father'}):* ${submittedData.parentName}\n` +
-                        `*Parent Aadhaar:* ${submittedData.parentAadhaar}\n` +
-                        `*Gotram:* ${submittedData.gothram}\n` +
-                        `*Veda Chosen:* ${submittedData.selectedVeda}\n` +
-                        `*Archaka in Family:* ${submittedData.archakaInFamily === 'yes' ? `Yes (${submittedData.archakaVedam}, ${submittedData.archakaPlace})` : 'No'}\n` +
-                        `*Phone:* ${submittedData.phone}\n` +
-                        (submittedData.nativePlace ? `*Native Place:* ${submittedData.nativePlace}\n` : '') +
-                        (submittedData.notes ? `*Notes:* ${submittedData.notes}\n` : '') +
-                        `Namaste Acharya! We have submitted our Vedic Pathashala admission application.`
-                      : `*వేద పాఠశాల ప్రవేశ దరఖాస్తు*\n` +
-                        `*సంఖ్య:* ${submittedData.enrollmentId}\n` +
-                        `*విద్యార్థి:* ${submittedData.studentName} (వయస్సు: ${submittedData.studentAge})\n` +
-                        `*విద్యార్థి ఆధార్:* ${submittedData.studentAadhaar}\n` +
-                        `*తల్లి/తండ్రి (${submittedData.parentRelation === 'mother' ? 'తల్లి' : 'తండ్రి'}):* ${submittedData.parentName}\n` +
-                        `*తల్లి/తండ్రి ఆధార్:* ${submittedData.parentAadhaar}\n` +
-                        `*గోత్రం:* ${submittedData.gothram}\n` +
-                        `*వేదం:* ${submittedData.selectedVeda}\n` +
-                        `*కుటుంబంలో అర్చకులు:* ${submittedData.archakaInFamily === 'yes' ? `అవును (${submittedData.archakaVedam}, ${submittedData.archakaPlace})` : 'లేదు'}\n` +
-                        `*ఫోన్:* ${submittedData.phone}\n` +
-                        (submittedData.nativePlace ? `*స్వస్థలం:* ${submittedData.nativePlace}\n` : '') +
-                        (submittedData.notes ? `*గమనికలు:* ${submittedData.notes}\n` : '') +
-                        `నమస్కారం ఆచార్యులు గారు! వేద పాఠశాల ప్రవేశ దరఖాస్తు సమర్పించాము.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn primary success-wa-btn"
-                >
-                  <span>{t('vedic.forwardWa')}</span>
-                  <span>💬</span>
-                </a>
-
                 <button
                   type="button"
-                  className="btn ghost vedic-ghost-btn"
+                  className="btn primary"
                   onClick={handleResetForm}
                 >
                   {t('vedic.submitAnother')}

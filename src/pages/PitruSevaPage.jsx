@@ -68,6 +68,16 @@ export default function PitruSevaPage({ onNavigate, onBook }) {
                 </div>
 
                 <div className="seva-card-footer">
+                  {(isEn ? srv.duration : srv.durationTe || srv.duration) && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, padding: '6px 12px', background: '#F6FBF7', border: '1px solid #D5E4D9', borderRadius: 8 }}>
+                      <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#4F6354' }}>
+                        {isEn ? 'Duration' : 'సమయం'}
+                      </span>
+                      <strong style={{ fontSize: '0.95rem', color: '#073B2A' }}>
+                        {isEn ? srv.duration : srv.durationTe || srv.duration}
+                      </strong>
+                    </div>
+                  )}
                   <div className="service-price-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, padding: '8px 12px', background: '#FFF8E9', border: '1px solid #DCCB9B', borderRadius: 8 }}>
                     <span style={{ fontSize: '0.88rem', fontWeight: 600, color: '#4F6354' }}>
                       {isEn ? 'Dakshina / Fee' : 'సేవా రుసుము'}
@@ -86,41 +96,12 @@ export default function PitruSevaPage({ onNavigate, onBook }) {
                       })
                     }
                   >
-                    {onRequest ? action : `${action} (${priceLabel})`}
+                    {action}
                   </button>
                 </div>
               </article>
             );
           })}
-        </div>
-
-        <div className="page-consult-strip">
-          <h3 className="page-consult-title">{t('pitru.consultTitle')}</h3>
-          <p className="page-consult-text">{t('pitru.consultText')}</p>
-          <div className="page-consult-actions">
-            <button
-              type="button"
-              className="btn primary"
-              onClick={() =>
-                onBook({
-                  serviceName: t('pitru.consultBook'),
-                  pricingType: 'fixed',
-                  amount: getServicePrice('pitruSeva', 'default', 500),
-                  category: 'pitru-seva'
-                })
-              }
-            >
-              {t('pitru.consultCta')}
-            </button>
-            <a
-              href={`https://wa.me/919014159790?text=${encodeURIComponent(t('pitru.waText'))}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn ghost btn-on-dark"
-            >
-              {t('pitru.consultWa')}
-            </a>
-          </div>
         </div>
       </section>
     </div>

@@ -27,6 +27,7 @@ export const ADMIN_LABELS = {
     goseva: { en: 'Gouseva', te: 'గోసేవ' },
     'vedic-school': { en: 'Vedic School', te: 'వేద పాఠశాల' },
     contact: { en: 'Contact Info', te: 'సంప్రదింపు వివరాలు' },
+    'manage-admins': { en: 'Manage Admins', te: 'అడ్మిన్లను నిర్వహించండి' },
     payments: { en: 'Payments & Proofs', te: 'చెల్లింపులు & స్క్రీన్‌షాట్లు' },
     'cloudflare-db': { en: 'Cloudflare DB & Keys', te: 'క్లౌడ్‌ఫ్లేర్ DB & కీస్' }
   }

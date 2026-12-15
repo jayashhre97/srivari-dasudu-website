@@ -12,6 +12,8 @@ export const PITRU_SERVICES = [
     benefitsTe: 'పితృ శాంతి, కుటుంబ సంపద, సంతాన శ్రేయస్సు మరియు గృహ శాంతిని కలుగజేస్తుంది.',
     action: 'Book Annual Taddinam Karma',
     actionTe: 'వార్షిక తద్దిన కర్మ బుక్ చేయండి',
+    duration: '2 Hours',
+    durationTe: '2 గంటలు',
     price: 500
   },
   {
@@ -27,6 +29,8 @@ export const PITRU_SERVICES = [
     benefitsTe: 'ఆత్మ క్లేశం తగ్గించి ఉన్నత లోకాలకు సురక్షిత ప్రయాణానికి సహాయపడుతుంది.',
     action: 'Book Maasikam Seva',
     actionTe: 'మాసిక సేవ బుక్ చేయండి',
+    duration: '1.5 Hours',
+    durationTe: '1.5 గంటలు',
     price: 500
   },
   {
@@ -42,6 +46,8 @@ export const PITRU_SERVICES = [
     benefitsTe: 'పితృ రుణ విముక్తి పూర్తి అవుతుంది; కుటుంబ శుభకార్యాలు పునఃప్రారంభమవుతాయి.',
     action: 'Book Samvatsarikam Seva',
     actionTe: 'సంవత్సరీక సేవ బుక్ చేయండి',
+    duration: '2.5 Hours',
+    durationTe: '2.5 గంటలు',
     price: 500
   },
   {
@@ -57,6 +63,8 @@ export const PITRU_SERVICES = [
     benefitsTe: 'పితృ అనుగ్రహం, కుటుంబ సామరస్యం, సంతాన శ్రేయస్సు, ఆధ్యాత్మిక పరిపూర్ణతను నిలబెడుతుంది.',
     action: 'Book Samasrikalu Seva',
     actionTe: 'సమస్రికాల సేవ బుక్ చేయండి',
+    duration: '2 Hours',
+    durationTe: '2 గంటలు',
     price: 500
   },
   {
@@ -72,6 +80,8 @@ export const PITRU_SERVICES = [
     benefitsTe: 'అన్ని తరాల పితృలకు శాంతి; సంతానానికి ఆరోగ్యం, సంపదలు ప్రసాదిస్తుంది.',
     action: 'Book Mahalaya Shraddha Seva',
     actionTe: 'మహాలయ శ్రాద్ధ సేవ బుక్ చేయండి',
+    duration: '1.5 Hours',
+    durationTe: '1.5 గంటలు',
     price: 500
   },
   {
@@ -87,6 +97,8 @@ export const PITRU_SERVICES = [
     benefitsTe: 'పితృ పీడల పూర్తి శాంతి, ఆధ్యాత్మిక ఉపశమనం, మనశ్శాంతి కలుగుతాయి.',
     action: 'Book Narayana Bali & Tila Homam',
     actionTe: 'నారాయణ బలి & తిల హోమం బుక్ చేయండి',
+    duration: '3 Hours',
+    durationTe: '3 గంటలు',
     price: 500
   }
 ];

@@ -279,28 +279,20 @@ export default function GosevaDonation({ isEn }) {
               <div className="form-success-box">
                 <div className="success-icon" aria-hidden="true">✓</div>
                 <h3 className="success-heading">
-                  {isEn ? 'Donation Pledge Prepared' : 'విరాళ వివరాలు సిద్ధంగా ఉన్నాయి'}
+                  {isEn ? 'Donation Submitted' : 'విరాళం సమర్పించబడింది'}
                 </h3>
                 <p className="success-para">
                   {isEn
-                    ? `Thank you, ${submittedRecord.name}. Your Go Seva offering of ₹${submittedRecord.amount.toLocaleString('en-IN')} is ready. You can complete transfer via the UPI QR placeholder or coordinate directly via WhatsApp.`
-                    : `ధన్యవాదాలు ${submittedRecord.name}. మీ ₹${submittedRecord.amount.toLocaleString('en-IN')} గోసేవ విరాళ వివరాలు సిద్ధంగా ఉన్నాయి.`}
+                    ? `Thank you, ${submittedRecord.name}. Your Go Seva offering of ₹${submittedRecord.amount.toLocaleString('en-IN')} has been recorded and sent to our email.`
+                    : `ధన్యవాదాలు ${submittedRecord.name}. మీ ₹${submittedRecord.amount.toLocaleString('en-IN')} గోసేవ విరాళ వివరాలు మా ఈమెయిల్‌కు పంపబడ్డాయి.`}
                 </p>
                 <div className="success-actions">
-                  <a
-                    href={waUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn primary"
-                  >
-                    {isEn ? 'Confirm via WhatsApp' : 'వాట్సాప్‌లో నిర్ధారించండి'}
-                  </a>
                   <button
                     type="button"
-                    className="btn ghost"
+                    className="btn primary"
                     onClick={() => setSubmittedRecord(null)}
                   >
-                    {isEn ? 'Modify Donation' : 'వివరాలు మార్చండి'}
+                    {isEn ? 'Submit Another Donation' : 'మరో విరాళం పంపండి'}
                   </button>
                 </div>
               </div>

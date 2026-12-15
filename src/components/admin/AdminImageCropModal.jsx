@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 const ASPECT_PRESETS = [
+  { id: '2:1', label: 'Kamyamu / Wide Card (2:1)', ratio: 2 / 1 },
   { id: '16:9', label: 'Card Landscape (16:9)', ratio: 16 / 9 },
   { id: '4:3', label: 'Standard Card (4:3)', ratio: 4 / 3 },
   { id: '1:1', label: 'Square (1:1)', ratio: 1 }
@@ -112,7 +113,7 @@ export default function AdminImageCropModal({
       const sw = Math.min(natSize.w - sx, frameWidth / effectiveScale);
       const sh = Math.min(natSize.h - sy, frameHeight / effectiveScale);
 
-      const outWidth = Math.min(1200, Math.max(600, Math.round(sw)));
+      const outWidth = Math.min(800, Math.max(420, Math.round(sw)));
       const outHeight = Math.round(outWidth / preset.ratio);
 
       const canvas = document.createElement('canvas');
@@ -130,11 +131,12 @@ export default function AdminImageCropModal({
             return;
           }
           const cleanBase = String(fileName || 'image').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9._-]/g, '_');
-          const croppedFile = new File([blob], `${cleanBase}-cropped.jpg`, { type: 'image/jpeg' });
+          const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+          const croppedFile = new File([blob], `${cleanBase}-cropped.${ext}`, { type: blob.type || 'image/jpeg' });
           onConfirm(croppedFile);
         },
-        'image/jpeg',
-        0.9
+        'image/webp',
+        0.78
       );
     } catch (err) {
       setCropError(

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { sendWeb3FormsEmail } from '../utils/emailService';
 
 const SEVA_OPTIONS = [
   {
@@ -188,10 +189,20 @@ export default function Header({ activeTab, onSelectTab, onOpenQuickBooking }) {
       `-----------------------------------------\n` +
       `_Namaste Acharyulu Garu, please confirm the auspicious timings and arrangements._`;
 
-    const url = `https://wa.me/919014159790?text=${encodeURIComponent(msg)}`;
-    setQbWhatsappUrl(url);
     setQbSubmitted(true);
-    window.open(url, '_blank');
+    sendWeb3FormsEmail({
+      subject: `[Quick Seva Booking] ${qbFormData.seva} — ${qbFormData.name}`,
+      fromName: qbFormData.name,
+      fields: {
+        Seva: qbFormData.seva,
+        Devotee_Name: qbFormData.name,
+        Phone: qbFormData.phone,
+        Gotram_Nakshatram: qbFormData.gotram,
+        Preferred_Date: qbFormData.date,
+        Pooja_Samagri: samagriText,
+        Notes: qbFormData.notes
+      }
+    });
   };
 
   const renderBookingForm = (isMobile = false) => (
@@ -225,31 +236,23 @@ export default function Header({ activeTab, onSelectTab, onOpenQuickBooking }) {
       {qbSubmitted ? (
         <div className="qb-form-success">
           <div className="qb-success-icon">✓</div>
-          <h4>{isEn ? 'Seva Request Prepared!' : 'సేవా నమోదు వివరాలు సిద్ధమయ్యాయి!'}</h4>
+          <h4>{isEn ? 'Seva Request Submitted!' : 'సేవా నమోదు వివరాలు పంపబడ్డాయి!'}</h4>
           <p>
             {isEn
-              ? `Devotee ${qbFormData.name || ''} for ${qbFormData.seva} on ${qbFormData.date}.`
-              : `${qbFormData.name || ''} పేరిట ${qbFormData.seva} (${qbFormData.date}) నమోదు వివరాలు సిద్ధం.`}
+              ? `Devotee ${qbFormData.name || ''} for ${qbFormData.seva} on ${qbFormData.date}. Your booking details have been sent to our email.`
+              : `${qbFormData.name || ''} పేరిట ${qbFormData.seva} (${qbFormData.date}) వివరాలు మా ఈమెయిల్‌కు పంపబడ్డాయి.`}
           </p>
           <div className="qb-success-actions">
-            <a
-              href={qbWhatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="qb-btn primary qb-btn-wa"
-            >
-              <span>💬 {isEn ? 'Send on WhatsApp' : 'WhatsApp లో పంపండి'}</span>
-            </a>
             <button
               type="button"
-              className="qb-btn ghost"
+              className="qb-btn primary"
               onClick={() => {
                 setQbSubmitted(false);
                 if (!isMobile) setQuickBookingOpen(false);
                 else setMobileQuickBookingOpen(false);
               }}
             >
-              {isEn ? 'Close' : 'ముగించు'}
+              {isEn ? 'Done' : 'పూర్తయింది'}
             </button>
           </div>
         </div>
@@ -381,7 +384,7 @@ export default function Header({ activeTab, onSelectTab, onOpenQuickBooking }) {
           {/* Submit Button */}
           <div className="qb-form-submit-row">
             <button type="submit" className="qb-submit-btn">
-              <span>🪔 {isEn ? 'Confirm & Book Seva (WhatsApp)' : 'సేవను నిర్ధారించి బుక్ చేయండి'}</span>
+              <span>🪔 {isEn ? 'Confirm & Book Seva' : 'సేవను నిర్ధారించి బుక్ చేయండి'}</span>
             </button>
           </div>
 

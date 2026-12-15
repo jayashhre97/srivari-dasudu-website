@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PITRU_SERVICES } from '../../data/pitruSevaData';
 import { getPitruSevaServices, savePitruSevaService, deletePitruSevaService } from '../../utils/adminDataService';
 import { sortSevasAlphabetically } from '../../utils/sortSevas';
+import AdminDurationField from './AdminDurationField';
 import {
   DEFAULT_SERVICE_PRICE,
   getAllServicePrices,
@@ -174,6 +175,8 @@ export default function AdminPitruSeva() {
       benefitsTe: '',
       action: 'Book Seva',
       actionTe: 'సేవ బుక్ చేయండి',
+      duration: '1.5 Hours',
+      durationTe: '1.5 గంటలు',
       priceMode: 'fixed',
       price: DEFAULT_SERVICE_PRICE
     });
@@ -260,6 +263,14 @@ export default function AdminPitruSeva() {
             )}
           </div>
 
+          <AdminDurationField
+            valueEn={editingItem.duration || ''}
+            valueTe={editingItem.durationTe || ''}
+            onChange={({ duration, durationTe }) =>
+              setEditingItem((prev) => ({ ...prev, duration, durationTe }))
+            }
+          />
+
           {editingItem.priceMode === 'on_request' && (
             <div
               style={{
@@ -341,7 +352,12 @@ export default function AdminPitruSeva() {
                   <tr>
                     <td>
                       <strong>{item.title}</strong>
-                    <div style={{ fontSize: '0.85em', color: '#666' }}>{item.titleTe}</div>
+                      <div style={{ fontSize: '0.85em', color: '#666' }}>{item.titleTe}</div>
+                      {item.duration && (
+                        <div style={{ fontSize: '0.78em', color: '#4F6354', marginTop: 2 }}>
+                          ⏱ {item.duration}
+                        </div>
+                      )}
                   </td>
                   <td>{item.subtitle}</td>
                   <td>

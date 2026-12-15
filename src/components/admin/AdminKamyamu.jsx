@@ -7,6 +7,7 @@ import {
 } from '../../data/kamyamuPricing';
 import { getKamyamuHomams, saveKamyamuHomam, deleteKamyamuHomam } from '../../utils/adminDataService';
 import { sortSevasAlphabetically } from '../../utils/sortSevas';
+import AdminDurationField from './AdminDurationField';
 import { getKamyamuSamagriForAdmin, syncKamyamuSamagriFromCloud } from '../../data/kamyamuSamagriData';
 import { useAdminI18n } from '../../utils/adminI18n';
 import AdminImageField from './AdminImageField';
@@ -316,13 +317,12 @@ export default function AdminKamyamu() {
             </div>
           )}
 
-          <AdminBilingualField
-            labelEn="Duration (English):"
-            labelTe="Duration (Telugu):"
+          <AdminDurationField
             valueEn={editingItem.duration || ''}
             valueTe={editingItem.durationTe || ''}
-            onChangeEn={(v) => setEditingItem((prev) => ({ ...prev, duration: v }))}
-            onChangeTe={(v) => setEditingItem((prev) => ({ ...prev, durationTe: v }))}
+            onChange={({ duration, durationTe }) =>
+              setEditingItem((prev) => ({ ...prev, duration, durationTe }))
+            }
           />
 
           <AdminImageField
@@ -330,6 +330,7 @@ export default function AdminKamyamu() {
             value={editingItem.image || ''}
             onChange={(url) => setEditingItem({ ...editingItem, image: url })}
             folder="kamyamu"
+            defaultAspect="2:1"
           />
 
           <AdminBilingualField

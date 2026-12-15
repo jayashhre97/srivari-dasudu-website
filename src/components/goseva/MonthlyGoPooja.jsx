@@ -287,23 +287,20 @@ export default function MonthlyGoPooja({ isEn }) {
               <div className="form-success-box">
                 <div className="success-icon" aria-hidden="true">✓</div>
                 <h4 className="success-heading">
-                  {isEn ? 'Monthly Go Pooja Request Recorded' : 'నెలవారీ గోపూజ నమోదు సిద్ధమైంది'}
+                  {isEn ? 'Monthly Go Pooja Submitted' : 'నెలవారీ గోపూజ నమోదు పంపబడింది'}
                 </h4>
                 <p className="success-para">
                   {isEn
-                    ? `Namaskaram ${bookedRecord.name}. Your Monthly Go Pooja registration (₹501 / Month, non-recurring) has been prepared.`
-                    : `నమస్కారం ${bookedRecord.name}. మీ ₹501 నెలవారీ గోపూజ నమోదు వివరాలు సిద్ధంగా ఉన్నాయి.`}
+                    ? `Namaskaram ${bookedRecord.name}. Your Monthly Go Pooja registration (₹501 / Month, non-recurring) has been submitted and sent to our email.`
+                    : `నమస్కారం ${bookedRecord.name}. మీ ₹501 నెలవారీ గోపూజ నమోదు వివరాలు మా ఈమెయిల్‌కు పంపబడ్డాయి.`}
                 </p>
                 <div className="success-actions">
-                  <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn primary">
-                    {isEn ? 'Proceed via WhatsApp Coordinator' : 'వాట్సాప్‌లో పూర్తి చేయండి'}
-                  </a>
                   <button
                     type="button"
-                    className="btn ghost"
+                    className="btn primary"
                     onClick={() => setBookedRecord(null)}
                   >
-                    {isEn ? 'Edit Registration' : 'వివరాలు మార్చండి'}
+                    {isEn ? 'Done' : 'పూర్తయింది'}
                   </button>
                 </div>
               </div>

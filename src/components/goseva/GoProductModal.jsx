@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { GOSEVA_CONTACT_INFO } from '../../data/gosevaData';
-import { validateDevoteeFields, buildGosevaWhatsAppUrl, useEscapeKey } from './gosevaHelpers';
+import { validateDevoteeFields, useEscapeKey } from './gosevaHelpers';
+import { recordPaymentSubmission } from '../../utils/paymentService';
 
 export default function GoProductModal({ product, isEn, onClose }) {
   const [quantity, setQuantity] = useState(1);
@@ -33,7 +34,7 @@ export default function GoProductModal({ product, isEn, onClose }) {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const nextErrors = validateDevoteeFields(form, {
       isEn,
@@ -42,19 +43,21 @@ export default function GoProductModal({ product, isEn, onClose }) {
     });
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
+
+    const unitPrice = Number(product.price || 0);
+    await recordPaymentSubmission({
+      category: 'goseva',
+      pricingType: unitPrice > 0 ? 'fixed' : 'on_request',
+      serviceName: `Go Product: ${product.nameEn} (Qty ${quantity})`,
+      devoteeName: form.name.trim(),
+      phone: form.phone.trim(),
+      email: form.email.trim(),
+      notes: `Delivery Address: ${form.address.trim()}`,
+      amount: unitPrice * quantity,
+      paymentMethod: unitPrice > 0 ? 'order' : 'on_request'
+    });
     setOrderSubmitted(true);
   };
-
-  const waUrl = buildGosevaWhatsAppUrl([
-    '*Go Product Order / Checkout Inquiry — Srivari Dasudu*',
-    `Product: ${product.nameEn}`,
-    `Quantity: ${quantity}`,
-    `Price Status: ${product.pricePlaceholder} (${product.unitPlaceholder})`,
-    `Customer: ${form.name.trim()}`,
-    `Mobile: ${form.phone.trim()}`,
-    form.email.trim() ? `Email: ${form.email.trim()}` : '',
-    `Delivery Address: ${form.address.trim()}`
-  ]);
 
   return (
     <div
@@ -222,17 +225,21 @@ export default function GoProductModal({ product, isEn, onClose }) {
               <div className="form-success-box">
                 <div className="success-icon" aria-hidden="true">✓</div>
                 <h4 className="success-heading">
-                  {isEn ? 'Order Request Ready' : 'ఆర్డర్ అభ్యర్థన సిద్ధంగా ఉంది'}
+                  {isEn ? 'Order Submitted' : 'ఆర్డర్ సమర్పించబడింది'}
                 </h4>
                 <p className="success-para">
                   {isEn
-                    ? `Order request for ${quantity} × ${product.nameEn} prepared for ${form.name}. Confirm availability & configured pricing via WhatsApp.`
-                    : `${form.name} గారికి ${quantity} × ${product.nameTe} ఆర్డర్ సిద్ధంగా ఉంది.`}
+                    ? `Order request for ${quantity} × ${product.nameEn} has been submitted and sent to our email for ${form.name}.`
+                    : `${form.name} గారి ${quantity} × ${product.nameTe} ఆర్డర్ వివరాలు మా ఈమెయిల్‌కు పంపబడ్డాయి.`}
                 </p>
                 <div className="success-actions">
-                  <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn primary">
-                    {isEn ? 'Complete Order on WhatsApp' : 'వాట్సాప్‌లో ఆర్డర్ చేయండి'}
-                  </a>
+                  <button
+                    type="button"
+                    className="btn primary"
+                    onClick={onClose}
+                  >
+                    {isEn ? 'Done' : 'పూర్తయింది'}
+                  </button>
                   <button
                     type="button"
                     className="btn ghost"

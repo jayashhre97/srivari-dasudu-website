@@ -776,25 +776,15 @@ export default function GoCartModal({
                 </div>
               </div>
 
-              <div className="success-whatsapp-banner">
+              <div className="success-whatsapp-banner" style={{ justifyContent: 'center', textAlign: 'center' }}>
                 <div className="wa-banner-text">
-                  <strong>{isEn ? 'Instant WhatsApp Confirmation & Dispatch Tracking' : 'వాట్సాప్‌లో తక్షణ నిర్ధారణ & ట్రాకింగ్'}</strong>
+                  <strong>{isEn ? 'Order Submitted & Sent to Email' : 'ఆర్డర్ సమర్పించబడి ఈమెయిల్‌కు పంపబడింది'}</strong>
                   <p>
                     {isEn
-                      ? 'Share this order directly with the Chief Priest & Goshala Seva Desk on WhatsApp for priority packaging and dispatch tracking.'
-                      : 'గోశాల సేవా డెస్క్‌కు వాట్సాప్‌లో ఆర్డర్ పంపించి త్వరిత ప్యాకింగ్ మరియు డెలివరీ వివరాలు పొందండి.'}
+                      ? 'Your Go Products order details have been sent to our email and Goshala Seva Desk for packaging and dispatch.'
+                      : 'మీ గో ఉత్పత్తుల ఆర్డర్ వివరాలు ప్యాకింగ్ మరియు డెలివరీ కోసం మా ఈమెయిల్ మరియు గోశాల సేవా డెస్క్‌కు పంపబడ్డాయి.'}
                   </p>
                 </div>
-
-                <a
-                  href={buildOrderWhatsAppUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn primary wa-order-btn"
-                >
-                  <span className="wa-icon">💬</span>
-                  <span>{isEn ? 'Track Order on WhatsApp' : 'వాట్సాప్‌లో ఆర్డర్ పంపండి'}</span>
-                </a>
               </div>
 
               <button

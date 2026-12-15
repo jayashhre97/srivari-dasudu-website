@@ -6,6 +6,7 @@ import {
   uploadImage,
   isCloudflareConfigured
 } from './adminDataService';
+import { sendWeb3FormsEmail } from './emailService';
 
 export const PAYMENTS_STORAGE_KEY = 'srivari_payments';
 export const PHONEPE_QR_IMAGE = '/images/phonepe-qr.jpg';
@@ -184,6 +185,33 @@ export async function recordPaymentSubmission({
   } catch (err) {
     console.warn('Cloudflare payment sync skipped, stored locally:', err?.message || err);
   }
+
+  const catMeta = getCategoryMeta(record.category);
+  sendWeb3FormsEmail({
+    subject: `[Seva Booking] ${record.serviceName || catMeta.labelEn} — ${record.devoteeName || 'Devotee'}`,
+    fromName: record.devoteeName || 'Srivari Dasudu Devotee',
+    replyTo: record.email || undefined,
+    fields: {
+      Booking_ID: record.id,
+      Category: catMeta.labelEn,
+      Seva_Name: record.serviceName,
+      Devotee_Name: record.devoteeName,
+      Phone: record.phone,
+      Email: record.email,
+      Seva_Date: record.serviceDate,
+      Amount_INR: record.amount > 0 ? `₹${record.amount}` : 'On Request',
+      Payment_Method: record.paymentMethod,
+      Transaction_Ref_UTR: record.transactionRef,
+      Samagri_Option: record.samagriMode,
+      Notes_Sankalpam: record.notes,
+      Screenshot_URL:
+        record.screenshotUrl && !record.screenshotUrl.startsWith('data:')
+          ? record.screenshotUrl
+          : record.screenshotUrl
+            ? 'Uploaded (view in Admin Bookings Dashboard)'
+            : ''
+    }
+  });
 
   return record;
 }

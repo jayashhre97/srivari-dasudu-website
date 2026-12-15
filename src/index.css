@@ -899,7 +899,7 @@ nav button.nav-link.active::after {
     display: none !important;
   }
 
-  nav {
+  header nav {
     display: none;
     position: absolute;
     top: var(--header-height);
@@ -912,17 +912,17 @@ nav button.nav-link.active::after {
     animation: slideDownMenu 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  nav.open {
+  header nav.open {
     display: block;
   }
 
-  nav ul {
+  header nav ul {
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
   }
 
-  nav button.nav-link {
+  header nav button.nav-link {
     text-align: left;
     padding: 12px 16px;
     border-radius: var(--radius-sm);
@@ -932,12 +932,12 @@ nav button.nav-link.active::after {
     border-bottom: 1px solid rgba(220, 203, 155, 0.2);
   }
 
-  nav button.nav-link::after {
+  header nav button.nav-link::after {
     display: none;
   }
 
-  nav button.nav-link:hover,
-  nav button.nav-link.active {
+  header nav button.nav-link:hover,
+  header nav button.nav-link.active {
     background: rgba(198, 160, 74, 0.2);
     color: var(--color-light-gold);
     padding-left: 20px;
@@ -1385,6 +1385,7 @@ html[data-lang='te'] .hero-heading--single {
   from {
     transform: translate3d(0, 0, 0);
   }
+
   to {
     transform: translate3d(-50%, 0, 0);
   }
@@ -4283,7 +4284,7 @@ html[data-lang='te'] .hero-heading--single {
   overscroll-behavior: contain;
 }
 
-.dbody > * {
+.dbody>* {
   max-width: 100%;
   min-width: 0;
 }
@@ -4862,11 +4863,16 @@ footer button.footer-link:hover {
 }
 
 .about-breadcrumb {
+  position: static;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 8px;
   margin-bottom: 18px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   font-size: 0.86rem;
   font-weight: 600;
 }
@@ -6635,6 +6641,50 @@ footer button.footer-link:hover {
   position: relative;
   z-index: 2;
   max-width: 1320px;
+}
+
+.remedies-mobile-select-wrap {
+  display: none;
+}
+
+.remedies-mobile-select-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #073B2A;
+  margin-bottom: 6px;
+}
+
+.remedies-mobile-select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #073B2A;
+  background-color: #FFFDF8;
+  border: 1.5px solid #C9972D;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(7, 59, 42, 0.08);
+  outline: none;
+}
+
+.remedies-mobile-select:focus {
+  border-color: #073B2A;
+  box-shadow: 0 0 0 3px rgba(201, 151, 45, 0.25);
+}
+
+@media (max-width: 768px) {
+  .remedies-tabs-scroll {
+    display: none !important;
+  }
+
+  .remedies-mobile-select-wrap {
+    display: block;
+    padding: 0 4px;
+  }
 }
 
 .remedies-tabs-scroll {
@@ -8743,7 +8793,8 @@ html[data-lang='en'] .goseva-eyebrow-badge {
 
 /* 2. Intro Section */
 .vedic-intro-section {
-  padding: 32px 0 20px;
+  padding-top: 32px;
+  padding-bottom: 20px;
 }
 
 .vedic-intro-grid {
@@ -9000,7 +9051,8 @@ html[data-lang='en'] .goseva-eyebrow-badge {
 
 /* 3. Four Vedas Cards Section */
 .vedic-four-vedas-section {
-  padding: 20px 0 32px;
+  padding-top: 20px;
+  padding-bottom: 32px;
 }
 
 .vedic-cards-grid {
@@ -9189,7 +9241,8 @@ html[data-lang='en'] .goseva-eyebrow-badge {
 
 .vedic-why-banner {
   position: relative;
-  height: 360px;
+  min-height: 360px;
+  height: auto;
   border-radius: 16px;
   overflow: hidden;
   border: 2px solid var(--color-antique-gold);
@@ -9197,6 +9250,34 @@ html[data-lang='en'] .goseva-eyebrow-badge {
   align-items: center;
   justify-content: center;
   box-shadow: 0 16px 40px rgba(5, 41, 31, 0.2);
+}
+
+@media (max-width: 768px) {
+  .vedic-why-banner {
+    min-height: 300px;
+  }
+
+  .why-banner-content {
+    padding: 24px 18px !important;
+  }
+
+  .vedic-why-banner .vedic-hero-badge--tight {
+    font-size: 0.7rem;
+    padding: 6px 12px;
+    line-height: 1.4;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .why-banner-title {
+    font-size: 1.55rem !important;
+    line-height: 1.25;
+  }
+
+  .why-banner-desc {
+    font-size: 0.95rem !important;
+    line-height: 1.55;
+  }
 }
 
 .why-banner-bg {
@@ -10533,7 +10614,8 @@ html[data-lang='en'] .goseva-eyebrow-badge {
 }
 
 .kamyamu-cards-grid .ritual-media-wrap {
-  height: 165px;
+  height: auto;
+  aspect-ratio: 2 / 1;
 }
 
 .kamyamu-cards-grid .ritual-body {
@@ -15720,7 +15802,7 @@ html[data-lang='te'] body {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-.admin-inline-edit-row > td {
+.admin-inline-edit-row>td {
   background: #fffdf6 !important;
   padding: 16px !important;
   border-left: 4px solid #c9972d;

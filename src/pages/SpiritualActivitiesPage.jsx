@@ -12,7 +12,8 @@ export default function SpiritualActivitiesPage() {
   const readLocal = () => {
     try {
       const raw = localStorage.getItem(SPIRITUAL_ACTIVITIES_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
     } catch (e) {
       return [];
     }
@@ -27,9 +28,10 @@ export default function SpiritualActivitiesPage() {
 
     getSpiritualActivities()
       .then((data) => {
-        if (data && data.length > 0) {
-          setActivities(data);
-          localStorage.setItem(SPIRITUAL_ACTIVITIES_STORAGE_KEY, JSON.stringify(data));
+        if (Array.isArray(data) && data.length > 0) {
+          const clean = data.filter(Boolean);
+          setActivities(clean);
+          localStorage.setItem(SPIRITUAL_ACTIVITIES_STORAGE_KEY, JSON.stringify(clean));
         }
       })
       .catch(() => {});

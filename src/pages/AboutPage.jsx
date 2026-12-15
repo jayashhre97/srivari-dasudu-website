@@ -281,7 +281,7 @@ export default function AboutPage({ onNavigate }) {
             <h2 className="about-acharyulu-name">
               {isEn
                 ? 'Nallacheruvu Vijayananda Ram Kishore Acharyulu (Srivari Dasudu)'
-                : 'శ్రీ నల్లచెరువు విజయానంద రామ కిషోర్ ఆచార్యులు (శ్రీవారి దాసుడు)'}
+                : 'శ్రీ నాళ్ళచెఱువు విజయానంద రామ కిషోర్ ఆచార్యులు (శ్రీవారి దాసుడు)'}
             </h2>
 
             <LotusDivider />

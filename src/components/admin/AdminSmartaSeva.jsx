@@ -392,7 +392,7 @@ export default function AdminSmartaSeva() {
               label="Image"
               value={editingItem.image || ''}
               onChange={(url) => setEditingItem({ ...editingItem, image: url })}
-              folder="smarta-seva"
+              folder="samuhika-havanalu"
             />
           </div>
 
