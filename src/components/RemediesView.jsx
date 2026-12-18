@@ -136,7 +136,7 @@ export default function RemediesView({ onNavigate, onBook }) {
 
                   <div className="remedy-card-actions">
                     <a
-                      href={`#/remedy/${rem.id}`}
+                      href={`/remedy/${rem.id}`}
                       className="btn primary remedy-view-action-btn"
                       onClick={(e) => {
                         e.preventDefault();

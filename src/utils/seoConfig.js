@@ -13,7 +13,7 @@ export const PAGE_SEO_CONFIG = {
     robots: 'index, follow'
   },
   about: {
-    path: '/#/about',
+    path: '/about',
     title: 'About Srivari Dasudu | Sri N. V. Ram Kishore Acharyulu & Veda Pandits',
     description:
       'Learn about Srivari Dasudu Adyatmika Kuteer, founded by Chief Priest Sri N. V. Ram Kishore Acharyulu in Visakhapatnam, and meet our Krishna Yajurveda & Smartha Veda Pandits.',
@@ -22,7 +22,7 @@ export const PAGE_SEO_CONFIG = {
     robots: 'index, follow'
   },
   'smarta-seva': {
-    path: '/#/smarta-seva',
+    path: '/smarta-seva',
     title: 'Samuhika Havanalu Visakhapatnam | Sudarshana, Sri Sukta & Narayana Havanam',
     description:
       'Book monthly Samuhika Havanalu in Visakhapatnam including Chitta Sudarshana Havanam, Amavasya Sri Sukta Havanam, Swati Narasimha Havanam, Punarvasu Ramayana Havanam & Sravana Narayana Havanam.',
@@ -31,7 +31,7 @@ export const PAGE_SEO_CONFIG = {
     robots: 'index, follow'
   },
   kamyamu: {
-    path: '/#/kamyamu',
+    path: '/kamyamu',
     title: 'Kamyamu Homams & Vedic Fire Rituals | Book Online in Visakhapatnam',
     description:
       'Perform consecrated Kamyamu Homams with or without Pooja Samagri: Ayushya Homam, Chandi Homam, Maha Mrityunjaya Homam, Lakshmi Ganapathi Homam, Rudra Abhishekam, and Navagraha Shanti.',
@@ -40,7 +40,7 @@ export const PAGE_SEO_CONFIG = {
     robots: 'index, follow'
   },
   'pitru-seva': {
-    path: '/#/pitru-seva',
+    path: '/pitru-seva',
     title: 'Pitru Seva, Taddinam, Maasikam & Shraddha Karma | Visakhapatnam',
     description:
       'Book scriptural Pitru Seva and Shraddha rituals in Visakhapatnam: Annual Taddinam, Maasikam, Samvatsarikam, Mahalaya Tila Tarpanam, and Pitru Dosha Nivarana performed by Vedic pandits.',
@@ -49,7 +49,7 @@ export const PAGE_SEO_CONFIG = {
     robots: 'index, follow'
   },
   smartam: {
-    path: '/#/smartam',
+    path: '/smartam',
     title: 'Smartam Ceremonies & Purohit Services in Visakhapatnam | Griha Pravesham & Vratam',
     description:
       'Book experienced Smartha purohits in Visakhapatnam for Griha Pravesham, Satyanarayana Swamy Vratam, Vivaha marriage, Upanayanam, Barasala, and Annaprasana ceremonies.',
@@ -58,7 +58,7 @@ export const PAGE_SEO_CONFIG = {
     robots: 'index, follow'
   },
   muhurtham: {
-    path: '/#/muhurtham',
+    path: '/muhurtham',
     title: 'Auspicious Muhurtham Consultation | Vivaha & Gruha Pravesam Muhurtham Telugu',
     description:
       'Get accurate Panchangam-based Muhurtham timings from our priests for Vivaha marriage, Gruha Pravesam, Upanayanam, Barasala, Aksharabhyasam, new business, and vehicle pooja.',
@@ -67,7 +67,7 @@ export const PAGE_SEO_CONFIG = {
     robots: 'index, follow'
   },
   kynkara: {
-    path: '/#/kynkara',
+    path: '/kynkara',
     title: 'Kynkara Prasadams | Traditional Temple Style Prasadam Recipes',
     description:
       'Watch authentic temple-style Naivedyam and Prasadam preparation videos by Srivari Dasudu: Aava Pulihora, Daddojanam, Parimalannam, Pongal, Kadambam, and traditional sweets.',
@@ -76,7 +76,7 @@ export const PAGE_SEO_CONFIG = {
     robots: 'index, follow'
   },
   remedies: {
-    path: '/#/remedies',
+    path: '/remedies',
     title: 'Vedic Remedies & Pariharam Videos | Financial, Marriage, Career & Dosha Relief',
     description:
       'Explore scriptural remedies and powerful stotram pariharams by Srivari Dasudu for debt relief, wealth attraction, early marriage, job growth, health protection, and Pitru/Shani dosha.',
@@ -85,7 +85,7 @@ export const PAGE_SEO_CONFIG = {
     robots: 'index, follow'
   },
   'vedic-school': {
-    path: '/#/vedic-school',
+    path: '/vedic-school',
     title: 'Vedic School & Gurukul Admissions 2027 | Rigveda, Yajurveda, Samaveda Pathashala',
     description:
       'Admissions open for April–May 2027 batch at Srivari Dasudu Veda Pathashala in Visakhapatnam. Traditional Guru-Shishya training in Smartham, Rigveda, Yajurveda, Samaveda, and Atharvaveda.',
@@ -94,7 +94,7 @@ export const PAGE_SEO_CONFIG = {
     robots: 'index, follow'
   },
   goseva: {
-    path: '/#/goseva',
+    path: '/goseva',
     title: 'Kamadhenu Gouseva & Pure Desi Cow Products | Go Dhanam & Monthly Go Pooja',
     description:
       'Support indigenous desi cow protection at Srivari Dasudu Goshala in Visakhapatnam. Contribute to daily grass seva, Monthly Go Pooja, Maha Go Dhanam, or order Pure A2 Bilona Cow Ghee & Gomaya Pidakalu.',
@@ -103,7 +103,7 @@ export const PAGE_SEO_CONFIG = {
     robots: 'index, follow'
   },
   'spiritual-activities': {
-    path: '/#/spiritual-activities',
+    path: '/spiritual-activities',
     title: 'Spiritual Activities, Parayanam & Cultural Sevas | Srivari Dasudu',
     description:
       'Stay updated with ongoing spiritual activities, Veda parayanam, community vratams, and Sanatana Dharma initiatives at Srivari Dasudu Adyatmika Kuteer.',
@@ -112,7 +112,7 @@ export const PAGE_SEO_CONFIG = {
     robots: 'index, follow'
   },
   contact: {
-    path: '/#/contact',
+    path: '/contact',
     title: 'Contact Srivari Dasudu | Ashram Address, Phone, Bank Details & Enquiry',
     description:
       'Contact Srivari Dasudu Adyatmika Kuteer at Peetam Street, Majjivalasa Village, Bheemili Mandal, Visakhapatnam – 531162. Call +91 90141 59790 or send an enquiry online.',
@@ -121,7 +121,7 @@ export const PAGE_SEO_CONFIG = {
     robots: 'index, follow'
   },
   admin: {
-    path: '/#/admin',
+    path: '/admin',
     title: 'Admin Panel | Srivari Dasudu',
     description: 'Srivari Dasudu Administration Dashboard.',
     keywords: '',
@@ -154,15 +154,17 @@ function setCanonicalLink(href) {
 export function applyPageSeo(pageKey, custom = {}) {
   if (typeof document === 'undefined') return;
   const normalizedKey =
-    pageKey === 'kamayamu' || pageKey === 'events'
-      ? 'kamyamu'
-      : pageKey === 'vedicschool' || pageKey === 'vedic'
-        ? 'vedic-school'
-        : pageKey === 'godhanam' || pageKey === 'gouseva'
-          ? 'goseva'
-          : pageKey === 'remedy-detail' || pageKey === 'remedy-item'
-            ? 'remedies'
-            : pageKey;
+    pageKey === 'about-us'
+      ? 'about'
+      : pageKey === 'kamayamu' || pageKey === 'events'
+        ? 'kamyamu'
+        : pageKey === 'vedicschool' || pageKey === 'vedic'
+          ? 'vedic-school'
+          : pageKey === 'godhanam' || pageKey === 'gouseva'
+            ? 'goseva'
+            : pageKey === 'remedy-detail' || pageKey === 'remedy-item'
+              ? 'remedies'
+              : pageKey;
 
   const base = PAGE_SEO_CONFIG[normalizedKey] || PAGE_SEO_CONFIG.home;
   const title = custom.title || base.title;

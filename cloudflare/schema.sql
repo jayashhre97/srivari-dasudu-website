@@ -1,4 +1,4 @@
--- Cloudflare D1 Schema for Srivari Dasudu (Text Database & Media Metadata)
+ook-- Cloudflare D1 Schema for Srivari Dasudu (Text Database & Media Metadata)
 -- Run locally:  npx wrangler d1 execute srivari_dasudu_db --local --file=./cloudflare/schema.sql
 -- Run remote:   npx wrangler d1 execute srivari_dasudu_db --remote --file=./cloudflare/schema.sql
 

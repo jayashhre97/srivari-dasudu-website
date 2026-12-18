@@ -509,6 +509,71 @@ async function handleMediaRequest(request, env, segments, cors) {
   return jsonResponse({ error: 'Method not allowed' }, 405, cors);
 }
 
+async function handleAnalyticsTrack(request, env, cors) {
+  if (!env.DB) {
+    return jsonResponse({ ok: false, skipped: true }, 200, cors);
+  }
+  const body = await request.json().catch(() => ({}));
+  const today = new Date().toISOString().slice(0, 10);
+  const page = String(body.page || 'home').slice(0, 80);
+  const device = ['mobile', 'tablet', 'desktop'].includes(body.device) ? body.device : 'desktop';
+  const source = String(body.source || 'direct').slice(0, 40);
+  const visitorId = String(body.visitorId || '').slice(0, 64);
+
+  const row = await env.DB.prepare(
+    'SELECT data FROM kv_docs WHERE collection = ? AND doc_id = ?'
+  )
+    .bind('analytics_daily', today)
+    .first();
+
+  let doc = {
+    id: today,
+    date: today,
+    views: 0,
+    uniqueVisitors: 0,
+    visitors: {},
+    pages: {},
+    devices: { mobile: 0, tablet: 0, desktop: 0 },
+    sources: {}
+  };
+
+  if (row && row.data) {
+    try {
+      const parsed = JSON.parse(row.data);
+      if (parsed && typeof parsed === 'object') {
+        doc = {
+          ...doc,
+          ...parsed,
+          visitors: parsed.visitors && typeof parsed.visitors === 'object' ? parsed.visitors : {},
+          pages: parsed.pages && typeof parsed.pages === 'object' ? parsed.pages : {},
+          devices: { mobile: 0, tablet: 0, desktop: 0, ...(parsed.devices || {}) },
+          sources: parsed.sources && typeof parsed.sources === 'object' ? parsed.sources : {}
+        };
+      }
+    } catch {}
+  }
+
+  doc.views = Number(doc.views || 0) + 1;
+  doc.pages[page] = Number(doc.pages[page] || 0) + 1;
+  doc.devices[device] = Number(doc.devices[device] || 0) + 1;
+  doc.sources[source] = Number(doc.sources[source] || 0) + 1;
+
+  if (visitorId && Object.keys(doc.visitors).length < 5000) {
+    doc.visitors[visitorId] = 1;
+  }
+  doc.uniqueVisitors = Object.keys(doc.visitors).length || doc.views;
+
+  await env.DB.prepare(
+    `INSERT INTO kv_docs (collection, doc_id, data, updated_at)
+     VALUES (?, ?, ?, datetime('now'))
+     ON CONFLICT(collection, doc_id) DO UPDATE SET data = excluded.data, updated_at = datetime('now')`
+  )
+    .bind('analytics_daily', today, JSON.stringify(doc))
+    .run();
+
+  return jsonResponse({ ok: true, date: today, views: doc.views }, 200, cors);
+}
+
 export default {
   async fetch(request, env) {
     const cors = buildCorsHeaders(request, env);
@@ -527,6 +592,9 @@ export default {
 
       if (segments[1] === 'health' && request.method === 'GET') {
         return await handleHealth(env, cors);
+      }
+      if (segments[1] === 'analytics' && segments[2] === 'track' && request.method === 'POST') {
+        return await handleAnalyticsTrack(request, env, cors);
       }
       if (segments[1] === 'auth' && segments[2] === 'login' && request.method === 'POST') {
         return await handleAuthLogin(request, env, cors);

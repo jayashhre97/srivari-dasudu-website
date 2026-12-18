@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import AdminMediaField from './AdminMediaField';
+import AdminImageField from './AdminImageField';
 import AdminBilingualField from './AdminBilingualField';
 import { detectMediaKind } from '../../utils/mediaType';
 import { GO_PRODUCTS, GOSEVA_ACTIVITIES, GOSEVA_GALLERY } from '../../data/gosevaData';
+import { DEFAULT_GOSEVA_HERO, GOSEVA_HERO_STORAGE_KEY } from '../goseva/GosevaHero';
 import {
   getGosevaProducts,
   saveGosevaProduct,
@@ -12,7 +14,9 @@ import {
   deleteGosevaActivity,
   getGosevaGallery,
   saveGosevaGalleryItem,
-  deleteGosevaGalleryItem
+  deleteGosevaGalleryItem,
+  getGosevaHeroFromCloud,
+  saveGosevaHeroToCloud
 } from '../../utils/adminDataService';
 
 export const GOSEVA_GALLERY_STORAGE_KEY = 'srivari_goseva_gallery';
@@ -47,9 +51,19 @@ export default function AdminGoseva() {
     }
   };
 
+  const getInitialHero = () => {
+    try {
+      const local = localStorage.getItem(GOSEVA_HERO_STORAGE_KEY);
+      return local ? { ...DEFAULT_GOSEVA_HERO, ...JSON.parse(local) } : DEFAULT_GOSEVA_HERO;
+    } catch (e) {
+      return DEFAULT_GOSEVA_HERO;
+    }
+  };
+
   const [products, setProducts] = useState(getInitialProducts);
   const [activities, setActivities] = useState(getInitialActivities);
   const [gallery, setGallery] = useState(getInitialGallery);
+  const [heroForm, setHeroForm] = useState(getInitialHero);
   const [editingProduct, setEditingProduct] = useState(null);
   const [editingActivity, setEditingActivity] = useState(null);
   const [editingPhoto, setEditingPhoto] = useState(null);
@@ -79,7 +93,38 @@ export default function AdminGoseva() {
         setGallery(galData);
         localStorage.setItem(GOSEVA_GALLERY_STORAGE_KEY, JSON.stringify(galData));
       }
+
+      const heroData = await getGosevaHeroFromCloud();
+      if (heroData && typeof heroData === 'object') {
+        const mergedHero = { ...DEFAULT_GOSEVA_HERO, ...heroData };
+        setHeroForm(mergedHero);
+        localStorage.setItem(GOSEVA_HERO_STORAGE_KEY, JSON.stringify(mergedHero));
+      }
     } catch (e) {}
+  };
+
+  const handleSaveHero = async (e) => {
+    e.preventDefault();
+    setStatusMsg('Saving Hero Banner...');
+    localStorage.setItem(GOSEVA_HERO_STORAGE_KEY, JSON.stringify(heroForm));
+    window.dispatchEvent(new Event('srivari-goseva-hero-updated'));
+    try {
+      await saveGosevaHeroToCloud(heroForm);
+    } catch (err) {}
+    setStatusMsg('Hero Banner saved!');
+    setTimeout(() => setStatusMsg(''), 3000);
+  };
+
+  const handleResetHero = async () => {
+    if (!window.confirm('Reset Gouseva Hero Banner to default?')) return;
+    setHeroForm(DEFAULT_GOSEVA_HERO);
+    localStorage.setItem(GOSEVA_HERO_STORAGE_KEY, JSON.stringify(DEFAULT_GOSEVA_HERO));
+    window.dispatchEvent(new Event('srivari-goseva-hero-updated'));
+    try {
+      await saveGosevaHeroToCloud(DEFAULT_GOSEVA_HERO);
+    } catch (err) {}
+    setStatusMsg('Hero Banner reset to default.');
+    setTimeout(() => setStatusMsg(''), 3000);
   };
 
   // Product save
@@ -222,7 +267,63 @@ export default function AdminGoseva() {
         >
           Moments of Devotion ({gallery.length})
         </button>
+        <button
+          className={`admin-btn ${subTab === 'hero' ? 'admin-btn-primary' : 'admin-btn-outline'}`}
+          onClick={() => { setSubTab('hero'); setEditingProduct(null); setEditingActivity(null); setEditingPhoto(null); }}
+        >
+          Hero Banner
+        </button>
       </div>
+
+      {/* HERO BANNER TAB */}
+      {subTab === 'hero' && (
+        <form onSubmit={handleSaveHero} className="admin-form-card">
+          <h3>Edit Gouseva Hero Banner</h3>
+
+          <AdminImageField
+            label="Hero Banner Background Image"
+            value={heroForm.image || ''}
+            onChange={(url) => setHeroForm((prev) => ({ ...prev, image: url }))}
+            folder="goseva"
+            defaultAspect="16:9"
+            required
+            placeholder="/images/kamadhenu-bg.jpg"
+          />
+
+          <AdminBilingualField
+            labelEn="Hero Heading (English):"
+            labelTe="Hero Heading (Telugu):"
+            valueEn={heroForm.headingEn || ''}
+            valueTe={heroForm.headingTe || ''}
+            onChangeEn={(v) => setHeroForm((prev) => ({ ...prev, headingEn: v }))}
+            onChangeTe={(v) => setHeroForm((prev) => ({ ...prev, headingTe: v }))}
+            requiredEn
+            requiredTe
+          />
+
+          <AdminBilingualField
+            labelEn="Hero Subtitle / Description (English):"
+            labelTe="Hero Subtitle / Description (Telugu):"
+            valueEn={heroForm.textEn || ''}
+            valueTe={heroForm.textTe || ''}
+            onChangeEn={(v) => setHeroForm((prev) => ({ ...prev, textEn: v }))}
+            onChangeTe={(v) => setHeroForm((prev) => ({ ...prev, textTe: v }))}
+            multiline
+            rows={3}
+            requiredEn
+            requiredTe
+          />
+
+          <div className="admin-form-btns">
+            <button type="submit" className="admin-btn admin-btn-success">
+              Save Hero Banner
+            </button>
+            <button type="button" className="admin-btn admin-btn-secondary" onClick={handleResetHero}>
+              Reset to Default
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* PRODUCTS TAB */}
       {subTab === 'products' && (

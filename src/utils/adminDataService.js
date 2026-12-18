@@ -512,3 +512,24 @@ export async function saveKamyamuSamagriToCloud(samagriMap) {
     return false;
   }
 }
+
+export async function getGosevaHeroFromCloud() {
+  if (!isCloudflareConfigured()) return null;
+  try {
+    return await cfGetDoc(COLLECTIONS.settings, 'goseva_hero');
+  } catch (err) {
+    console.warn('Could not load Gouseva hero from Cloudflare:', err?.message || err);
+    return null;
+  }
+}
+
+export async function saveGosevaHeroToCloud(heroDoc) {
+  if (!isCloudflareConfigured()) return false;
+  try {
+    await cfSaveDoc(COLLECTIONS.settings, 'goseva_hero', heroDoc, false);
+    return true;
+  } catch (err) {
+    console.warn('Could not save Gouseva hero to Cloudflare:', err?.message || err);
+    return false;
+  }
+}

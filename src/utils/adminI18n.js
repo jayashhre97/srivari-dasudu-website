@@ -15,6 +15,7 @@ export const ADMIN_LABELS = {
   price: { en: 'Price (₹)', te: 'ధర (₹)' },
   sections: {
     'bookings-dashboard': { en: 'Bookings Dashboard', te: 'బుకింగ్స్ డ్యాష్‌బోర్డ్' },
+    analytics: { en: 'Visitor Analytics', te: 'సందర్శకుల గణాంకాలు' },
     'recent-activities': { en: 'Recent Activities', te: 'ఇటీవలి కార్యక్రమాలు' },
     'spiritual-activities': { en: 'Spiritual Activities', te: 'ఆధ్యాత్మిక కార్యక్రమాలు' },
     kynkara: { en: 'Kynkara Prasadams', te: 'కైంకర్య ప్రసాదాలు' },

@@ -168,8 +168,8 @@ export default function AdminBookingsDashboard({ onNavigateSection }) {
   };
 
   const handleStatusChange = async (booking, nextStatus, closeAfter = true) => {
-    const next = await updatePaymentStatus(booking.id, nextStatus, adminNote || booking.adminNote || '');
-    setBookings(next);
+    await updatePaymentStatus(booking.id, nextStatus, adminNote || booking.adminNote || '');
+    setBookings(getStoredPayments());
     if (closeAfter) {
       setExpandedId(null);
       setAdminNote('');

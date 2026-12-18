@@ -114,7 +114,7 @@ export default function AdminLogin({ onAuthenticated }) {
         </div>
 
         <div style={{ textAlign: 'center', marginBottom: '16px' }}>
-          <a href="#/home" style={{ fontSize: '0.85rem', color: '#073B2A', textDecoration: 'none', fontWeight: 600 }}>
+          <a href="/" style={{ fontSize: '0.85rem', color: '#073B2A', textDecoration: 'none', fontWeight: 600 }}>
             {pick('Back to Main Website', 'ప్రధాన వెబ్‌సైట్‌కు వెళ్లండి')}
           </a>
         </div>

@@ -15,11 +15,13 @@ import AdminGoseva from './AdminGoseva';
 import AdminVedicSchool from './AdminVedicSchool';
 import AdminContact from './AdminContact';
 import AdminBookingsDashboard from './AdminBookingsDashboard';
+import AdminAnalyticsDashboard from './AdminAnalyticsDashboard';
 import AdminUsersManager from './AdminUsersManager';
 import { setStoredSessionUser } from '../../utils/adminAuthService';
 
 const ADMIN_SECTIONS = [
   { id: 'bookings-dashboard', label: 'Bookings Dashboard', icon: '📊' },
+  { id: 'analytics', label: 'Visitor Analytics', icon: '📈' },
   { id: 'recent-activities', label: 'Recent Activities', icon: '🏠' },
   { id: 'smarta-seva', label: 'Samuhika Havanalu', icon: '🪔' },
   { id: 'kamyamu', label: 'Kamyamu Homams', icon: '🔥' },
@@ -75,7 +77,7 @@ export default function AdminDashboard({ user }) {
     } catch {}
     setStoredSessionUser(null);
     logoutCloudflare();
-    window.location.hash = '/home';
+    window.location.href = '/';
     window.location.reload();
   };
 
@@ -83,6 +85,8 @@ export default function AdminDashboard({ user }) {
     switch (activeSection) {
       case 'bookings-dashboard':
         return <AdminBookingsDashboard onNavigateSection={setActiveSection} />;
+      case 'analytics':
+        return <AdminAnalyticsDashboard />;
       case 'recent-activities': return <AdminRecentActivities />;
       case 'spiritual-activities': return <AdminSpiritualActivities />;
       case 'kynkara': return <AdminKynkara />;
@@ -202,7 +206,7 @@ export default function AdminDashboard({ user }) {
         </nav>
 
         <div className="admin-sidebar-footer">
-          <button className="admin-btn admin-btn-outline" onClick={() => { window.location.hash = '/home'; }}>
+          <button className="admin-btn admin-btn-outline" onClick={() => { window.location.href = '/'; }}>
             {label('viewWebsite')}
           </button>
           <button className="admin-btn admin-btn-danger" onClick={handleLogout}>

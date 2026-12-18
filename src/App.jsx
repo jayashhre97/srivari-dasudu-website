@@ -4,6 +4,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import BookingModal from './components/BookingModal';
 import { applyPageSeo } from './utils/seoConfig';
+import { trackPageView } from './utils/analyticsService';
 
 // Dedicated React Pages
 import HomePage from './pages/HomePage';
@@ -26,6 +27,7 @@ import SpiritualActivitiesPage from './pages/SpiritualActivitiesPage';
 const VALID_PAGES = [
   'home',
   'about',
+  'about-us',
   'muhurtham',
   'pitru-seva',
   'godhanam',
@@ -70,22 +72,32 @@ export default function App() {
     return { page: 'remedy-detail', categoryId: parts[0] || remPath, itemNo: null };
   };
 
-  // Sync navigation with browser URL hash
+  // Sync navigation with clean URL path (and upgrade legacy #/... hash URLs)
   useEffect(() => {
     const handleLocationChange = () => {
-      const rawHash = window.location.hash.replace('#/', '').replace('#', '');
-      const lower = rawHash.toLowerCase();
+      const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
+      const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '').trim();
+      const routeSlug = (rawHash || rawPath).toLowerCase();
 
-      if (lower.startsWith('remedy/')) {
-        const route = parseRemedyRoute(lower);
+      if (rawHash && window.history?.replaceState) {
+        const cleanUrl = routeSlug && routeSlug !== 'home' ? `/${routeSlug}` : '/';
+        window.history.replaceState({}, '', cleanUrl);
+      }
+
+      if (routeSlug.startsWith('remedy/')) {
+        const route = parseRemedyRoute(routeSlug);
         setCurrentPage(route.page);
         setCurrentRemedyId(route.categoryId);
         setCurrentRemedyItemNo(route.itemNo);
-      } else if (VALID_PAGES.includes(lower)) {
-        setCurrentPage(lower);
+      } else if (routeSlug === 'about-us') {
+        setCurrentPage('about');
         setCurrentRemedyId(null);
         setCurrentRemedyItemNo(null);
-      } else if (!lower) {
+      } else if (VALID_PAGES.includes(routeSlug)) {
+        setCurrentPage(routeSlug);
+        setCurrentRemedyId(null);
+        setCurrentRemedyItemNo(null);
+      } else {
         setCurrentPage('home');
         setCurrentRemedyId(null);
         setCurrentRemedyItemNo(null);
@@ -93,38 +105,54 @@ export default function App() {
     };
 
     handleLocationChange();
+    window.addEventListener('popstate', handleLocationChange);
     window.addEventListener('hashchange', handleLocationChange);
-    return () => window.removeEventListener('hashchange', handleLocationChange);
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
+    };
   }, []);
 
   useEffect(() => {
     const custom = {};
+    let analyticsSlug = currentPage || 'home';
     if (currentPage === 'remedy-detail' && currentRemedyId) {
-      custom.path = `/#/remedy/${currentRemedyId}`;
+      custom.path = `/remedy/${currentRemedyId}`;
+      analyticsSlug = `remedy/${currentRemedyId}`;
     } else if (currentPage === 'remedy-item' && currentRemedyId && currentRemedyItemNo) {
-      custom.path = `/#/remedy/${currentRemedyId}/${currentRemedyItemNo}`;
+      custom.path = `/remedy/${currentRemedyId}/${currentRemedyItemNo}`;
+      analyticsSlug = `remedy/${currentRemedyId}/${currentRemedyItemNo}`;
     }
     applyPageSeo(currentPage, custom);
+    if (currentPage !== 'admin') {
+      trackPageView(analyticsSlug);
+    }
   }, [currentPage, currentRemedyId, currentRemedyItemNo]);
 
   const navigateTo = (page) => {
-    const lower = page.toLowerCase();
+    const lower = page.toLowerCase().replace(/^\/+|\/+$/g, '');
 
     if (lower.startsWith('remedy/')) {
       const route = parseRemedyRoute(lower);
       setCurrentPage(route.page);
       setCurrentRemedyId(route.categoryId);
       setCurrentRemedyItemNo(route.itemNo);
-      window.location.hash = `/${lower}`;
+      if (window.history?.pushState) {
+        window.history.pushState({}, '', `/${lower}`);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
     if (VALID_PAGES.includes(lower)) {
-      setCurrentPage(lower);
+      const normalized = lower === 'about-us' ? 'about' : lower;
+      setCurrentPage(normalized);
       setCurrentRemedyId(null);
       setCurrentRemedyItemNo(null);
-      window.location.hash = `/${lower}`;
+      const nextUrl = normalized === 'home' ? '/' : `/${normalized}`;
+      if (window.history?.pushState) {
+        window.history.pushState({}, '', nextUrl);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
